@@ -40,7 +40,7 @@ def one(dtype, bkey, seed, root):
             "restored_new_errors": fixed["new_errors"]}
 
 
-def run(limit=100, max_tier=2, verbose=False, only=None):
+def run(limit=100, max_tier=2, verbose=False, only=None, min_tier=1):
     tmp = Path(tempfile.mkdtemp(prefix="praktikum_selftest_"))
     rows = []
     n = 0
@@ -48,7 +48,7 @@ def run(limit=100, max_tier=2, verbose=False, only=None):
         if only and dtype not in only:
             continue
         for b in curriculum.BOARDS:
-            if b["tier"] > max_tier or n >= limit:
+            if not (min_tier <= b["tier"] <= max_tier) or n >= limit:
                 continue
             n += 1
             code = ("import json,sys; sys.stdout.reconfigure(encoding='utf-8'); from praktikum import selftest; "

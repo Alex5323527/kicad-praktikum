@@ -7,6 +7,7 @@
 Поле lesson — номер урока курса «Печатные платы в KiCad 10».
 """
 import math
+import re
 
 import pcbnew
 
@@ -14,6 +15,9 @@ from .boardio import (dist, fp_bbox, free_point, ground_net_names, mm, pt, seg_p
                       to_mm, tracks_of, width)
 
 REGISTRY = {}
+
+# Имена цепей питания: VCC, VDD, +5V, +3V3, VIN, VBUS, PWR, POWER, V+ и т. п.
+POWER_RE = re.compile(r"(^|[/_-])(VCC|VDD|VIN|VBUS|VBAT|PWR|POWER|V\+|\+\d+V\d*|\+?\d+V\d*)($|[_-])", re.I)
 
 
 def register(cls):
@@ -255,6 +259,13 @@ class ThinPower(Defect):
                 and len(ts) >= 2]
         if not wide:
             return None
+        # Предпочитаем цепи питания по имени; иначе — самые широкие цепи платы.
+        power = [w for w in wide if POWER_RE.search(w[0])]
+        if power:
+            wide = power
+        else:
+            top = max(min(x.GetWidth() for x in ts) for _, ts in wide)
+            wide = [w for w in wide if min(x.GetWidth() for x in w[1]) >= top * 0.99]
         n, ts = rng.choice(wide)
         t = rng.choice([x for x in ts if x.GetLength() > mm(2)] or ts)
         orig = min(x.GetWidth() for x in ts)
