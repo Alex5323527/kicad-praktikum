@@ -16,7 +16,7 @@ HERE = Path(__file__).resolve().parent
 
 
 def config():
-    with open(HERE / "config.json", encoding="utf-8") as fh:
+    with open(HERE / "config.json", encoding="utf-8-sig") as fh:
         return json.load(fh)
 
 

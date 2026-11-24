@@ -61,7 +61,7 @@ class Unrouted(Defect):
     lesson = 6
     why = "Цепь разорвана: схема на плате не соберётся электрически, устройство не заработает."
     hints = ("Посмотрите счётчик Unrouted в строке состояния и тонкие «резинки» (ratsnest).",
-             "Разрыв в цепи {net} около точки {pos} мм.",
+             "Разрыв в цепи {net} около точки {pos} мм (рядом детали {refs}).",
              "Проложите дорожку (X) между концами разрыва той же шириной, что и соседние участки.")
 
     def inject(self, board, rng, ctx):
@@ -72,7 +72,11 @@ class Unrouted(Defect):
             return None
         t = rng.choice(cands)
         mid = ((t.GetStart().x + t.GetEnd().x) // 2, (t.GetStart().y + t.GetEnd().y) // 2)
-        rec = {"net": t.GetNetname(), "pos": _xy(mid), "width_mm": round(to_mm(t.GetWidth()), 3)}
+        ends = (pt(t.GetStart()), pt(t.GetEnd()))
+        refs = sorted({p.GetParentFootprint().GetReference() for f in board.GetFootprints() for p in f.Pads()
+                       if p.GetNetname() == t.GetNetname()
+                       and min(dist(pt(p.GetPosition()), e) for e in ends) < mm(15)})[:4]
+        rec = {"net": t.GetNetname(), "pos": _xy(mid), "width_mm": round(to_mm(t.GetWidth()), 3), "refs": refs}
         board.Remove(t)
         return rec
 

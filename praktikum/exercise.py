@@ -139,9 +139,16 @@ def task_text(meta, hint_level=0):
     return "\n".join(lines)
 
 
+def _val(k, v):
+    if isinstance(v, list) and len(v) == 2 and all(isinstance(x, (int, float)) for x in v) and k.startswith("pos"):
+        return f"X={v[0]}, Y={v[1]}"
+    if isinstance(v, list) and v and isinstance(v[0], str):
+        return ", ".join(v)
+    return v
+
+
 def fmt(text, rec):
-    vals = {k: (", ".join(v) if isinstance(v, list) and v and isinstance(v[0], str) else v)
-            for k, v in rec.items()}
+    vals = {k: _val(k, v) for k, v in rec.items()}
     vals.setdefault("pos", "?")
     try:
         return text.format(**vals)

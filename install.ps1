@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Установка «Практикума KiCad 10» на этот компьютер (Windows).
 
@@ -53,7 +53,8 @@ New-Item -ItemType Directory -Force $PluginDest, $Workspace | Out-Null
 Copy-Item -Recurse -Force (Join-Path $Core "plugin\*") $PluginDest
 # 3. config.json
 $cfg = [ordered]@{ core = $Core; python = $Py; kicad_bin = $KiCadBin; workspace = $Workspace }
-$cfg | ConvertTo-Json | Set-Content -Encoding UTF8 (Join-Path $PluginDest "config.json")
+$Utf8NoBom = New-Object System.Text.UTF8Encoding $false
+[IO.File]::WriteAllText((Join-Path $PluginDest "config.json"), ($cfg | ConvertTo-Json), $Utf8NoBom)
 Say "Плагин установлен: $PluginDest" Green
 Say "Рабочая папка (задания, прогресс, отчёты): $Workspace" Green
 
@@ -71,7 +72,7 @@ if (Test-Path $common) {
     Copy-Item $common "$common.bak-praktikum" -Force
     if (-not $j.api) { $j | Add-Member -NotePropertyName api -NotePropertyValue ([pscustomobject]@{}) }
     $j.api | Add-Member -NotePropertyName enable_server -NotePropertyValue $true -Force
-    $j | ConvertTo-Json -Depth 50 | Set-Content -Encoding UTF8 $common
+    [IO.File]::WriteAllText($common, ($j | ConvertTo-Json -Depth 50), $Utf8NoBom)
     Say "IPC API включён (копия настроек: $common.bak-praktikum)." Green
   }
   else {
