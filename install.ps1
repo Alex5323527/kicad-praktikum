@@ -26,6 +26,17 @@ $Core = $PSScriptRoot
 $Docs = [Environment]::GetFolderPath("MyDocuments")
 $PluginDest = Join-Path $Docs "KiCad\10.0\plugins\praktikum"
 
+# Вызов Python без обрыва скрипта: PowerShell 5.1 при $ErrorActionPreference=Stop
+# превращает вывод программы в stderr (даже с 2>$null) в исключение NativeCommandError.
+function Invoke-Native([scriptblock]$Block) {
+  $old = $ErrorActionPreference
+  $ErrorActionPreference = "Continue"
+  try { & $Block 2>&1 | Out-Null } catch { }
+  $code = $LASTEXITCODE
+  $ErrorActionPreference = $old
+  return $code
+}
+
 function Say($t, $c = "Gray") { Write-Host $t -ForegroundColor $c }
 
 if ($Uninstall) {
@@ -61,12 +72,10 @@ $Utf8NoBom = New-Object System.Text.UTF8Encoding $false
 $Wheels = Join-Path $PluginDest "wheels"
 [IO.File]::WriteAllText((Join-Path $PluginDest "requirements.txt"),
   "--find-links `"$Wheels`"`r`n--prefer-binary`r`nkicad-python>=0.4.0`r`n", $Utf8NoBom)
-& $Py -c "import kipy" 2>$null
-if ($LASTEXITCODE -ne 0) {
-  & $Py -m pip install --no-index --find-links $Wheels "kicad-python>=0.4.0" -q 2>&1 | Out-Null
-  & $Py -c "import kipy" 2>$null
-  if ($LASTEXITCODE -eq 0) { Say "kicad-python установлен в Python KiCad из локальной папки (интернет не нужен)." Green }
-  else { Say "kicad-python не удалось поставить в Python KiCad (нет прав?). KiCad поставит его в окружение плагина из $Wheels." Yellow }
+if ((Invoke-Native { & $Py -c "import kipy" }) -ne 0) {
+  Invoke-Native { & $Py -m pip install --no-index --find-links $Wheels "kicad-python>=0.4.0" -q } | Out-Null
+  if ((Invoke-Native { & $Py -c "import kipy" }) -eq 0) { Say "kicad-python установлен в Python KiCad из локальной папки (интернет не нужен)." Green }
+  else { Say "kicad-python не ставится в Python KiCad (KiCad в Program Files — нужны права администратора). Это нормально: KiCad поставит его в окружение плагина из $Wheels без интернета." Yellow }
 } else { Say "kicad-python уже есть в Python KiCad." Green }
 Say "Плагин установлен: $PluginDest" Green
 Say "Рабочая папка (задания, прогресс, отчёты): $Workspace" Green
@@ -103,10 +112,11 @@ if (Test-Path $common) {
 # 5. Самодиагностика
 $env:PRAKTIKUM_WORKSPACE = $Workspace
 Push-Location $Core
-try { & $Py -m praktikum doctor | Out-Host } finally { Pop-Location }
+$ErrorActionPreference = "Continue"
+try { & $Py -m praktikum doctor 2>$null | Out-Host } finally { Pop-Location }
 Push-Location $Core
 try {
-  $first = (& $Py -m praktikum next | Select-Object -Last 1) | ConvertFrom-Json
+  $first = (& $Py -m praktikum next 2>$null | Select-Object -Last 1) | ConvertFrom-Json
   if ($first.path) { Say "Текущее задание: $($first.path)" Green }
 } catch { Say "Первое задание создастся кнопкой «Практикум: следующее задание»." Yellow } finally { Pop-Location }
 Say ""
