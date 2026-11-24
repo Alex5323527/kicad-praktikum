@@ -28,7 +28,8 @@ def say(text):
         sys.stdout.reconfigure(encoding="utf-8")
     except Exception:
         pass
-    print(text, flush=True)
+    if sys.stdout is not None:
+        print(text, flush=True)
 
 
 class Cancelled(Exception):
@@ -45,6 +46,18 @@ def is_busy(exc):
     if not isinstance(exc, ApiError):
         return False
     return exc.code in (ApiStatusCode.AS_BUSY, ApiStatusCode.AS_NOT_READY) or "busy" in str(exc).lower()
+
+
+def is_second_kicad(exc):
+    """Нет связи с ЭТИМ KiCad: открыт второй экземпляр, а канал для плагинов — у первого.
+
+    Первый жив — ответит «чужой токен»; первый уже закрыт — соединение отвергнуто.
+    """
+    from kipy.errors import ApiError, ConnectionError as NoConnection
+    from kipy.proto.common import ApiStatusCode
+    if isinstance(exc, ApiError):
+        return exc.code == ApiStatusCode.AS_TOKEN_MISMATCH or "kicad_token" in str(exc)
+    return isinstance(exc, NoConnection) and "connect" in str(exc).lower()
 
 
 def api(call):
@@ -67,13 +80,17 @@ def api(call):
 
 def ask_retry():
     """Окно «KiCad занят»: True — повторить."""
+    return confirm("Практикум: KiCad занят", "KiCad сейчас занят и не отвечает плагину.\n\n"
+                   "Закройте открытые окна и диалоги KiCad, затем нажмите «Повторить».", "Повторить")
+
+
+def confirm(title, text, ok):
+    """Вопрос с кнопками <ok> / «Отмена». True — нажата <ok>."""
     wx = _wx()
     if wx is None:
         return False
-    dlg = wx.MessageDialog(None, "KiCad сейчас занят и не отвечает плагину.\n\n"
-                           "Закройте открытые окна и диалоги KiCad, затем нажмите «Повторить».",
-                           "Практикум: KiCad занят", wx.OK | wx.CANCEL | wx.ICON_INFORMATION | wx.STAY_ON_TOP)
-    dlg.SetOKCancelLabels("Повторить", "Отмена")
+    dlg = wx.MessageDialog(None, text, title, wx.OK | wx.CANCEL | wx.ICON_INFORMATION | wx.STAY_ON_TOP)
+    dlg.SetOKCancelLabels(ok, "Отмена")
     answer = dlg.ShowModal()
     dlg.Destroy()
     return answer == wx.ID_OK
@@ -186,15 +203,24 @@ def open_task(pcb, pid):
     pcb = Path(pcb)
     if not (pcb.parent / "ЗАДАНИЕ.txt").exists():
         return False
+    detached("praktikum_taskwin.py", pcb, pid or 0, config().get("workspace") or HERE)
+    return True
+
+
+def start_switch(pcb, pid):
+    """Перейти к плате pcb: закрыть этот KiCad и открыть новый (отдельным процессом)."""
+    detached("praktikum_switch.py", pcb, pid or 0)
+
+
+def detached(script, *args):
+    """Запустить скрипт плагина процессом, который переживёт и кнопку, и KiCad."""
     cfg = config()
     py = Path(cfg["kicad_bin"]) / ("pythonw.exe" if os.name == "nt" else "python3")
     if not py.exists():
         py = Path(cfg["python"])
     flags = 0x00000008 | 0x00000200 if os.name == "nt" else 0  # DETACHED | NEW_PROCESS_GROUP
-    subprocess.Popen([str(py), str(HERE / "praktikum_taskwin.py"), str(pcb), str(pid or 0),
-                      str(cfg.get("workspace") or HERE)], creationflags=flags, close_fds=True,
+    subprocess.Popen([str(py), str(HERE / script), *map(str, args)], creationflags=flags, close_fds=True,
                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    return True
 
 
 def kicad_pid():
@@ -250,6 +276,27 @@ def select_refs(board, refs):
         return 0
 
 
+def _is_second(exc):
+    try:
+        return is_second_kicad(exc)
+    except ImportError:
+        return False
+
+
+def offer_reopen():
+    """Кнопка нажата во втором KiCad: объяснить и предложить исправить."""
+    if not confirm("Практикум: открыто два KiCad",
+                   "Кнопки практикума работают, только когда открыт один KiCad, а это окно открыто вторым.\n\n"
+                   "Закрыть KiCad и открыть текущее задание заново? О несохранённых изменениях KiCad спросит сам — "
+                   "ответьте «Сохранить», чтобы не потерять исправления.", "Открыть заново"):
+        return
+    res = core("next")
+    if res.get("path"):
+        start_switch(res["path"], kicad_pid())
+    else:
+        show("Практикум", res.get("text") or res.get("error", "ошибка"), ok=False)
+
+
 def run(main):
     """Запустить действие кнопки; любую ошибку показать окном (а не потерять молча)."""
     import traceback
@@ -257,7 +304,10 @@ def run(main):
         main()
     except Cancelled:
         say("Практикум: отменено — KiCad был занят.")
-    except Exception:
+    except Exception as exc:
+        if os.name == "nt" and _is_second(exc):
+            offer_reopen()
+            return
         tb = traceback.format_exc()
         say("Практикум: ошибка\n" + tb)
         log = Path(config().get("workspace", HERE)) / "plugin-error.log" if (HERE / "config.json").exists() else HERE / "plugin-error.log"

@@ -15,13 +15,13 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
 sys.path.insert(0, str(ROOT / "plugin"))
 import praktikum_common as pc  # noqa: E402
-import praktikum_next  # noqa: E402
+import praktikum_switch  # noqa: E402
 import praktikum_taskwin as tw  # noqa: E402
 
 TMP = Path(tempfile.mkdtemp(prefix="praktikum_tw_"))
 BIN = Path(sys.executable).parent
-pc.config = praktikum_next.config = lambda: {"core": str(ROOT), "python": sys.executable,
-                                             "kicad_bin": str(BIN), "workspace": str(TMP)}
+pc.config = lambda: {"core": str(ROOT), "python": sys.executable,
+                     "kicad_bin": str(BIN), "workspace": str(TMP)}
 U = ctypes.windll.user32
 U.GetWindow.restype = wt.HWND
 U.GetWindow.argtypes = [wt.HWND, wt.UINT]
@@ -76,19 +76,7 @@ def make(n, demo):
 
 
 def press_next(pcb):
-    real = pc.subprocess.Popen
-
-    def popen(cmd, **kw):
-        p = real(cmd, **kw)
-        if "pcbnew" in cmd[0]:
-            pids.append(p.pid)
-        return p
-    praktikum_next.core = lambda *_: {"ok": True, "path": str(pcb), "id": "x"}
-    pc.subprocess.Popen = praktikum_next.subprocess.Popen = popen
-    try:
-        praktikum_next.main()
-    finally:
-        pc.subprocess.Popen = praktikum_next.subprocess.Popen = real
+    pids.append(praktikum_switch.open_board(pcb).pid)
 
 
 try:
