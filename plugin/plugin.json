@@ -8,6 +8,24 @@
   },
   "actions": [
     {
+      "identifier": "task",
+      "name": "Практикум: задание",
+      "description": "Показать условие задания",
+      "show-button": true,
+      "scopes": [
+        "pcb"
+      ],
+      "entrypoint": "praktikum_task.py",
+      "icons-light": [
+        "icons/task-24.png",
+        "icons/task-48.png"
+      ],
+      "icons-dark": [
+        "icons/task-24-dark.png",
+        "icons/task-48-dark.png"
+      ]
+    },
+    {
       "identifier": "check",
       "name": "Практикум: проверить",
       "description": "Проверить задание практикума",

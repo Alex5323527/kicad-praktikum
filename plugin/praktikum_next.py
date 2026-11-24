@@ -3,7 +3,7 @@ import os
 import subprocess
 from pathlib import Path
 
-from praktikum_common import run, config, core, say, show
+from praktikum_common import config, core, open_task, run, say, show
 
 
 def main():
@@ -17,16 +17,16 @@ def main():
         show("Практикум", res["text"])
         return
     pcb = Path(res["path"])
-    say(f"Практикум: задание {res['id']} — {pcb}. Открываю в отдельном окне редактора плат; "
-        f"условие — в файле ЗАДАНИЕ.txt рядом с платой.")
+    say(f"Практикум: задание {res['id']} — {pcb}")
     exe = Path(config()["kicad_bin"]) / ("pcbnew.exe" if os.name == "nt" else "pcbnew")
+    # у нового редактора свой адрес IPC: адрес прежнего KiCad ему не передаём
+    env = {k: v for k, v in os.environ.items() if not k.startswith("KICAD_API_")}
     try:
-        subprocess.Popen([str(exe), str(pcb)], cwd=str(pcb.parent))
+        pid = subprocess.Popen([str(exe), str(pcb)], cwd=str(pcb.parent), env=env).pid
     except OSError as exc:
-        say(f"Не удалось открыть редактор ({exc}). Откройте файл вручную: {pcb}")
-    task = pcb.parent / "ЗАДАНИЕ.txt"
-    text = task.read_text(encoding="utf-8") if task.exists() else str(pcb)
-    show(f"Практикум: задание {res['id']}", text + "\n\nПлата открывается в отдельном окне редактора плат.")
+        show("Практикум", f"Не удалось открыть редактор ({exc}). Откройте файл вручную:\n{pcb}", ok=False)
+        return
+    open_task(pcb, pid)
 
 
 if __name__ == "__main__":

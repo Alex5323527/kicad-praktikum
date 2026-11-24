@@ -181,6 +181,54 @@ def show(title, text, report=None, ok=True):
         webbrowser.open(Path(report).as_uri())
 
 
+def open_task(pcb, pid):
+    """Открыть окно задания отдельным процессом. False — рядом с платой нет условия."""
+    pcb = Path(pcb)
+    if not (pcb.parent / "ЗАДАНИЕ.txt").exists():
+        return False
+    cfg = config()
+    py = Path(cfg["kicad_bin"]) / ("pythonw.exe" if os.name == "nt" else "python3")
+    if not py.exists():
+        py = Path(cfg["python"])
+    flags = 0x00000008 | 0x00000200 if os.name == "nt" else 0  # DETACHED | NEW_PROCESS_GROUP
+    subprocess.Popen([str(py), str(HERE / "praktikum_taskwin.py"), str(pcb), str(pid or 0),
+                      str(cfg.get("workspace") or HERE)], creationflags=flags, close_fds=True,
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return True
+
+
+def kicad_pid():
+    """PID KiCad, запустившего кнопку (между ними — запускатель окружения Python). 0 — не найден."""
+    if os.name != "nt":
+        return 0
+    import ctypes
+    import ctypes.wintypes as wt
+
+    class Entry(ctypes.Structure):
+        _fields_ = [("dwSize", wt.DWORD), ("cntUsage", wt.DWORD), ("pid", wt.DWORD),
+                    ("heap", ctypes.c_size_t), ("module", wt.DWORD), ("threads", wt.DWORD),
+                    ("parent", wt.DWORD), ("pri", wt.LONG), ("flags", wt.DWORD), ("exe", wt.WCHAR * 260)]
+    k = ctypes.windll.kernel32
+    k.CreateToolhelp32Snapshot.restype = wt.HANDLE
+    for fn in (k.Process32FirstW, k.Process32NextW):
+        fn.argtypes = [wt.HANDLE, ctypes.POINTER(Entry)]
+    k.CloseHandle.argtypes = [wt.HANDLE]
+    snap = k.CreateToolhelp32Snapshot(2, 0)
+    e, procs = Entry(), {}
+    e.dwSize = ctypes.sizeof(Entry)
+    more = k.Process32FirstW(snap, ctypes.byref(e))
+    while more:
+        procs[e.pid] = (e.parent, e.exe.lower())
+        more = k.Process32NextW(snap, ctypes.byref(e))
+    k.CloseHandle(snap)
+    pid = os.getpid()
+    for _ in range(6):
+        pid = procs.get(pid, (0, ""))[0]
+        if procs.get(pid, (0, ""))[1] in ("pcbnew.exe", "kicad.exe"):
+            return pid
+    return 0
+
+
 def select_refs(board, refs):
     """Выделить детали на плате (подсказка «где»). 0 — нечего или сейчас нельзя.
 

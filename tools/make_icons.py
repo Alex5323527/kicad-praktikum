@@ -4,7 +4,7 @@
 суперсэмплинг 4×4. Стиль как у штатных иконок KiCad: тонкий контур платы в цвете
 интерфейса + цветной значок действия.
 
-  python tools/make_icons.py   →   plugin/icons/{check,hint,next}-{24,48}[-dark].png
+  python tools/make_icons.py   →   plugin/icons/{check,hint,next,task}-{24,48}[-dark].png
 """
 import math
 import struct
@@ -64,6 +64,14 @@ def icon_next(ink, w):
                           d_seg(x, y, .73, .79, .82, .70)) < w * .7, WHITE)]
 
 
+def icon_task(ink, w):
+    """Лист с условием: контур, строки, отметка пункта."""
+    sheet = [(lambda x, y: stroke(d_rrect(x, y, .18, .08, .82, .92, .07), w), ink)]
+    lines = [(lambda x, y, yy=yy: d_seg(x, y, .46, yy, .68, yy) < w * .5, ink) for yy in (.30, .50, .70)]
+    dots = [(lambda x, y, yy=yy: math.hypot(x - .32, y - yy) < .055, BLUE) for yy in (.30, .50, .70)]
+    return sheet + lines + dots
+
+
 def icon_hint(ink, w):
     # лампочка: колба (окружность), цоколь с резьбой, нить накала
     cx, cy, r = .5, .37, .31
@@ -121,7 +129,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for old in OUT.glob("*.png"):
         old.unlink()
-    for name, fn in (("check", icon_check), ("hint", icon_hint), ("next", icon_next)):
+    for name, fn in (("check", icon_check), ("hint", icon_hint), ("next", icon_next), ("task", icon_task)):
         for theme, ink in INK.items():
             for size in (24, 48):
                 w = 1.7 / size * (24 / 24) if size == 24 else 2.6 / size

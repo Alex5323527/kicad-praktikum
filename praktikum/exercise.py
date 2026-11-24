@@ -233,7 +233,7 @@ def _check(board_path, target, record):
 # --- подсказки -------------------------------------------------------------------
 
 def hint(board_path, snapshot=None):
-    """Следующая ступень подсказки для первой неисправленной ошибки."""
+    """Следующая ступень подсказки для первой неисправленной ошибки (check — результат проверки)."""
     res = check(board_path, record=False, snapshot=snapshot)
     if not res.get("ok"):
         return res
@@ -242,7 +242,7 @@ def hint(board_path, snapshot=None):
     e = p["exercises"].setdefault(meta["id"], {"attempts": 0, "hints": 0})
     open_ = [i for i, r in enumerate(res["defects"]) if not r["fixed"]]
     if not open_:
-        return {"ok": True, "text": "Все ошибки исправлены — подсказки не нужны.", "select": None}
+        return {"ok": True, "text": "Все ошибки исправлены — подсказки не нужны.", "select": None, "check": res}
     i = open_[0]
     key = f"h{i}"
     lvl = min(3, e.get(key, 0) + 1)
@@ -255,7 +255,7 @@ def hint(board_path, snapshot=None):
     if meta["level"] in (3, 5, 6, 7, 8) and lvl >= 1:
         shown[0] = f"Тип ошибки: {d.title} (урок {d.lesson}). " + shown[0]
     loc = d.where(r) if lvl >= 2 else None
-    return {"ok": True, "defect_no": i + 1, "level": lvl, "texts": shown, "select": loc}
+    return {"ok": True, "defect_no": i + 1, "level": lvl, "texts": shown, "select": loc, "check": res}
 
 
 # --- следующее задание -----------------------------------------------------------

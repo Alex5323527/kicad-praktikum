@@ -32,8 +32,8 @@ def main(argv):
         _out(res)
     elif cmd == "hint":
         h = exercise.hint(args[0], snapshot=snapshot)
-        res = exercise.check(args[0], record=False, snapshot=snapshot)
-        if res.get("ok"):
+        res = h.pop("check", None)
+        if res:
             h["report"] = str(report.render(res))
         _out(h)
     elif cmd == "next":
