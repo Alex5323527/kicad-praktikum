@@ -107,7 +107,7 @@ try { & $Py -m praktikum doctor | Out-Host } finally { Pop-Location }
 Push-Location $Core
 try {
   $first = (& $Py -m praktikum next | Select-Object -Last 1) | ConvertFrom-Json
-  if ($first.path) { Say "Первое задание готово: $($first.path)" Green }
+  if ($first.path) { Say "Текущее задание: $($first.path)" Green }
 } catch { Say "Первое задание создастся кнопкой «Практикум: следующее задание»." Yellow } finally { Pop-Location }
 Say ""
 Say "Дальше: откройте KiCad → любой .kicad_pcb → на панели инструментов появятся три кнопки «Практикум»." Cyan
