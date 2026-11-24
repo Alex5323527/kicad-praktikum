@@ -76,7 +76,8 @@ $common = Join-Path $env:APPDATA "kicad\10.0\kicad_common.json"
 if (Test-Path $common) {
   $j = Get-Content $common -Raw | ConvertFrom-Json
   $enabled = $j.api -and $j.api.enable_server
-  if ($enabled) { Say "IPC API уже включён." Green }
+  $ipOk = $j.api -and $j.api.interpreter_path -and (Test-Path $j.api.interpreter_path)
+  if ($enabled -and $ipOk) { Say "IPC API включён, Python для плагинов задан." Green }
   elseif ($EnableApi) {
     if (Get-Process -Name kicad, pcbnew, eeschema -ErrorAction SilentlyContinue) {
       Say "Закройте KiCad и запустите установщик снова (KiCad перезапишет настройки при выходе)." Red
@@ -85,11 +86,14 @@ if (Test-Path $common) {
     Copy-Item $common "$common.bak-praktikum" -Force
     if (-not $j.api) { $j | Add-Member -NotePropertyName api -NotePropertyValue ([pscustomobject]@{}) }
     $j.api | Add-Member -NotePropertyName enable_server -NotePropertyValue $true -Force
+    $j.api | Add-Member -NotePropertyName interpreter_path -NotePropertyValue (Join-Path $KiCadBin "pythonw.exe") -Force
     [IO.File]::WriteAllText($common, ($j | ConvertTo-Json -Depth 50), $Utf8NoBom)
-    Say "IPC API включён (копия настроек: $common.bak-praktikum)." Green
+    Say "IPC API включён, Python для плагинов задан (копия настроек: $common.bak-praktikum)." Green
   }
   else {
-    Say "IPC API выключен. Включите: KiCad → Preferences → Preferences → Plugins → «Enable IPC API Server»," Yellow
+    if (-not $enabled) { Say "IPC API выключен." Yellow }
+    if (-not $ipOk) { Say "Не задан Python для плагинов: нужен $(Join-Path $KiCadBin 'pythonw.exe')." Yellow }
+    Say "Включите: KiCad → Preferences → Preferences → Plugins → «Enable IPC API Server» и Python interpreter," Yellow
     Say "или запустите установщик с ключом -EnableApi при закрытом KiCad." Yellow
   }
 } else {

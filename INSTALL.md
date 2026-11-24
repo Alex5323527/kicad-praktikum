@@ -43,7 +43,7 @@
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-(или с `-EnableApi`, если шаг 2 не делали). Установщик:
+(или с `-EnableApi` при **закрытом** KiCad — тогда установщик сам включит IPC API и пропишет Python для плагинов). Установщик:
 1. найдёт KiCad 10;
 2. скопирует плагин в `<Документы>\KiCad\10.0\plugins\praktikum`;
 3. запишет `config.json`: путь к ядру, Python KiCad, рабочую папку `<Документы>\KiCad-Praktikum`;
@@ -93,6 +93,35 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 4. Кнопок нет — запустите диагностику (ниже) и пройдите её пункты сверху вниз. Чтобы сохранить свой
 прогресс, скопируйте и папку `<Документы>\KiCad-Praktikum`: в `progress.json`
 отмечены пройденные задания, а в `exercises` лежат ваши платы.
+
+## Что где лежит (карта для сверки)
+
+Если кнопок нет, сверьте пункты по порядку: KiCad показывает кнопки, только когда
+выполнены **все**. Всё это проверяет и `diagnose.ps1`.
+
+| № | Что | Где (Windows) | Как должно быть | Кто создаёт |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | KiCad 10 | `%LOCALAPPDATA%\Programs\KiCad\10.0\bin` или `C:\Program Files\KiCad\10.0\bin` | есть `kicad-cli.exe`, `python.exe`, `pythonw.exe`; лучше версия ≥ 10.0.1 | установщик KiCad |
+| 2 | IPC API | `%APPDATA%\kicad\10.0\kicad_common.json`, раздел `"api"` | `"enable_server": true` | вы (Preferences → Plugins) или `install.ps1 -EnableApi` |
+| 3 | Python для плагинов | там же: `"api"` → `"interpreter_path"` | путь к `<KiCad>\bin\pythonw.exe`, файл существует | вы (Preferences → Plugins → Python interpreter) или `install.ps1 -EnableApi` |
+| 4 | Панели редактора плат | `%APPDATA%\kicad\10.0\toolbars\pcbnew-toolbars.json` | `"toolbars": []` (стандартные). Если панели настраивали вручную, в раскладке может не быть группы плагинов | KiCad |
+| 5 | Плагин | `<Документы>\KiCad\10.0\plugins\praktikum\` | `plugin.json`, `praktikum_*.py`, `icons\`, `wheels\`, `requirements.txt`, `config.json` | `install.ps1` |
+| 6 | Пути этого компьютера | `…\plugins\praktikum\config.json` | `core` → папка практикума (в ней `praktikum\__init__.py`); `python` → `<KiCad>\bin\python.exe` | `install.ps1` |
+| 7 | Окружение плагина | `%LOCALAPPDATA%\KiCad\10.0\python-environments\ru.praktikum.kicad10\` | есть `Scripts\python.exe`; в нём работает `import kipy` | KiCad сам, при первом открытии редактора плат после запуска |
+| 8 | kicad-python | в Python KiCad (`<KiCad>\bin\Lib\site-packages\kipy`) или в окружении п. 7 | ставится из `plugin\wheels`, интернет не нужен | `install.ps1` (или KiCad по `requirements.txt`) |
+| 9 | Ядро практикума | папка `kicad-praktikum` (постоянное место) | папки `praktikum\`, `plugin\` | вы (копирование) |
+| 10 | Задания и прогресс | `<Документы>\KiCad-Praktikum\` | `exercises\`, `reports\`, `progress.json` | ядро |
+
+**Порядок на новом компьютере:**
+1. Установить KiCad 10, запустить его один раз и закрыть.
+2. Скопировать `kicad-praktikum`.
+3. При **закрытом** KiCad выполнить `install.ps1 -EnableApi`. Этот шаг закрывает пункты 2, 3, 5, 6, 8.
+4. Открыть KiCad → плату → подождать 1–2 минуты: KiCad создаст окружение (п. 7).
+5. Кнопок нет → `diagnose.ps1`.
+
+**Важно:** KiCad перезаписывает свои настройки при выходе. Если править
+`kicad_common.json` или запускать `install.ps1 -EnableApi` при открытом KiCad,
+изменения пропадут. Поэтому KiCad надо закрыть полностью, включая окно проекта.
 
 ## Диагностика: «кнопок нет» или «кнопки не работают»
 

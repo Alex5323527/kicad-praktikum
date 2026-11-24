@@ -38,9 +38,20 @@ if (Test-Path $common) {
   else { Bad "IPC API выключен — без него KiCad не показывает кнопки плагинов" "KiCad → Preferences → Preferences → Plugins → «Enable IPC API Server», затем перезапустить KiCad" }
   $ip = $j.api.interpreter_path
   if ($ip -and (Test-Path $ip)) { Ok "Python для плагинов: $ip" }
-  elseif ($ip) { Bad "Python для плагинов не существует: $ip" "Preferences → Plugins → путь к Python: <KiCad>\bin\pythonw.exe" }
-  else { Info "Путь к Python для плагинов не задан (KiCad возьмёт свой встроенный)" }
+  elseif ($ip) { Bad "Python для плагинов не существует: $ip" "Preferences → Plugins → Python interpreter: <KiCad>\bin\pythonw.exe (или install.ps1 -EnableApi при закрытом KiCad)" }
+  else { Bad "Путь к Python для плагинов пуст — KiCad не запускает Python-плагины" "Preferences → Plugins → Python interpreter: <KiCad>\bin\pythonw.exe (или install.ps1 -EnableApi при закрытом KiCad)" }
 } else { Bad "Нет настроек KiCad ($common)" "Запустите KiCad 10 хотя бы один раз, затем включите IPC API" }
+
+# 2б. Своя раскладка панелей: в ней может не быть группы кнопок плагинов
+$tb = Join-Path $env:APPDATA "kicad\10.0\toolbars\pcbnew-toolbars.json"
+if (Test-Path $tb) {
+  $t = Get-Content $tb -Raw -Encoding UTF8 | ConvertFrom-Json
+  if ($t.toolbars -and @($t.toolbars).Count -gt 0) {
+    Bad "Панели редактора плат настроены вручную ($tb) — группы кнопок плагинов в раскладке может не быть" "Preferences → Toolbars: сбросить к умолчанию (или переименовать этот файл — KiCad вернёт стандартные панели)"
+  } else { Ok "Панели редактора плат — стандартные" }
+}
+# 2в. KiCad запущен? Настройки, изменённые снаружи, KiCad перезапишет при выходе
+if (Get-Process -Name kicad, pcbnew -ErrorAction SilentlyContinue) { Info "KiCad сейчас запущен: после установки плагина его нужно закрыть полностью и открыть снова" }
 
 # 3. Плагин в папке плагинов KiCad
 $plug = Join-Path $Docs "KiCad\10.0\plugins\praktikum"
