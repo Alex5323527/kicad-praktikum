@@ -9,6 +9,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 import webbrowser
 from pathlib import Path
 
@@ -29,10 +30,79 @@ def say(text):
     print(text, flush=True)
 
 
+class Cancelled(Exception):
+    """Пользователь отказался ждать, пока KiCad освободится."""
+
+
+BUSY_TRIES, BUSY_PAUSE = 8, 0.4  # короткие повторы (≈3 с) до вопроса пользователю
+
+
+def is_busy(exc):
+    """KiCad отклонил команду, потому что занят (команда НЕ выполнена — повтор безопасен)."""
+    from kipy.errors import ApiError
+    from kipy.proto.common import ApiStatusCode
+    if not isinstance(exc, ApiError):
+        return False
+    return exc.code in (ApiStatusCode.AS_BUSY, ApiStatusCode.AS_NOT_READY) or "busy" in str(exc).lower()
+
+
+def api(call):
+    """Выполнить команду KiCad; если KiCad занят — повторить, затем попросить нажать Esc.
+
+    KiCad не принимает команды плагинов, пока активен инструмент (например, трассировщик
+    после правки дорожки) или открыто окно настроек. Ожидание тут не помогает: нужен Esc.
+    """
+    while True:
+        for _ in range(BUSY_TRIES):
+            try:
+                return call()
+            except Exception as exc:
+                if not is_busy(exc):
+                    raise
+                time.sleep(BUSY_PAUSE)
+        if not ask_retry():
+            raise Cancelled()
+
+
+def ask_retry():
+    """Окно «KiCad занят»: True — повторить."""
+    wx = _wx()
+    if wx is None:
+        return False
+    dlg = wx.MessageDialog(None, "KiCad сейчас занят: активен инструмент (например, трассировка) "
+                           "или открыто окно настроек.\n\n1. Щёлкните по окну редактора плат.\n"
+                           "2. Нажмите Esc два раза (закройте открытые окна KiCad).\n"
+                           "3. Вернитесь сюда и нажмите «Повторить».",
+                           "Практикум: KiCad занят", wx.OK | wx.CANCEL | wx.ICON_INFORMATION | wx.STAY_ON_TOP)
+    dlg.SetOKCancelLabels("Повторить", "Отмена")
+    answer = dlg.ShowModal()
+    dlg.Destroy()
+    return answer == wx.ID_OK
+
+
+_APP = None
+
+
+def _wx():
+    """wxPython с одним на процесс приложением; None — если wx недоступен."""
+    global _APP
+    try:
+        import wx
+    except Exception:
+        return None
+    if _APP is None:
+        _APP = wx.App(False)
+    return wx
+
+
 def kicad_board():
     from kipy import KiCad
-    k = KiCad()
-    return k, k.get_board()
+    k = KiCad(timeout_ms=30000)  # по умолчанию 2 с — мало для сохранения большой платы
+    return k, api(k.get_board)
+
+
+def save(board):
+    api(board.save)
 
 
 def board_path(board):
@@ -68,18 +138,12 @@ def open_report(res):
 
 
 def show(title, text, report=None, ok=True):
-    """Окно результата поверх KiCad (wxPython из KiCad). Кнопки: «Открыть отчёт» / «Закрыть».
-
-    Браузер открывает повторный отчёт новой вкладкой в фоне — это выглядит как «ничего
-    не произошло». Поэтому результат всегда показывается собственным окном.
-    """
-    try:
-        import wx
-    except Exception:
+    """Окно результата поверх KiCad (wxPython из KiCad). Кнопки: «Открыть отчёт» / «Закрыть»."""
+    wx = _wx()
+    if wx is None:
         if report:
             webbrowser.open(Path(report).as_uri())
         return
-    app = wx.App(False)
     style = wx.CENTRE | wx.STAY_ON_TOP | (wx.ICON_INFORMATION if ok else wx.ICON_WARNING)
     if report:
         style |= wx.OK | wx.CANCEL
@@ -93,7 +157,6 @@ def show(title, text, report=None, ok=True):
     dlg.Destroy()
     if report and answer == wx.ID_OK:
         webbrowser.open(Path(report).as_uri())
-    app.Destroy()
 
 
 def select_refs(board, refs):
@@ -101,10 +164,10 @@ def select_refs(board, refs):
     if not refs:
         return 0
     want = set(refs)
-    items = [fp for fp in board.get_footprints() if fp.reference_field.text.value in want]
+    items = [fp for fp in api(board.get_footprints) if fp.reference_field.text.value in want]
     if items:
-        board.clear_selection()
-        board.add_to_selection(items)
+        api(board.clear_selection)
+        api(lambda: board.add_to_selection(items))
     return len(items)
 
 
@@ -113,6 +176,8 @@ def run(main):
     import traceback
     try:
         main()
+    except Cancelled:
+        say("Практикум: отменено — KiCad был занят.")
     except Exception:
         tb = traceback.format_exc()
         say("Практикум: ошибка\n" + tb)

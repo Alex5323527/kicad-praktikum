@@ -1,10 +1,10 @@
 """Кнопка «Практикум: подсказка» — следующая ступень подсказки; на 2-й ступени выделяет место на плате."""
-from praktikum_common import run, board_path, core, kicad_board, say, select_refs, show
+from praktikum_common import Cancelled, run, board_path, core, kicad_board, save, say, select_refs, show
 
 
 def main():
     _, board = kicad_board()
-    board.save()
+    save(board)
     res = core("hint", board_path(board))
     if not res.get("ok"):
         say("Практикум: " + res.get("error", "ошибка"))
@@ -15,7 +15,10 @@ def main():
         show("Практикум: подсказка", res["text"])
         return
     loc = res.get("select") or {}
-    n = select_refs(board, loc.get("refs"))
+    try:
+        n = select_refs(board, loc.get("refs"))
+    except Cancelled:
+        n = 0
     text = f"Ошибка {res['defect_no']}, подсказка {res['level']} из 3:\n\n" + "\n\n".join(
         f"{k}. {t}" for k, t in enumerate(res["texts"], 1))
     if n:

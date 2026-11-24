@@ -1,10 +1,10 @@
 """Кнопка «Практикум: проверить» — сохранить плату, проверить задание, показать итог."""
-from praktikum_common import run, board_path, core, kicad_board, say, show
+from praktikum_common import run, board_path, core, kicad_board, save, say, show
 
 
 def main():
     _, board = kicad_board()
-    board.save()
+    save(board)
     res = core("check", board_path(board))
     if not res.get("ok"):
         msg = res.get("error", "ошибка проверки")
