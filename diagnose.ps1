@@ -15,6 +15,7 @@ $Core = $PSScriptRoot
 $Docs = [Environment]::GetFolderPath("MyDocuments")
 $lines = New-Object System.Collections.Generic.List[string]
 $problems = 0
+$kipyOk = $false
 function Ok($t) { $script:lines.Add("ОК        $t"); Write-Host "ОК        $t" -ForegroundColor Green }
 function Bad($t, $fix) { $script:problems++; $m = "ПРОБЛЕМА  $t`n          → $fix"; $script:lines.Add($m); Write-Host $m -ForegroundColor Red }
 function Info($t) { $script:lines.Add("          $t"); Write-Host "          $t" -ForegroundColor Gray }
@@ -28,6 +29,9 @@ $bin = $bins | Where-Object { Test-Path (Join-Path $_ "kicad-cli.exe") } | Selec
 if ($bin) {
   $ver = (& (Join-Path $bin "kicad-cli.exe") version 2>$null) -join " "
   Ok "KiCad 10 найден: $bin (версия $ver)"
+  if ($ver -match "^10\.0\.0\b") {
+    Bad "KiCad 10.0.0: известная ошибка — кнопки IPC-плагинов не появляются на панели (kicad-python #99)" "Обновите KiCad до последней 10.0.x (https://www.kicad.org/download/). Временно: Preferences → Plugins → обновить список плагинов после каждого запуска"
+  }
 } else { Bad "KiCad 10 не найден в стандартных папках" "Установите KiCad 10 (https://www.kicad.org/download/)" }
 
 # 2. Настройки KiCad: IPC API
@@ -74,17 +78,20 @@ if (Test-Path $env1) {
   # окружение видит и свои пакеты, и пакеты Python KiCad — проверяем импортом
   $envPy = Join-Path $env1 "Scripts\python.exe"
   & $envPy -c "import kipy" 2>$null
-  if ($LASTEXITCODE -eq 0) { Ok "Окружение плагина создано, kicad-python доступен" }
+  $kipyOk = ($LASTEXITCODE -eq 0)
+  if ($kipyOk) { Ok "Окружение плагина создано, kicad-python доступен" }
   else { Bad "Окружение плагина есть, но kicad-python не установлен (не было интернета или pip не сработал)" "Проверьте интернет, затем KiCad → Preferences → Plugins → «Recreate Plugin Environment», перезапустить KiCad" }
 } else {
   Bad "Окружение плагина ещё не создано ($env1)" "Откройте в KiCad любую плату и подождите 1–2 минуты (нужен интернет). Если не появилось — проверьте пункты выше и Preferences → Plugins → «Recreate Plugin Environment»"
 }
 
-# 6. Интернет до PyPI (нужен один раз, для kicad-python)
-try {
-  $r = Invoke-WebRequest -UseBasicParsing -Uri "https://pypi.org/simple/kicad-python/" -TimeoutSec 10
-  if ($r.StatusCode -eq 200) { Ok "Доступ к PyPI есть (kicad-python скачается)" }
-} catch { Bad "Нет доступа к pypi.org (прокси/без интернета) — KiCad не сможет установить kicad-python" "Подключить интернет на время первого запуска или настроить прокси для pip (переменные HTTPS_PROXY)" }
+# 6. Интернет до PyPI — нужен, только если kicad-python не поставился из plugin\wheels
+if (-not $kipyOk) {
+  try {
+    $r = Invoke-WebRequest -UseBasicParsing -Uri "https://pypi.org/simple/kicad-python/" -TimeoutSec 10
+    if ($r.StatusCode -eq 200) { Ok "Доступ к PyPI есть" }
+  } catch { Bad "Нет доступа к pypi.org, а kicad-python в окружении плагина нет" "Проверьте, что в папке плагина есть wheels\, и запустите install.cmd заново" }
+} else { Info "Интернет не нужен: kicad-python уже доступен окружению плагина" }
 
 # 7. Самодиагностика ядра
 if ($bin) {
