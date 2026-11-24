@@ -2,7 +2,7 @@
 
   "<KiCad>/bin/python.exe" tests/test_plugin_busy.py
 
-Окна и KiCad подменены заглушками: проверяется логика повторов, а не сам KiCad.
+Окна и KiCad подменены заглушками; проверка в настоящем KiCad — tests/live_busy.py.
 """
 import sys
 import unittest
@@ -18,62 +18,70 @@ from kipy.proto.common import ApiStatusCode  # noqa: E402
 
 BUSY = ApiError("KiCad returned error: KiCad is busy and cannot respond to API requests right now",
                 code=ApiStatusCode.AS_BUSY)
+BAD = ApiError("bad", code=ApiStatusCode.AS_BAD_REQUEST)
 PASSED = {"ok": True, "id": "001", "level": 1, "passed": True, "new_errors": {}, "report": "C:/r.html",
           "defects": [{"fixed": True, "title": "t", "detail": "d"}]}
+HINT = {"ok": True, "defect_no": 1, "level": 2, "texts": ["a", "b"],
+        "select": {"refs": ["R1"], "pos": [1, 2]}, "report": "r"}
 
 
 class Busy(unittest.TestCase):
-    def setUp(self):
-        p = mock.patch.object(pc, "BUSY_PAUSE", 0)
-        p.start()
-        self.addCleanup(p.stop)
-
-    def check(self, save_effect, retry):
+    def press(self, module, answer, save=None, text=("плата",), retry=()):
+        """Нажать кнопку: save — ответ на сохранение, text — ответы на запрос содержимого."""
         board = mock.Mock()
-        board.save.side_effect = save_effect
-        with mock.patch.object(praktikum_check, "kicad_board", return_value=(None, board)), \
-                mock.patch.object(praktikum_check, "board_path", return_value="x"), \
-                mock.patch.object(praktikum_check, "core", return_value=PASSED) as core, \
-                mock.patch.object(praktikum_check, "show") as show, \
-                mock.patch.object(pc, "show") as errshow, \
-                mock.patch.object(pc, "ask_retry", side_effect=retry) as ask:
-            pc.run(praktikum_check.main)
-        return board, core, show, errshow, ask
+        board.save.side_effect = save
+        board.get_as_string.side_effect = list(text)
+        board.get_footprints.side_effect = BUSY
+        seen = {}
 
-    def test_short_busy_is_retried_without_question(self):
-        board, core, show, errshow, ask = self.check([BUSY, BUSY, None], [])
-        self.assertEqual(board.save.call_count, 3)
+        def core(cmd, path, snap):
+            seen["text"], seen["snap"] = Path(snap).read_text(encoding="utf-8"), snap
+            return answer
+        with mock.patch.object(module, "kicad_board", return_value=(None, board)), \
+                mock.patch.object(pc, "board_path", return_value="x"), \
+                mock.patch.object(pc, "core", side_effect=core), \
+                mock.patch.object(pc, "BUSY_PAUSE", 0), \
+                mock.patch.object(pc, "config", return_value={"workspace": seen.setdefault("ws", "Z:/нет")}), \
+                mock.patch.object(module, "show") as show, \
+                mock.patch.object(pc, "show") as err, \
+                mock.patch.object(pc, "ask_retry", side_effect=list(retry)) as ask:
+            pc.run(module.main)
+        return seen, show, err, ask
+
+    def test_tool_active_checks_snapshot_without_questions(self):
+        seen, show, err, ask = self.press(praktikum_check, PASSED, save=[BUSY])
+        self.assertEqual(seen["text"], "плата")
+        self.assertFalse(Path(seen["snap"]).exists(), "временный снимок не удалён")
         ask.assert_not_called()
+        err.assert_not_called()
         self.assertIn("выполнено", show.call_args[0][1])
+        self.assertIn("Ctrl+S", show.call_args[0][1])
 
-    def test_long_busy_asks_and_continues_after_esc(self):
-        board, core, show, errshow, ask = self.check([BUSY] * pc.BUSY_TRIES + [None], [True])
-        ask.assert_called_once()
-        show.assert_called_once()
-        errshow.assert_not_called()
+    def test_no_save_reminder_when_saved(self):
+        _, show, _, _ = self.press(praktikum_check, PASSED)
+        self.assertNotIn("Ctrl+S", show.call_args[0][1])
 
-    def test_cancel_is_quiet_and_does_not_check_unsaved_board(self):
-        board, core, show, errshow, ask = self.check([BUSY] * 100, [False])
-        core.assert_not_called()
-        show.assert_not_called()
-        errshow.assert_not_called()
-
-    def test_other_errors_are_not_retried(self):
-        err = ApiError("bad", code=ApiStatusCode.AS_BAD_REQUEST)
-        board, core, show, errshow, ask = self.check([err], [])
-        self.assertEqual(board.save.call_count, 1)
-        errshow.assert_called_once()
-
-    def test_hint_text_survives_cancelled_selection(self):
-        res = {"ok": True, "defect_no": 1, "level": 2, "texts": ["a", "b"],
-               "select": {"refs": ["R1"], "pos": [1, 2]}, "report": "r"}
-        with mock.patch.object(praktikum_hint, "kicad_board", return_value=(None, mock.Mock())), \
-                mock.patch.object(praktikum_hint, "board_path", return_value="x"), \
-                mock.patch.object(praktikum_hint, "core", return_value=res), \
-                mock.patch.object(praktikum_hint, "select_refs", side_effect=pc.Cancelled), \
-                mock.patch.object(praktikum_hint, "show") as show:
-            pc.run(praktikum_hint.main)
+    def test_hint_with_tool_active_keeps_text_and_coordinates(self):
+        _, show, err, ask = self.press(praktikum_hint, HINT, save=[BUSY])
         self.assertIn("X=1", show.call_args[0][1])
+        ask.assert_not_called()
+        err.assert_not_called()
+
+    def test_save_failure_other_than_busy_is_shown(self):
+        _, show, err, _ = self.press(praktikum_check, PASSED, save=[BAD])
+        err.assert_called_once()
+        show.assert_not_called()
+
+    def test_snapshot_refused_asks_then_continues(self):
+        seen, show, err, ask = self.press(praktikum_check, PASSED, text=[BUSY] * pc.BUSY_TRIES + ["ок"], retry=[True])
+        ask.assert_called_once()
+        self.assertEqual(seen["text"], "ок")
+
+    def test_cancel_is_quiet(self):
+        seen, show, err, _ = self.press(praktikum_check, PASSED, text=[BUSY] * 50, retry=[False])
+        self.assertNotIn("text", seen)
+        show.assert_not_called()
+        err.assert_not_called()
 
 
 if __name__ == "__main__":

@@ -10,7 +10,7 @@
     {
       "identifier": "check",
       "name": "Практикум: проверить",
-      "description": "Сохранить плату и проверить задание практикума",
+      "description": "Проверить задание практикума",
       "show-button": true,
       "scopes": [
         "pcb"

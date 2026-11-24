@@ -9,6 +9,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import time
 import webbrowser
 from pathlib import Path
@@ -47,10 +48,10 @@ def is_busy(exc):
 
 
 def api(call):
-    """Выполнить команду KiCad; если KiCad занят — повторить, затем попросить нажать Esc.
+    """Выполнить команду KiCad; если KiCad занят — повторить, затем спросить пользователя.
 
-    KiCad не принимает команды плагинов, пока активен инструмент (например, трассировщик
-    после правки дорожки) или открыто окно настроек. Ожидание тут не помогает: нужен Esc.
+    Через api() идут только команды, которые KiCad принимает и при активном инструменте
+    (get_board, get_as_string), поэтому вопрос — запасной случай (открыто окно KiCad).
     """
     while True:
         for _ in range(BUSY_TRIES):
@@ -69,10 +70,8 @@ def ask_retry():
     wx = _wx()
     if wx is None:
         return False
-    dlg = wx.MessageDialog(None, "KiCad сейчас занят: активен инструмент (например, трассировка) "
-                           "или открыто окно настроек.\n\n1. Щёлкните по окну редактора плат.\n"
-                           "2. Нажмите Esc два раза (закройте открытые окна KiCad).\n"
-                           "3. Вернитесь сюда и нажмите «Повторить».",
+    dlg = wx.MessageDialog(None, "KiCad сейчас занят и не отвечает плагину.\n\n"
+                           "Закройте открытые окна и диалоги KiCad, затем нажмите «Повторить».",
                            "Практикум: KiCad занят", wx.OK | wx.CANCEL | wx.ICON_INFORMATION | wx.STAY_ON_TOP)
     dlg.SetOKCancelLabels("Повторить", "Отмена")
     answer = dlg.ShowModal()
@@ -101,8 +100,31 @@ def kicad_board():
     return k, api(k.get_board)
 
 
-def save(board):
-    api(board.save)
+def core_on_board(cmd, board):
+    """Запустить команду ядра на ТЕКУЩЕМ содержимом платы. Вернуть (ответ, сохранена ли плата).
+
+    KiCad отказывает в сохранении (AS_BUSY), пока активен инструмент — а после правки дорожки
+    трассировщик обычно включён. Содержимое платы он при этом отдаёт, поэтому проверяется
+    снимок: инструмент ученика не сбивается, Esc не нужен.
+    """
+    text = api(board.get_as_string)
+    saved = True
+    try:
+        board.save()
+    except Exception as exc:
+        if not is_busy(exc):
+            raise
+        saved = False
+    fd, snap = tempfile.mkstemp(suffix=".kicad_pcb", prefix="praktikum_")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(text)
+        return core(cmd, board_path(board), snap), saved
+    finally:
+        try:
+            os.remove(snap)
+        except OSError:
+            pass
 
 
 def board_path(board):
@@ -160,15 +182,24 @@ def show(title, text, report=None, ok=True):
 
 
 def select_refs(board, refs):
-    """Выделить детали на плате (подсказка «где»)."""
+    """Выделить детали на плате (подсказка «где»). 0 — нечего или сейчас нельзя.
+
+    При активном инструменте KiCad выделять не даёт; тогда хватит текста подсказки
+    (в нём обозначения и координаты) — прерывать работу ученика незачем.
+    """
     if not refs:
         return 0
     want = set(refs)
-    items = [fp for fp in api(board.get_footprints) if fp.reference_field.text.value in want]
-    if items:
-        api(board.clear_selection)
-        api(lambda: board.add_to_selection(items))
-    return len(items)
+    try:
+        items = [fp for fp in board.get_footprints() if fp.reference_field.text.value in want]
+        if items:
+            board.clear_selection()
+            board.add_to_selection(items)
+        return len(items)
+    except Exception as exc:
+        if not is_busy(exc):
+            raise
+        return 0
 
 
 def run(main):

@@ -1,11 +1,10 @@
-"""Кнопка «Практикум: проверить» — сохранить плату, проверить задание, показать итог."""
-from praktikum_common import run, board_path, core, kicad_board, save, say, show
+"""Кнопка «Практикум: проверить» — проверить текущее содержимое платы и показать итог."""
+from praktikum_common import core_on_board, kicad_board, run, say, show
 
 
 def main():
     _, board = kicad_board()
-    save(board)
-    res = core("check", board_path(board))
+    res, saved = core_on_board("check", board)
     if not res.get("ok"):
         msg = res.get("error", "ошибка проверки")
         say("Практикум: " + msg)
@@ -32,6 +31,8 @@ def main():
     else:
         head = f"Задание {res['id']}: исправлено {fixed} из {total}."
     text = head + ("\n\n" + "\n".join(lines) if lines else "")
+    if res["passed"] and not saved:
+        text += "\n\nПлата ещё не сохранена: нажмите Ctrl+S в редакторе плат."
     say("Практикум: " + head.splitlines()[0])
     show("Практикум: проверка", text, res.get("report"), ok=res["passed"])
 

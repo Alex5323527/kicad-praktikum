@@ -1,5 +1,6 @@
 """Задания: генерация из эталона, проверка, подсказки, прогресс ученика."""
 import base64
+import contextlib
 import json
 import random
 import shutil
@@ -134,7 +135,7 @@ def task_text(meta, hint_level=0):
             lines.append(f"  {i}. {d.title} (урок {d.lesson})")
         if lv == 1:
             lines.append("     " + fmt(d.hints[1], r))
-    lines += ["", "Исправьте, сохраните плату и нажмите «Практикум: проверить» в редакторе плат.",
+    lines += ["", "Исправьте и нажмите «Практикум: проверить» в редакторе плат.",
               "Не получается — «Практикум: подсказка» (три ступени: намёк → где → как)."]
     return "\n".join(lines)
 
@@ -158,12 +159,46 @@ def fmt(text, rec):
 
 # --- проверка --------------------------------------------------------------------
 
-def check(board_path, record=True):
-    meta = read_meta(board_path)
-    if meta is None:
+SNAP = "_praktikum_check"  # временное имя снимка в папке задания
+
+
+@contextlib.contextmanager
+def _target(board_path, snapshot):
+    """Файл для проверки: сама плата или снимок из открытого редактора.
+
+    Снимок кладётся в папку задания (там таблицы библиотек проекта) под временным именем
+    вместе с копиями правил (.kicad_pro, .kicad_dru) и после проверки удаляется.
+    """
+    board_path = Path(board_path)
+    if not snapshot:
+        yield board_path
+        return
+    folder = board_path.resolve().parent
+    snap = folder / (SNAP + ".kicad_pcb")
+    try:
+        shutil.copyfile(snapshot, snap)
+        for ext in (".kicad_pro", ".kicad_dru"):
+            rules = board_path.with_suffix(ext)
+            if rules.exists():
+                shutil.copyfile(rules, snap.with_suffix(ext))
+        yield snap
+    finally:
+        for f in folder.glob(SNAP + ".*"):
+            with contextlib.suppress(OSError):
+                f.unlink()
+
+
+def check(board_path, record=True, snapshot=None):
+    if read_meta(board_path) is None:
         return {"ok": False, "error": "Это не задание практикума (рядом с платой нет файла .praktikum)."}
-    d = drc(board_path)
-    board = load(board_path)
+    with _target(board_path, snapshot) as target:
+        return _check(board_path, target, record)
+
+
+def _check(board_path, target, record):
+    meta = read_meta(board_path)
+    d = drc(target)
+    board = load(target)
     chk = {"drc": d, "ref": meta["ref"], "unconnected": unconnected(board)}
     results = []
     for r in meta["defects"]:
@@ -197,9 +232,9 @@ def check(board_path, record=True):
 
 # --- подсказки -------------------------------------------------------------------
 
-def hint(board_path):
+def hint(board_path, snapshot=None):
     """Следующая ступень подсказки для первой неисправленной ошибки."""
-    res = check(board_path, record=False)
+    res = check(board_path, record=False, snapshot=snapshot)
     if not res.get("ok"):
         return res
     meta = res["meta"]

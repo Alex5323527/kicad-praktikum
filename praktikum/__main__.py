@@ -1,7 +1,8 @@
 """Командная строка практикума (запускать Python из KiCad 10).
 
-  python -m praktikum check <плата.kicad_pcb>   проверить задание → JSON + HTML-отчёт
-  python -m praktikum hint  <плата.kicad_pcb>   следующая ступень подсказки → JSON
+  python -m praktikum check <плата.kicad_pcb> [снимок]   проверить задание → JSON + HTML-отчёт
+  python -m praktikum hint  <плата.kicad_pcb> [снимок]   следующая ступень подсказки → JSON
+      [снимок] — файл с содержимым платы из открытого редактора (без сохранения)
   python -m praktikum next                      следующее задание программы → JSON
   python -m praktikum status                    страница прогресса → путь к HTML
   python -m praktikum doctor                    проверить установку
@@ -21,16 +22,17 @@ def main(argv):
         print(__doc__)
         return 0
     cmd, args = argv[0], argv[1:]
+    snapshot = args[1] if len(args) > 1 else None
     from . import exercise, report
     if cmd == "check":
-        res = exercise.check(args[0])
+        res = exercise.check(args[0], snapshot=snapshot)
         if res.get("ok"):
             res["report"] = str(report.render(res))
             res.pop("meta", None)
         _out(res)
     elif cmd == "hint":
-        h = exercise.hint(args[0])
-        res = exercise.check(args[0], record=False)
+        h = exercise.hint(args[0], snapshot=snapshot)
+        res = exercise.check(args[0], record=False, snapshot=snapshot)
         if res.get("ok"):
             h["report"] = str(report.render(res))
         _out(h)
