@@ -22,16 +22,16 @@ BAD = ApiError("bad", code=ApiStatusCode.AS_BAD_REQUEST)
 PASSED = {"ok": True, "id": "001", "level": 1, "passed": True, "new_errors": {}, "report": "C:/r.html",
           "defects": [{"fixed": True, "title": "t", "detail": "d"}]}
 HINT = {"ok": True, "defect_no": 1, "level": 2, "texts": ["a", "b"],
-        "select": {"refs": ["R1"], "pos": [1, 2]}, "report": "r"}
+        "select": {"refs": ["R1"], "uuids": ["u"], "pos": [1, 2]}, "report": "r"}
 
 
 class Busy(unittest.TestCase):
-    def press(self, module, answer, save=None, text=("плата",), retry=()):
+    def press(self, module, answer, save=None, text=("плата",), retry=(), select=BUSY):
         """Нажать кнопку: save — ответ на сохранение, text — ответы на запрос содержимого."""
         board = mock.Mock()
         board.save.side_effect = save
         board.get_as_string.side_effect = list(text)
-        board.get_footprints.side_effect = BUSY
+        board.clear_selection.side_effect = select
         seen = {}
 
         def core(cmd, path, snap):
@@ -65,6 +65,11 @@ class Busy(unittest.TestCase):
         _, show, err, ask = self.press(praktikum_hint, HINT, save=[BUSY])
         self.assertIn("X=1", show.call_args[0][1])
         ask.assert_not_called()
+        err.assert_not_called()
+
+    def test_hint_text_survives_any_selection_failure(self):
+        _, show, err, _ = self.press(praktikum_hint, HINT, select=NotImplementedError("ReferencePoint"))
+        self.assertIn("X=1", show.call_args[0][1])
         err.assert_not_called()
 
     def test_save_failure_other_than_busy_is_shown(self):

@@ -199,6 +199,7 @@ def _check(board_path, target, record):
     meta = read_meta(board_path)
     d = drc(target)
     board = load(target)
+    uuids = {f.GetReference(): f.m_Uuid.AsString() for f in board.GetFootprints()}
     chk = {"drc": d, "ref": meta["ref"], "unconnected": unconnected(board)}
     results = []
     for r in meta["defects"]:
@@ -215,7 +216,7 @@ def _check(board_path, target, record):
     new_items = [i for i in d["items"] if i["severity"] == "error" and i["type"] in new_err][:15]
     passed = all(r["fixed"] for r in results) and not new_err and \
         chk["unconnected"] <= meta["ref"]["unconnected"]
-    res = {"ok": True, "id": meta["id"], "level": meta["level"], "passed": passed, "defects": results,
+    res = {"ok": True, "id": meta["id"], "level": meta["level"], "passed": passed, "defects": results, "uuids": uuids,
            "new_errors": new_err, "new_error_items": new_items, "unconnected": chk["unconnected"],
            "ref_unconnected": meta["ref"]["unconnected"], "meta": meta}
     if record:
@@ -255,6 +256,8 @@ def hint(board_path, snapshot=None):
     if meta["level"] in (3, 5, 6, 7, 8) and lvl >= 1:
         shown[0] = f"Тип ошибки: {d.title} (урок {d.lesson}). " + shown[0]
     loc = d.where(r) if lvl >= 2 else None
+    if loc:  # плагин выделяет детали по идентификатору
+        loc["uuids"] = [res["uuids"][ref] for ref in loc.get("refs") or [] if ref in res["uuids"]]
     return {"ok": True, "defect_no": i + 1, "level": lvl, "texts": shown, "select": loc, "check": res}
 
 

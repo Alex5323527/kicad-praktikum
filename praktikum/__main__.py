@@ -29,6 +29,7 @@ def main(argv):
         if res.get("ok"):
             res["report"] = str(report.render(res))
             res.pop("meta", None)
+            res.pop("uuids", None)
         _out(res)
     elif cmd == "hint":
         h = exercise.hint(args[0], snapshot=snapshot)

@@ -255,24 +255,26 @@ def kicad_pid():
     return 0
 
 
-def select_refs(board, refs):
-    """Выделить детали на плате (подсказка «где»). 0 — нечего или сейчас нельзя.
+def select_items(board, uuids):
+    """Выделить детали на плате по идентификаторам. Вернуть, сколько выделено; 0 — нечего или нельзя.
 
-    При активном инструменте KiCad выделять не даёт; тогда хватит текста подсказки
-    (в нём обозначения и координаты) — прерывать работу ученика незачем.
+    Выделение — дополнение к подсказке: в её тексте уже есть обозначения и координаты, поэтому
+    отказ KiCad (активен инструмент) или сбой библиотеки не должны отнимать текст у ученика.
+    board.get_footprints()/add_to_selection() не годятся: kicad-python 0.8 разбирает содержимое
+    деталей и падает на неизвестных ему объектах (ReferencePoint на плате pic_programmer).
     """
-    if not refs:
+    if not uuids:
         return 0
-    want = set(refs)
     try:
-        items = [fp for fp in board.get_footprints() if fp.reference_field.text.value in want]
-        if items:
-            board.clear_selection()
-            board.add_to_selection(items)
-        return len(items)
+        from kipy.proto.common.commands import editor_commands_pb2 as ed
+        board.clear_selection()
+        cmd = ed.AddToSelection()
+        cmd.header.document.CopyFrom(board.document)
+        for u in uuids:
+            cmd.items.add().value = u
+        return len(board.client.send(cmd, ed.SelectionResponse).items)
     except Exception as exc:
-        if not is_busy(exc):
-            raise
+        say(f"Практикум: детали не выделены ({type(exc).__name__}: {exc})")
         return 0
 
 

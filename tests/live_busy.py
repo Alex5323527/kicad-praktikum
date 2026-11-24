@@ -89,6 +89,12 @@ try:
     t = press(praktikum_check)
     expect("до исправления: «исправлено 0 из 1»", "исправлено 0 из 1" in t, t)
 
+    press(praktikum_hint)
+    t = press(praktikum_hint)  # вторая ступень: «где», с выделением деталей
+    expect("подсказка «где» выделила детали (в футпринтах платы есть ReferencePoint)", "выделены на плате" in t, t)
+    sel = board.get_selection_as_string()
+    expect("KiCad подтверждает выделение", "footprint" in sel, sel[:200])
+
     x1, y1, x2, y2, w, layer, net = lost[0]
     like = next(tr for tr in board.get_tracks() if tr.net.name == net)
     tr = Track()
