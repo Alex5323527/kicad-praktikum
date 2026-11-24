@@ -1,58 +1,132 @@
-"""Нарисовать иконки кнопок плагина (PNG 24 и 48 px) без сторонних библиотек."""
+"""Иконки кнопок плагина в стиле KiCad 10 (PNG 24/48 px, светлая и тёмная темы).
+
+Без сторонних библиотек: фигуры заданы функциями расстояния (SDF), сглаживание —
+суперсэмплинг 4×4. Стиль как у штатных иконок KiCad: тонкий контур платы в цвете
+интерфейса + цветной значок действия.
+
+  python tools/make_icons.py   →   plugin/icons/{check,hint,next}-{24,48}[-dark].png
+"""
 import math
 import struct
 import zlib
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "plugin" / "icons"
-GREEN, COPPER, WHITE = (13, 74, 53), (212, 128, 42), (244, 247, 242)
+INK = {"light": (74, 74, 74), "dark": (208, 208, 208)}
+GREEN, AMBER, BLUE, WHITE = (46, 164, 79), (232, 163, 23), (47, 128, 237), (255, 255, 255)
+SS = 4  # суперсэмплинг
 
 
-def png(path, size, pixel):
-    rows = b"".join(b"\x00" + b"".join(bytes(pixel(x, y, size)) for x in range(size)) for y in range(size))
+# --- примитивы (координаты в долях 0..1) ---------------------------------------
+
+def d_seg(x, y, ax, ay, bx, by):
+    dx, dy = bx - ax, by - ay
+    t = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)))
+    return math.hypot(x - ax - t * dx, y - ay - t * dy)
+
+
+def d_rrect(x, y, x0, y0, x1, y1, r):
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    hx, hy = (x1 - x0) / 2 - r, (y1 - y0) / 2 - r
+    qx, qy = abs(x - cx) - hx, abs(y - cy) - hy
+    return math.hypot(max(qx, 0), max(qy, 0)) + min(max(qx, qy), 0) - r
+
+
+def stroke(d, w):
+    return abs(d) <= w / 2
+
+
+# --- слои иконок: список (условие(x,y) -> bool, цвет) сверху вниз = порядок рисования
+
+def board(ink, w):
+    """Контур платы с двумя площадками — общая подложка всех кнопок."""
+    return [
+        (lambda x, y: stroke(d_rrect(x, y, .08, .14, .74, .74, .07), w), ink),
+        (lambda x, y: math.hypot(x - .25, y - .33) < .055, ink),
+        (lambda x, y: math.hypot(x - .45, y - .33) < .055, ink),
+        (lambda x, y: stroke(d_seg(x, y, .25, .33, .25, .55), w * .8), ink),
+    ]
+
+
+def badge(color):
+    return [(lambda x, y: math.hypot(x - .70, y - .70) < .29, (255, 255, 255, 0)),  # «вырез» вокруг значка
+            (lambda x, y: math.hypot(x - .70, y - .70) < .25, color)]
+
+
+def icon_check(ink, w):
+    return board(ink, w) + badge(GREEN) + [
+        (lambda x, y: min(d_seg(x, y, .59, .71, .67, .79), d_seg(x, y, .67, .79, .82, .62)) < w * .7, WHITE)]
+
+
+def icon_next(ink, w):
+    return board(ink, w) + badge(BLUE) + [
+        (lambda x, y: min(d_seg(x, y, .59, .70, .81, .70), d_seg(x, y, .73, .61, .82, .70),
+                          d_seg(x, y, .73, .79, .82, .70)) < w * .7, WHITE)]
+
+
+def icon_hint(ink, w):
+    # лампочка: колба (окружность), цоколь с резьбой, нить накала
+    cx, cy, r = .5, .37, .31
+    return [
+        (lambda x, y: math.hypot(x - cx, y - cy) < r, AMBER),
+        (lambda x, y: stroke(math.hypot(x - cx, y - cy) - r, w), ink),
+        (lambda x, y: abs(x - .5) < .14 and .64 < y < .86, ink),
+        (lambda x, y: abs(x - .5) < .10 and .69 < y < .82 and (int(y * 30) % 2 == 0), (255, 255, 255, 0)),
+        (lambda x, y: abs(x - .5) < .07 and .86 <= y < .94, ink),
+        (lambda x, y: min(d_seg(x, y, .5, .25, .5, .45), d_seg(x, y, .5, .45, .42, .53),
+                          d_seg(x, y, .5, .45, .58, .53)) < w * .5, (110, 70, 0)),
+    ]
+
+
+def render(layers, size):
+    px = []
+    for j in range(size):
+        row = []
+        for i in range(size):
+            acc = [0.0, 0.0, 0.0, 0.0]
+            for sj in range(SS):
+                for si in range(SS):
+                    x = (i + (si + .5) / SS) / size
+                    y = (j + (sj + .5) / SS) / size
+                    col = None
+                    for cond, c in layers:
+                        if cond(x, y):
+                            col = c
+                    if col is not None and (len(col) == 3 or col[3] > 0):
+                        acc[0] += col[0]
+                        acc[1] += col[1]
+                        acc[2] += col[2]
+                        acc[3] += 1
+            n = SS * SS
+            a = acc[3] / n
+            if acc[3]:
+                row.append((int(acc[0] / acc[3]), int(acc[1] / acc[3]), int(acc[2] / acc[3]), int(round(a * 255))))
+            else:
+                row.append((0, 0, 0, 0))
+        px.append(row)
+    return px
+
+
+def write_png(path, px):
+    h, w = len(px), len(px[0])
+    raw = b"".join(b"\x00" + b"".join(bytes(p) for p in row) for row in px)
+
     def chunk(t, d):
         return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
-    data = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)) + \
-        chunk(b"IDAT", zlib.compress(rows, 9)) + chunk(b"IEND", b"")
-    path.write_bytes(data)
-
-
-def disc(x, y, s, color, inner):
-    c = (s - 1) / 2
-    r = math.hypot(x - c, y - c) / (s / 2)
-    if r > 0.97:
-        return (0, 0, 0, 0)
-    return (*inner(x / s, y / s, color), 255)
-
-
-def seg_d(px, py, ax, ay, bx, by):
-    dx, dy = bx - ax, by - ay
-    t = max(0, min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)))
-    return math.hypot(px - ax - t * dx, py - ay - t * dy)
-
-
-def check_icon(u, v, c):
-    d = min(seg_d(u, v, .25, .52, .43, .7), seg_d(u, v, .43, .7, .76, .32))
-    return WHITE if d < .08 else c
-
-
-def hint_icon(u, v, c):
-    ring = abs(math.hypot(u - .5, v - .42) - .2) < .065 and v < .55
-    stem = abs(u - .5) < .065 and .5 < v < .66
-    dot = math.hypot(u - .5, v - .79) < .075
-    return WHITE if ring or stem or dot else c
-
-
-def next_icon(u, v, c):
-    d = min(seg_d(u, v, .25, .5, .72, .5), seg_d(u, v, .52, .3, .74, .5), seg_d(u, v, .52, .7, .74, .5))
-    return WHITE if d < .075 else c
+    path.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0))
+                     + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, fn, col in (("check", check_icon, GREEN), ("hint", hint_icon, COPPER), ("next", next_icon, GREEN)):
-        for s in (24, 48):
-            png(OUT / f"{name}-{s}.png", s, lambda x, y, size, fn=fn, col=col: disc(x, y, size, col, fn))
+    for old in OUT.glob("*.png"):
+        old.unlink()
+    for name, fn in (("check", icon_check), ("hint", icon_hint), ("next", icon_next)):
+        for theme, ink in INK.items():
+            for size in (24, 48):
+                w = 1.7 / size * (24 / 24) if size == 24 else 2.6 / size
+                suffix = "" if theme == "light" else "-dark"
+                write_png(OUT / f"{name}-{size}{suffix}.png", render(fn(ink, w), size))
     print("icons ->", OUT)
 
 

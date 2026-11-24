@@ -1,0 +1,94 @@
+﻿<#
+.SYNOPSIS
+  Диагностика «Практикума KiCad 10»: почему не видно кнопок или они не работают.
+
+.DESCRIPTION
+  Проверяет по порядку всю цепочку и для каждого шага пишет «ОК» или «ПРОБЛЕМА: что делать».
+  Ничего не меняет. Отчёт также сохраняется в diagnose-report.txt рядом со скриптом —
+  его удобно прислать.
+
+.EXAMPLE
+  powershell -ExecutionPolicy Bypass -File .\diagnose.ps1
+#>
+$ErrorActionPreference = "Continue"
+$Core = $PSScriptRoot
+$Docs = [Environment]::GetFolderPath("MyDocuments")
+$lines = New-Object System.Collections.Generic.List[string]
+$problems = 0
+function Ok($t) { $script:lines.Add("ОК        $t"); Write-Host "ОК        $t" -ForegroundColor Green }
+function Bad($t, $fix) { $script:problems++; $m = "ПРОБЛЕМА  $t`n          → $fix"; $script:lines.Add($m); Write-Host $m -ForegroundColor Red }
+function Info($t) { $script:lines.Add("          $t"); Write-Host "          $t" -ForegroundColor Gray }
+
+Info "Практикум: $Core"
+Info "Документы: $Docs"
+
+# 1. KiCad 10
+$bins = @("$env:LOCALAPPDATA\Programs\KiCad\10.0\bin", "$env:ProgramFiles\KiCad\10.0\bin")
+$bin = $bins | Where-Object { Test-Path (Join-Path $_ "kicad-cli.exe") } | Select-Object -First 1
+if ($bin) {
+  $ver = (& (Join-Path $bin "kicad-cli.exe") version 2>$null) -join " "
+  Ok "KiCad 10 найден: $bin (версия $ver)"
+} else { Bad "KiCad 10 не найден в стандартных папках" "Установите KiCad 10 (https://www.kicad.org/download/)" }
+
+# 2. Настройки KiCad: IPC API
+$common = Join-Path $env:APPDATA "kicad\10.0\kicad_common.json"
+if (Test-Path $common) {
+  $j = Get-Content $common -Raw -Encoding UTF8 | ConvertFrom-Json
+  if ($j.api -and $j.api.enable_server) { Ok "IPC API включён" }
+  else { Bad "IPC API выключен — без него KiCad не показывает кнопки плагинов" "KiCad → Preferences → Preferences → Plugins → «Enable IPC API Server», затем перезапустить KiCad" }
+  $ip = $j.api.interpreter_path
+  if ($ip -and (Test-Path $ip)) { Ok "Python для плагинов: $ip" }
+  elseif ($ip) { Bad "Python для плагинов не существует: $ip" "Preferences → Plugins → путь к Python: <KiCad>\bin\pythonw.exe" }
+  else { Info "Путь к Python для плагинов не задан (KiCad возьмёт свой встроенный)" }
+} else { Bad "Нет настроек KiCad ($common)" "Запустите KiCad 10 хотя бы один раз, затем включите IPC API" }
+
+# 3. Плагин в папке плагинов KiCad
+$plug = Join-Path $Docs "KiCad\10.0\plugins\praktikum"
+if (Test-Path (Join-Path $plug "plugin.json")) { Ok "Плагин на месте: $plug" }
+else { Bad "Плагина нет в папке плагинов KiCad ($plug). Копирования папки практикума недостаточно" "Запустите install.ps1 на ЭТОМ компьютере: powershell -ExecutionPolicy Bypass -File .\install.ps1" }
+
+# 4. config.json плагина: пути этого компьютера
+$cfgPath = Join-Path $plug "config.json"
+if (Test-Path $cfgPath) {
+  $cfg = Get-Content $cfgPath -Raw -Encoding UTF8 | ConvertFrom-Json
+  if (Test-Path (Join-Path $cfg.core "praktikum\__init__.py")) { Ok "Ядро по пути из config.json: $($cfg.core)" }
+  else { Bad "config.json указывает на ядро, которого нет: $($cfg.core) (папку перенесли)" "Запустите install.ps1 из новой папки практикума" }
+  if (Test-Path $cfg.python) { Ok "Python KiCad из config.json: $($cfg.python)" }
+  else { Bad "Python KiCad из config.json не найден: $($cfg.python)" "Запустите install.ps1 заново" }
+} elseif (Test-Path $plug) { Bad "Нет config.json плагина" "Запустите install.ps1" }
+
+# 5. Окружение плагина (KiCad создаёт его сам при первом запуске, нужен интернет)
+$env1 = Join-Path $env:LOCALAPPDATA "KiCad\10.0\python-environments\ru.praktikum.kicad10"
+if (Test-Path $env1) {
+  # окружение видит и свои пакеты, и пакеты Python KiCad — проверяем импортом
+  $envPy = Join-Path $env1 "Scripts\python.exe"
+  & $envPy -c "import kipy" 2>$null
+  if ($LASTEXITCODE -eq 0) { Ok "Окружение плагина создано, kicad-python доступен" }
+  else { Bad "Окружение плагина есть, но kicad-python не установлен (не было интернета или pip не сработал)" "Проверьте интернет, затем KiCad → Preferences → Plugins → «Recreate Plugin Environment», перезапустить KiCad" }
+} else {
+  Bad "Окружение плагина ещё не создано ($env1)" "Откройте в KiCad любую плату и подождите 1–2 минуты (нужен интернет). Если не появилось — проверьте пункты выше и Preferences → Plugins → «Recreate Plugin Environment»"
+}
+
+# 6. Интернет до PyPI (нужен один раз, для kicad-python)
+try {
+  $r = Invoke-WebRequest -UseBasicParsing -Uri "https://pypi.org/simple/kicad-python/" -TimeoutSec 10
+  if ($r.StatusCode -eq 200) { Ok "Доступ к PyPI есть (kicad-python скачается)" }
+} catch { Bad "Нет доступа к pypi.org (прокси/без интернета) — KiCad не сможет установить kicad-python" "Подключить интернет на время первого запуска или настроить прокси для pip (переменные HTTPS_PROXY)" }
+
+# 7. Самодиагностика ядра
+if ($bin) {
+  Push-Location $Core
+  try {
+    $out = (& (Join-Path $bin "python.exe") -m praktikum doctor 2>$null | Select-Object -Last 1)
+    $d = $out | ConvertFrom-Json
+    foreach ($c in $d.checks) { if ($c.ok) { Ok "ядро: $($c.check)" } else { Bad "ядро: $($c.check) — $($c.detail)" "См. INSTALL.md, «Если не получилось»" } }
+  } catch { Bad "Ядро не запустилось из $Core" "Проверьте, что папка скопирована целиком (есть папка praktikum)" }
+  finally { Pop-Location }
+}
+
+$sum = if ($problems -eq 0) { "Проблем не найдено. Если кнопок всё равно нет — Preferences → Toolbars/Plugins: включены ли кнопки «Практикум»." } else { "Найдено проблем: $problems. Исправляйте сверху вниз." }
+$lines.Add(""); $lines.Add($sum)
+Write-Host ""; Write-Host $sum -ForegroundColor Cyan
+$rep = Join-Path $Core "diagnose-report.txt"
+[IO.File]::WriteAllLines($rep, $lines, (New-Object System.Text.UTF8Encoding $true))
+Write-Host "Отчёт: $rep" -ForegroundColor Cyan

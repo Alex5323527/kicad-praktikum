@@ -55,6 +55,19 @@ Copy-Item -Recurse -Force (Join-Path $Core "plugin\*") $PluginDest
 $cfg = [ordered]@{ core = $Core; python = $Py; kicad_bin = $KiCadBin; workspace = $Workspace }
 $Utf8NoBom = New-Object System.Text.UTF8Encoding $false
 [IO.File]::WriteAllText((Join-Path $PluginDest "config.json"), ($cfg | ConvertTo-Json), $Utf8NoBom)
+# kicad-python без интернета: из папки wheels плагина.
+#  а) в сам Python KiCad (окружение плагина видит его библиотеки);
+#  б) requirements.txt плагина указывает на локальную папку — KiCad возьмёт пакеты оттуда.
+$Wheels = Join-Path $PluginDest "wheels"
+[IO.File]::WriteAllText((Join-Path $PluginDest "requirements.txt"),
+  "--find-links `"$Wheels`"`r`n--prefer-binary`r`nkicad-python>=0.4.0`r`n", $Utf8NoBom)
+& $Py -c "import kipy" 2>$null
+if ($LASTEXITCODE -ne 0) {
+  & $Py -m pip install --no-index --find-links $Wheels "kicad-python>=0.4.0" -q 2>&1 | Out-Null
+  & $Py -c "import kipy" 2>$null
+  if ($LASTEXITCODE -eq 0) { Say "kicad-python установлен в Python KiCad из локальной папки (интернет не нужен)." Green }
+  else { Say "kicad-python не удалось поставить в Python KiCad (нет прав?). KiCad поставит его в окружение плагина из $Wheels." Yellow }
+} else { Say "kicad-python уже есть в Python KiCad." Green }
 Say "Плагин установлен: $PluginDest" Green
 Say "Рабочая папка (задания, прогресс, отчёты): $Workspace" Green
 
