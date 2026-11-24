@@ -1,5 +1,4 @@
 {
-  "$schema": "https://go.kicad.org/api/schemas/v1",
   "identifier": "ru.praktikum.kicad10",
   "name": "Практикум KiCad 10",
   "description": "Учебные задания «найди и исправь ошибку» на демо-платах KiCad: проверка, подсказки, следующее задание.",
@@ -50,8 +49,7 @@
       "description": "Создать и открыть следующее задание программы",
       "show-button": true,
       "scopes": [
-        "pcb",
-        "project_manager"
+        "pcb"
       ],
       "entrypoint": "praktikum_next.py",
       "icons-light": [

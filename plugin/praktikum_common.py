@@ -67,6 +67,35 @@ def open_report(res):
         webbrowser.open(Path(rep).as_uri())
 
 
+def show(title, text, report=None, ok=True):
+    """Окно результата поверх KiCad (wxPython из KiCad). Кнопки: «Открыть отчёт» / «Закрыть».
+
+    Браузер открывает повторный отчёт новой вкладкой в фоне — это выглядит как «ничего
+    не произошло». Поэтому результат всегда показывается собственным окном.
+    """
+    try:
+        import wx
+    except Exception:
+        if report:
+            webbrowser.open(Path(report).as_uri())
+        return
+    app = wx.App(False)
+    style = wx.CENTRE | wx.STAY_ON_TOP | (wx.ICON_INFORMATION if ok else wx.ICON_WARNING)
+    if report:
+        style |= wx.OK | wx.CANCEL
+    else:
+        style |= wx.OK
+    dlg = wx.MessageDialog(None, text, title, style)
+    if report:
+        dlg.SetOKCancelLabels("Открыть отчёт", "Закрыть")
+    dlg.Raise()
+    answer = dlg.ShowModal()
+    dlg.Destroy()
+    if report and answer == wx.ID_OK:
+        webbrowser.open(Path(report).as_uri())
+    app.Destroy()
+
+
 def select_refs(board, refs):
     """Выделить детали на плате (подсказка «где»)."""
     if not refs:
@@ -77,3 +106,20 @@ def select_refs(board, refs):
         board.clear_selection()
         board.add_to_selection(items)
     return len(items)
+
+
+def run(main):
+    """Запустить действие кнопки; любую ошибку показать окном (а не потерять молча)."""
+    import traceback
+    try:
+        main()
+    except Exception:
+        tb = traceback.format_exc()
+        say("Практикум: ошибка\n" + tb)
+        log = Path(config().get("workspace", HERE)) / "plugin-error.log" if (HERE / "config.json").exists() else HERE / "plugin-error.log"
+        try:
+            log.write_text(tb, encoding="utf-8")
+        except Exception:
+            pass
+        show("Практикум: ошибка плагина",
+             "Действие не выполнилось. Текст ошибки сохранён в\n" + str(log) + "\n\n" + tb[-1500:], ok=False)

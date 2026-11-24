@@ -1,5 +1,5 @@
-"""Кнопка «Практикум: проверить» — сохранить плату, проверить задание, открыть отчёт."""
-from praktikum_common import board_path, core, kicad_board, open_report, say
+"""Кнопка «Практикум: проверить» — сохранить плату, проверить задание, показать итог."""
+from praktikum_common import run, board_path, core, kicad_board, say, show
 
 
 def main():
@@ -7,18 +7,34 @@ def main():
     board.save()
     res = core("check", board_path(board))
     if not res.get("ok"):
-        say("Практикум: " + res.get("error", "ошибка проверки"))
+        msg = res.get("error", "ошибка проверки")
+        say("Практикум: " + msg)
+        show("Практикум", msg, ok=False)
         return
     fixed = sum(d["fixed"] for d in res["defects"])
     total = len(res["defects"])
+    hidden = res["level"] in (3, 5, 6, 7, 8)
+    lines = []
+    for i, d in enumerate(res["defects"], 1):
+        if res["level"] == 8 and not d["fixed"]:
+            continue
+        if d["fixed"] or not hidden:
+            lines.append(f"{'✓' if d['fixed'] else '✗'} {i}. {d['title']}: {d['detail']}")
+        else:  # тип скрыт уровнем задания — не подсказываем
+            lines.append(f"✗ {i}. ошибка не найдена")
+    if res.get("new_errors"):
+        lines.append("Новые ошибки DRC (их не было в эталоне): " +
+                     ", ".join(f"{k} — {v}" for k, v in res["new_errors"].items()))
     if res["passed"]:
-        say(f"Практикум, задание {res['id']}: выполнено ✓. Дальше — «Практикум: следующее задание».")
+        head = f"Задание {res['id']} выполнено ✓\n\nДальше — кнопка «Практикум: следующее задание»."
     elif res["level"] == 8:
-        say(f"Практикум, задание {res['id']}: исправлены не все ошибки. Подробности — в отчёте.")
+        head = f"Задание {res['id']}: исправлены не все ошибки."
     else:
-        say(f"Практикум, задание {res['id']}: исправлено {fixed} из {total}. Подробности — в отчёте.")
-    open_report(res)
+        head = f"Задание {res['id']}: исправлено {fixed} из {total}."
+    text = head + ("\n\n" + "\n".join(lines) if lines else "")
+    say("Практикум: " + head.splitlines()[0])
+    show("Практикум: проверка", text, res.get("report"), ok=res["passed"])
 
 
 if __name__ == "__main__":
-    main()
+    run(main)

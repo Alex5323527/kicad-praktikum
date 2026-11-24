@@ -3,16 +3,18 @@ import os
 import subprocess
 from pathlib import Path
 
-from praktikum_common import config, core, say
+from praktikum_common import run, config, core, say, show
 
 
 def main():
     res = core("next")
     if not res.get("ok"):
         say("Практикум: " + res.get("error", "ошибка"))
+        show("Практикум", res.get("error", "ошибка"), ok=False)
         return
     if res.get("done"):
         say("Практикум: " + res["text"])
+        show("Практикум", res["text"])
         return
     pcb = Path(res["path"])
     say(f"Практикум: задание {res['id']} — {pcb}. Открываю в отдельном окне редактора плат; "
@@ -23,9 +25,9 @@ def main():
     except OSError as exc:
         say(f"Не удалось открыть редактор ({exc}). Откройте файл вручную: {pcb}")
     task = pcb.parent / "ЗАДАНИЕ.txt"
-    if task.exists() and os.name == "nt":
-        os.startfile(str(task))
+    text = task.read_text(encoding="utf-8") if task.exists() else str(pcb)
+    show(f"Практикум: задание {res['id']}", text + "\n\nПлата открывается в отдельном окне редактора плат.")
 
 
 if __name__ == "__main__":
-    main()
+    run(main)
