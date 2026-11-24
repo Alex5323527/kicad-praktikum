@@ -1,0 +1,54 @@
+"""Командная строка практикума (запускать Python из KiCad 10).
+
+  python -m praktikum check <плата.kicad_pcb>   проверить задание → JSON + HTML-отчёт
+  python -m praktikum hint  <плата.kicad_pcb>   следующая ступень подсказки → JSON
+  python -m praktikum next                      следующее задание программы → JSON
+  python -m praktikum status                    страница прогресса → путь к HTML
+  python -m praktikum doctor                    проверить установку
+  python -m praktikum selftest [N]              самопроверка генератора на N заданиях
+"""
+import json
+import sys
+
+
+def _out(obj):
+    sys.stdout.reconfigure(encoding="utf-8")
+    print(json.dumps(obj, ensure_ascii=False, default=str))
+
+
+def main(argv):
+    if not argv:
+        print(__doc__)
+        return 0
+    cmd, args = argv[0], argv[1:]
+    from . import exercise, report
+    if cmd == "check":
+        res = exercise.check(args[0])
+        if res.get("ok"):
+            res["report"] = str(report.render(res))
+            res.pop("meta", None)
+        _out(res)
+    elif cmd == "hint":
+        h = exercise.hint(args[0])
+        res = exercise.check(args[0], record=False)
+        if res.get("ok"):
+            h["report"] = str(report.render(res))
+        _out(h)
+    elif cmd == "next":
+        _out(exercise.next_exercise())
+    elif cmd == "status":
+        _out({"ok": True, "report": str(report.render_status())})
+    elif cmd == "doctor":
+        from . import doctor
+        _out(doctor.run())
+    elif cmd == "selftest":
+        from . import selftest
+        _out(selftest.run(int(args[0]) if args else 10))
+    else:
+        print(__doc__)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

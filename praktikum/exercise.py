@@ -1,0 +1,246 @@
+"""Задания: генерация из эталона, проверка, подсказки, прогресс ученика."""
+import base64
+import json
+import random
+import shutil
+import time
+from pathlib import Path
+
+from . import curriculum
+from .boardio import drc, load, save, unconnected
+from .defects import REGISTRY
+from .paths import demos_dir, workspace
+
+EX_FILE = ".praktikum"  # описание задания рядом с платой (base64, чтобы не подсматривать случайно)
+SKIP_COPY = {"3d_shapes", "3dshapes", "packages3d", "plots", "gerbers"}
+
+
+# --- прогресс ------------------------------------------------------------------
+
+def progress_path():
+    return workspace() / "progress.json"
+
+
+def load_progress():
+    try:
+        return json.loads(progress_path().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"exercises": {}}
+
+
+def save_progress(p):
+    progress_path().write_text(json.dumps(p, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+# --- описание задания ------------------------------------------------------------
+
+def write_meta(folder, meta):
+    raw = json.dumps(meta, ensure_ascii=False).encode("utf-8")
+    (Path(folder) / EX_FILE).write_bytes(base64.b64encode(raw))
+
+
+def read_meta(board_path):
+    f = Path(board_path).resolve().parent / EX_FILE
+    if not f.exists():
+        return None
+    return json.loads(base64.b64decode(f.read_bytes()).decode("utf-8"))
+
+
+# --- генерация -------------------------------------------------------------------
+
+def generate(spec, dest_root=None, tries=6):
+    """Создать задание по записи программы. Возвращает путь к .kicad_pcb или None.
+
+    Каждая попытка (плата × случайное зерно) — в отдельном процессе: привязки pcbnew
+    KiCad 10 падают после многих загрузок/сохранений плат в одном процессе.
+    """
+    dest_root = Path(dest_root or workspace() / "exercises")
+    for attempt in range(tries):
+        order = spec["boards"][:]
+        random.Random(spec["seed"] * 7919 + attempt).shuffle(order)
+        for bkey in order:
+            res = _isolated_try(spec, bkey, spec["seed"] * 7919 + attempt, dest_root)
+            if res:
+                return Path(res)
+    return None
+
+
+def _isolated_try(spec, bkey, seed, dest_root):
+    import os
+    import subprocess
+    import sys
+    code = ("import json,sys,random; sys.stdout.reconfigure(encoding='utf-8'); "
+            "from praktikum import exercise, curriculum; "
+            f"spec=json.loads({json.dumps(json.dumps(spec))}); "
+            f"r=exercise._try_board(spec, curriculum.board({bkey!r}), random.Random({seed}), "
+            f"__import__('pathlib').Path({str(dest_root)!r})); "
+            "print(json.dumps({'path': str(r) if r else None}))")
+    r = subprocess.run([sys.executable, "-c", code], cwd=str(Path(__file__).resolve().parent.parent),
+                       capture_output=True, text=True, encoding="utf-8", env=dict(os.environ),
+                       timeout=900, creationflags=0x08000000 if os.name == "nt" else 0)
+    lines = [ln for ln in r.stdout.splitlines() if ln.startswith("{")]
+    return json.loads(lines[-1])["path"] if lines else None
+
+
+def _try_board(spec, b, rng, dest_root):
+    src = demos_dir() / b["dir"]
+    if not (src / b["pcb"]).exists():
+        return None
+    folder = dest_root / f"{spec['id']}-{b['key']}"
+    if folder.exists():
+        shutil.rmtree(folder)
+    shutil.copytree(src, folder, ignore=lambda d, names: [n for n in names if n in SKIP_COPY])
+    pcb = folder / b["pcb"]
+    ref_drc = drc(pcb)
+    board = load(pcb)
+    ref = {"errors": ref_drc["errors"], "warnings": ref_drc["warnings"], "unconnected": unconnected(board)}
+    board = load(pcb)
+    recs = []
+    for d in spec["defects"]:
+        rec = REGISTRY[d].inject(board, rng, {})
+        if rec is None:
+            shutil.rmtree(folder, ignore_errors=True)
+            return None
+        rec["type"] = d
+        recs.append(rec)
+    save(board, pcb)
+    meta = {"id": spec["id"], "module": spec["module"], "level": spec["level"], "board": b["key"],
+            "pcb": b["pcb"], "defects": recs, "ref": ref, "created": time.strftime("%Y-%m-%d %H:%M")}
+    write_meta(folder, meta)
+    res = check(pcb, record=False)
+    if any(r["fixed"] for r in res["defects"]):   # ошибка не проявилась — пробуем иначе
+        shutil.rmtree(folder, ignore_errors=True)
+        return None
+    (folder / "ЗАДАНИЕ.txt").write_text(task_text(meta), encoding="utf-8")
+    return pcb
+
+
+# --- текст задания ---------------------------------------------------------------
+
+def task_text(meta, hint_level=0):
+    lv = meta["level"]
+    b = curriculum.board(meta["board"])
+    lines = [f"Задание {meta['id']} · {curriculum.module_title(meta['module'])}",
+             f"Уровень {lv}: {curriculum.LEVELS[lv]}",
+             f"Плата: {b['about']} (файл {meta['pcb']})", ""]
+    n = len(meta["defects"])
+    if lv == 8:
+        lines.append("На плате есть ошибки. Найдите и исправьте все.")
+    else:
+        lines.append(f"Ошибок на плате: {n}.")
+    for i, r in enumerate(meta["defects"], 1):
+        d = REGISTRY[r["type"]]
+        if lv in (1, 2, 4):
+            lines.append(f"  {i}. {d.title} (урок {d.lesson})")
+        if lv == 1:
+            lines.append("     " + fmt(d.hints[1], r))
+    lines += ["", "Исправьте, сохраните плату и нажмите «Практикум: проверить» в редакторе плат.",
+              "Не получается — «Практикум: подсказка» (три ступени: намёк → где → как)."]
+    return "\n".join(lines)
+
+
+def fmt(text, rec):
+    vals = {k: (", ".join(v) if isinstance(v, list) and v and isinstance(v[0], str) else v)
+            for k, v in rec.items()}
+    vals.setdefault("pos", "?")
+    try:
+        return text.format(**vals)
+    except (KeyError, IndexError):
+        return text
+
+
+# --- проверка --------------------------------------------------------------------
+
+def check(board_path, record=True):
+    meta = read_meta(board_path)
+    if meta is None:
+        return {"ok": False, "error": "Это не задание практикума (рядом с платой нет файла .praktikum)."}
+    d = drc(board_path)
+    board = load(board_path)
+    chk = {"drc": d, "ref": meta["ref"], "unconnected": unconnected(board)}
+    results = []
+    for r in meta["defects"]:
+        defect = REGISTRY[r["type"]]
+        try:
+            fixed, detail = defect.verify(board, chk, r)
+        except Exception as exc:  # проверка не должна падать из-за правок ученика
+            fixed, detail = False, f"Не удалось проверить: {exc}"
+        results.append({"type": r["type"], "title": defect.title, "lesson": defect.lesson,
+                        "fixed": fixed, "detail": detail, "why": defect.why,
+                        "engineering": defect.engineering})
+    new_err = {t: n - meta["ref"]["errors"].get(t, 0) for t, n in d["errors"].items()
+               if n > meta["ref"]["errors"].get(t, 0)}
+    new_items = [i for i in d["items"] if i["severity"] == "error" and i["type"] in new_err][:15]
+    passed = all(r["fixed"] for r in results) and not new_err and \
+        chk["unconnected"] <= meta["ref"]["unconnected"]
+    res = {"ok": True, "id": meta["id"], "level": meta["level"], "passed": passed, "defects": results,
+           "new_errors": new_err, "new_error_items": new_items, "unconnected": chk["unconnected"],
+           "ref_unconnected": meta["ref"]["unconnected"], "meta": meta}
+    if record:
+        p = load_progress()
+        e = p["exercises"].setdefault(meta["id"], {"attempts": 0, "hints": 0})
+        e["attempts"] += 1
+        e["path"] = str(Path(board_path).resolve())
+        e["passed"] = e.get("passed", False) or passed
+        e["fixed"] = sum(r["fixed"] for r in results)
+        e["total"] = len(results)
+        save_progress(p)
+    return res
+
+
+# --- подсказки -------------------------------------------------------------------
+
+def hint(board_path):
+    """Следующая ступень подсказки для первой неисправленной ошибки."""
+    res = check(board_path, record=False)
+    if not res.get("ok"):
+        return res
+    meta = res["meta"]
+    p = load_progress()
+    e = p["exercises"].setdefault(meta["id"], {"attempts": 0, "hints": 0})
+    open_ = [i for i, r in enumerate(res["defects"]) if not r["fixed"]]
+    if not open_:
+        return {"ok": True, "text": "Все ошибки исправлены — подсказки не нужны.", "select": None}
+    i = open_[0]
+    key = f"h{i}"
+    lvl = min(3, e.get(key, 0) + 1)
+    e[key] = lvl
+    e["hints"] = e.get("hints", 0) + 1
+    save_progress(p)
+    r = meta["defects"][i]
+    d = REGISTRY[r["type"]]
+    shown = [fmt(d.hints[k], r) for k in range(lvl)]
+    if meta["level"] in (3, 5, 6, 7, 8) and lvl >= 1:
+        shown[0] = f"Тип ошибки: {d.title} (урок {d.lesson}). " + shown[0]
+    loc = d.where(r) if lvl >= 2 else None
+    return {"ok": True, "defect_no": i + 1, "level": lvl, "texts": shown, "select": loc}
+
+
+# --- следующее задание -----------------------------------------------------------
+
+def next_spec():
+    p = load_progress()
+    for spec in curriculum.build():
+        e = p["exercises"].get(spec["id"])
+        if not e or not e.get("passed"):
+            return spec, e
+    return None, None
+
+
+def next_exercise():
+    spec, e = next_spec()
+    if spec is None:
+        return {"ok": True, "done": True, "text": "Все задания практикума пройдены!"}
+    if e and e.get("path") and Path(e["path"]).exists():
+        return {"ok": True, "path": e["path"], "id": spec["id"], "reused": True}
+    pcb = generate(spec)
+    if pcb is None:
+        p = load_progress()
+        p["exercises"][spec["id"]] = {"passed": True, "skipped": "не удалось создать на доступных платах"}
+        save_progress(p)
+        return next_exercise()
+    p = load_progress()
+    p["exercises"].setdefault(spec["id"], {"attempts": 0, "hints": 0})["path"] = str(pcb)
+    save_progress(p)
+    return {"ok": True, "path": str(pcb), "id": spec["id"], "reused": False,
+            "task": task_text(read_meta(pcb))}

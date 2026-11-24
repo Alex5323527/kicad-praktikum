@@ -1,0 +1,488 @@
+"""Каталог учебных ошибок: каждая умеет внести себя в плату и проверить, исправлена ли.
+
+Запись ошибки (record) — JSON: тип, затронутые цепи/детали, координаты (мм).
+Проверка смотрит на РЕЗУЛЬТАТ, а не на способ исправления: ученик может
+исправить по-своему, лишь бы проблема ушла и не появилось новых.
+
+Поле lesson — номер урока курса «Печатные платы в KiCad 10».
+"""
+import math
+
+import pcbnew
+
+from .boardio import (dist, fp_bbox, free_point, ground_net_names, mm, pt, seg_point_dist,
+                      to_mm, tracks_of, width)
+
+REGISTRY = {}
+
+
+def register(cls):
+    REGISTRY[cls.id] = cls()
+    return cls
+
+
+def _xy(p):
+    return [round(to_mm(p[0]), 2), round(to_mm(p[1]), 2)]
+
+
+def _drc_more(check, key, types):
+    """Сколько записей DRC указанных типов сверх эталона."""
+    cur = check["drc"][key]
+    ref = check["ref"][key]
+    return sum(max(0, cur.get(t, 0) - ref.get(t, 0)) for t in types)
+
+
+class Defect:
+    id = ""
+    title = ""            # короткое название типа (для задания)
+    lesson = 0
+    why = ""              # почему это плохо
+    hints = ("", "", "")  # 1 — общий намёк, 2 — где, 3 — как исправить
+    engineering = False   # DRC эту ошибку не видит (нужно понимание)
+
+    def inject(self, board, rng, ctx):
+        raise NotImplementedError
+
+    def verify(self, board, check, rec):
+        raise NotImplementedError
+
+    def where(self, rec):
+        return {"refs": rec.get("refs", []), "pos": rec.get("pos")}
+
+
+@register
+class Unrouted(Defect):
+    id = "unrouted"
+    title = "неразведённое соединение"
+    lesson = 6
+    why = "Цепь разорвана: схема на плате не соберётся электрически, устройство не заработает."
+    hints = ("Посмотрите счётчик Unrouted в строке состояния и тонкие «резинки» (ratsnest).",
+             "Разрыв в цепи {net} около точки {pos} мм.",
+             "Проложите дорожку (X) между концами разрыва той же шириной, что и соседние участки.")
+
+    def inject(self, board, rng, ctx):
+        zone_nets = {z.GetNetname() for z in board.Zones() if not z.GetIsRuleArea()}
+        cands = [t for t in tracks_of(board, cls=("PCB_TRACK",))
+                 if t.GetNetname() and t.GetNetname() not in zone_nets and t.GetLength() > mm(2)]
+        if not cands:
+            return None
+        t = rng.choice(cands)
+        mid = ((t.GetStart().x + t.GetEnd().x) // 2, (t.GetStart().y + t.GetEnd().y) // 2)
+        rec = {"net": t.GetNetname(), "pos": _xy(mid), "width_mm": round(to_mm(t.GetWidth()), 3)}
+        board.Remove(t)
+        return rec
+
+    def verify(self, board, check, rec):
+        if check["unconnected"] > check["ref"]["unconnected"]:
+            return False, f"Остались неразведённые соединения: {check['unconnected']}."
+        return True, "Все соединения разведены."
+
+
+@register
+class DanglingTrack(Defect):
+    id = "dangling_track"
+    title = "висящая дорожка"
+    lesson = 8
+    why = "Обрывок дорожки, который никуда не ведёт: это антенна для помех и признак незаконченной правки."
+    hints = ("DRC выдаёт предупреждение «Track has unconnected end».",
+             "Обрывок цепи {net} около {pos} мм.",
+             "Выделите обрывок и удалите (Del), не задев рабочую часть цепи.")
+
+    def inject(self, board, rng, ctx):
+        pads = [p for f in board.GetFootprints() for p in f.Pads()
+                if p.GetNetname() and p.IsOnLayer(pcbnew.F_Cu)]
+        rng.shuffle(pads)
+        for p in pads[:60]:
+            c = pt(p.GetPosition())
+            for ang in rng.sample(range(0, 360, 45), 8):
+                L = mm(rng.uniform(2.5, 4.0))
+                e = (int(c[0] + L * math.cos(math.radians(ang))), int(c[1] + L * math.sin(math.radians(ang))))
+                if not _free_segment(board, c, e, p):
+                    continue
+                t = pcbnew.PCB_TRACK(board)
+                t.SetStart(pcbnew.VECTOR2I(*c))
+                t.SetEnd(pcbnew.VECTOR2I(*e))
+                t.SetWidth(mm(0.3))
+                t.SetLayer(pcbnew.F_Cu)
+                t.SetNet(p.GetNet())
+                board.Add(t)
+                return {"net": p.GetNetname(), "pos": _xy(e), "refs": [p.GetParentFootprint().GetReference()]}
+        return None
+
+    def verify(self, board, check, rec):
+        n = _drc_more(check, "warnings", ("track_dangling",)) + _drc_more(check, "errors", ("track_dangling",))
+        return (n == 0, "Висящих дорожек нет." if n == 0 else f"Висящих дорожек сверх эталона: {n}.")
+
+
+@register
+class DanglingVia(Defect):
+    id = "dangling_via"
+    title = "висящий переход"
+    lesson = 8
+    why = "Переход, ни к чему не подключённый: лишнее отверстие и признак брошенной правки."
+    hints = ("DRC: «Via is not connected or connected on only one layer».",
+             "Переход цепи {net} около {pos} мм.",
+             "Удалите переход (Del) или подключите его, если он нужен.")
+
+    def inject(self, board, rng, ctx):
+        p = free_point(board, rng, clearance_mm=1.5)
+        nets = [t.GetNet() for t in tracks_of(board) if t.GetNetname()]
+        if not p or not nets:
+            return None
+        n = rng.choice(nets)
+        v = pcbnew.PCB_VIA(board)
+        v.SetPosition(pcbnew.VECTOR2I(*p))
+        v.SetDrill(mm(0.4))
+        v.SetFrontWidth(mm(0.8))  # SetWidth без слоя в KiCad 10 вызывает отладочное окно
+        v.SetNet(n)
+        board.Add(v)
+        return {"net": n.GetNetname(), "pos": _xy(p)}
+
+    def verify(self, board, check, rec):
+        n = _drc_more(check, "warnings", ("via_dangling",)) + _drc_more(check, "errors", ("via_dangling",))
+        return (n == 0, "Висящих переходов нет." if n == 0 else f"Висящих переходов сверх эталона: {n}.")
+
+
+@register
+class Clearance(Defect):
+    id = "clearance"
+    title = "нарушение зазора"
+    lesson = 4
+    why = "Медь разных цепей ближе допустимого: изготовитель может не вытравить зазор, будет замыкание."
+    hints = ("DRC: «Clearance violation». Подсветите цепь (`) и посмотрите, к чему она прижалась.",
+             "Слишком широкий участок цепи {net} около {pos} мм.",
+             "Верните участку нормальную ширину (свойства дорожки, E) или отведите дорожку (D).")
+
+    def inject(self, board, rng, ctx):
+        cands = [t for t in tracks_of(board, cls=("PCB_TRACK",)) if t.GetNetname() and t.GetLength() > mm(3)]
+        rng.shuffle(cands)
+        pads = [(p, pt(p.GetPosition())) for f in board.GetFootprints() for p in f.Pads()]
+        for t in cands[:80]:
+            a, b = pt(t.GetStart()), pt(t.GetEnd())
+            near = [seg_point_dist(c, a, b) - max(p.GetSize().x, p.GetSize().y) / 2
+                    for p, c in pads if p.GetNetname() != t.GetNetname() and p.IsOnLayer(t.GetLayer())]
+            near = [d for d in near if d > 0]
+            if not near or min(near) > mm(1.5):
+                continue
+            new_w = int(2 * min(near) + t.GetWidth() * 0.2)
+            if new_w <= t.GetWidth():
+                continue
+            rec = {"net": t.GetNetname(), "pos": _xy(((a[0] + b[0]) // 2, (a[1] + b[1]) // 2)),
+                   "width_mm": round(to_mm(t.GetWidth()), 3)}
+            t.SetWidth(new_w)
+            return rec
+        return None
+
+    def verify(self, board, check, rec):
+        n = _drc_more(check, "errors", ("clearance", "shorting_items"))
+        return (n == 0, "Нарушений зазора нет." if n == 0 else f"Нарушений зазора сверх эталона: {n}.")
+
+
+@register
+class SilkOnPad(Defect):
+    id = "silk_on_pad"
+    title = "шелкография на площадке"
+    lesson = 8
+    why = "Надпись на площадке не напечатается (завод её обрежет) или помешает пайке; обозначение станет нечитаемым."
+    hints = ("DRC: предупреждение о шелкографии поверх меди/маски.",
+             "Обозначение {refs} лежит на площадке.",
+             "Сдвиньте надпись (выделить текст, M) на свободное место рядом с деталью.")
+
+    def inject(self, board, rng, ctx):
+        fps = [f for f in board.GetFootprints() if len(f.Pads()) >= 2 and f.Reference().IsVisible()
+               and f.Reference().GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS)]
+        if not fps:
+            return None
+        f = rng.choice(fps)
+        p = rng.choice(list(f.Pads()))
+        f.Reference().SetPosition(p.GetPosition())
+        return {"refs": [f.GetReference()], "pos": _xy(pt(p.GetPosition()))}
+
+    def verify(self, board, check, rec):
+        types = ("silk_over_copper", "silk_edge_clearance", "silk_overlap", "text_on_edge_cuts")
+        n = _drc_more(check, "warnings", types) + _drc_more(check, "errors", types)
+        return (n == 0, "Шелкография не лежит на площадках." if n == 0
+                else f"Замечаний к шелкографии сверх эталона: {n}.")
+
+
+@register
+class ZoneMissing(Defect):
+    id = "zone_missing"
+    title = "пропал полигон земли"
+    lesson = 7
+    why = "Без полигона выводы земли не соединены, а у обратных токов нет короткого пути."
+    hints = ("Неразведённых стало много, и все в одной цепи — земле.",
+             "Нет зоны меди цепи {net} на слое {layer}.",
+             "Нарисуйте зону (Ctrl+Shift+Z) цепи {net} на слое {layer} по контуру платы и залейте (B).")
+
+    def inject(self, board, rng, ctx):
+        zones = [z for z in board.Zones() if not z.GetIsRuleArea() and z.GetNetname()]
+        if not zones:
+            return None
+        z = max(zones, key=lambda z: z.GetBoundingBox().GetArea())
+        rec = {"net": z.GetNetname(), "layer": z.GetLayerName()}
+        board.Remove(z)
+        return rec
+
+    def verify(self, board, check, rec):
+        has = any(z.GetNetname() == rec["net"] and not z.GetIsRuleArea() for z in board.Zones())
+        if not has:
+            return False, f"Зоны цепи {rec['net']} нет."
+        if check["unconnected"] > check["ref"]["unconnected"]:
+            return False, "Зона есть, но выводы земли подключены не все (залейте зону: B)."
+        return True, "Полигон земли на месте, всё подключено."
+
+
+@register
+class ThinPower(Defect):
+    id = "thin_power"
+    title = "тонкая силовая дорожка"
+    lesson = 14
+    engineering = True
+    why = ("Силовая цепь сужена до сигнальной ширины: участок греется и даёт падение напряжения. "
+           "DRC это не видит — ширина выше минимума завода.")
+    hints = ("Подсветите самые широкие цепи платы и пройдите их целиком.",
+             "Участок цепи {net} около {pos} мм уже остальной цепи ({width_mm} мм).",
+             "Верните участку ширину остальной цепи ({width_mm} мм): выделите, E → ширина.")
+
+    def inject(self, board, rng, ctx):
+        by_net = {}
+        for t in tracks_of(board, cls=("PCB_TRACK",)):
+            if t.GetNetname():
+                by_net.setdefault(t.GetNetname(), []).append(t)
+        min_w = board.GetDesignSettings().m_TrackMinWidth or mm(0.2)
+        wide = [(n, ts) for n, ts in by_net.items() if min(x.GetWidth() for x in ts) >= max(mm(0.5), 2 * min_w)
+                and len(ts) >= 2]
+        if not wide:
+            return None
+        n, ts = rng.choice(wide)
+        t = rng.choice([x for x in ts if x.GetLength() > mm(2)] or ts)
+        orig = min(x.GetWidth() for x in ts)
+        rec = {"net": n, "pos": _xy(((t.GetStart().x + t.GetEnd().x) // 2, (t.GetStart().y + t.GetEnd().y) // 2)),
+               "width_mm": round(to_mm(orig), 3)}
+        t.SetWidth(max(min_w, mm(0.2)))
+        return rec
+
+    def verify(self, board, check, rec):
+        ts = tracks_of(board, rec["net"], cls=("PCB_TRACK",))
+        if not ts:
+            return False, f"У цепи {rec['net']} нет дорожек."
+        w = min(t.GetWidth() for t in ts)
+        need = mm(rec["width_mm"]) * 0.8
+        if w < need:
+            return False, f"Самый узкий участок цепи {rec['net']}: {to_mm(w):.2f} мм (нужно ≈ {rec['width_mm']} мм)."
+        return True, f"Цепь {rec['net']} везде достаточной ширины."
+
+
+@register
+class WrongFootprint(Defect):
+    id = "wrong_footprint"
+    title = "неверный футпринт"
+    lesson = 3
+    why = "Посадочное место не совпадает с деталью: выводы не попадут в отверстия, деталь не встанет."
+    hints = ("Дорожки подходят к площадкам «мимо», появились неразведённые и висящие концы у одной детали.",
+             "Деталь {refs}: футпринт заменён на другой корпус.",
+             "Назначьте детали {refs} футпринт «{orig_fp}» (E → Footprint или Change Footprint).")
+
+    def inject(self, board, rng, ctx):
+        import os
+        from .paths import footprints_dir
+        lib = os.path.join(str(footprints_dir()), "Resistor_THT.pretty")
+        cands = [f for f in board.GetFootprints() if f.GetReference().startswith("R")
+                 and "R_Axial_DIN0207" in f.GetFPIDAsString() and len(f.Pads()) == 2]
+        if not cands or not os.path.isdir(lib):
+            return None
+        f = rng.choice(cands)
+        orig = f.GetFPIDAsString()
+        pitch = "P10.16mm" if "P7.62" in orig else "P7.62mm"
+        name = f"R_Axial_DIN0207_L6.3mm_D2.5mm_{pitch}_Horizontal"
+        new = pcbnew.FootprintLoad(lib, name)
+        if new is None:
+            return None
+        new.SetPosition(f.GetPosition())
+        new.SetOrientation(f.GetOrientation())
+        if f.IsFlipped():
+            new.Flip(new.GetPosition(), False)
+        new.SetReference(f.GetReference())
+        new.SetValue(f.GetValue())
+        nets = {p.GetNumber(): p.GetNet() for p in f.Pads()}
+        for p in new.Pads():
+            if p.GetNumber() in nets:
+                p.SetNet(nets[p.GetNumber()])
+        rec = {"refs": [f.GetReference()], "orig_fp": orig.split(":")[-1], "pos": _xy(pt(f.GetPosition()))}
+        board.Remove(f)
+        board.Add(new)
+        return rec
+
+    def verify(self, board, check, rec):
+        f = board.FindFootprintByReference(rec["refs"][0])
+        if f is None:
+            return False, f"Детали {rec['refs'][0]} нет на плате."
+        cur = f.GetFPIDAsString().split(":")[-1]
+        if cur != rec["orig_fp"]:
+            return False, f"У {rec['refs'][0]} футпринт «{cur}», а нужен «{rec['orig_fp']}»."
+        if check["unconnected"] > check["ref"]["unconnected"]:
+            return False, "Футпринт верный, но остались неразведённые соединения."
+        return True, "Футпринт верный, всё подключено."
+
+
+@register
+class DecouplingFar(Defect):
+    id = "decoupling_far"
+    title = "развязывающий конденсатор далеко от микросхемы"
+    lesson = 10
+    engineering = True
+    why = ("Конденсатор развязки работает, только если петля «вывод питания → конденсатор → земля» мала. "
+           "Каждый миллиметр — около 1 нГн.")
+    hints = ("Найдите конденсаторы между питанием и землёй и проверьте, рядом ли они со своими микросхемами.",
+             "Конденсатор {refs} стоит в {dist_mm} мм от вывода {ic}.",
+             "Поставьте {refs} вплотную к выводу питания {ic} (≤ {limit_mm} мм) и разведите заново.")
+
+    def inject(self, board, rng, ctx):
+        gnds = set(ground_net_names(board))
+        ic_pins = {}
+        for f in board.GetFootprints():
+            if f.GetReference().startswith("U"):
+                for p in f.Pads():
+                    if p.GetNetname() and p.GetNetname() not in gnds:
+                        ic_pins.setdefault(p.GetNetname(), []).append((f.GetReference(), pt(p.GetPosition())))
+        cands = []
+        for f in board.GetFootprints():
+            ps = list(f.Pads())
+            if not f.GetReference().startswith("C") or len(ps) != 2:
+                continue
+            g = [p for p in ps if p.GetNetname() in gnds]
+            s = [p for p in ps if p.GetNetname() not in gnds and p.GetNetname() in ic_pins]
+            if len(g) == 1 and len(s) == 1:
+                ic, d = min(((r, dist(pt(s[0].GetPosition()), c)) for r, c in ic_pins[s[0].GetNetname()]),
+                            key=lambda x: x[1])
+                if d < mm(8):
+                    cands.append((f, s[0], ic))
+        rng.shuffle(cands)
+        for f, sp, ic in cands:
+            p = free_point(board, rng, clearance_mm=4.0, margin_mm=6.0)
+            if not p:
+                continue
+            old = pt(f.GetPosition())
+            if dist(p, old) < mm(15):
+                continue
+            pads = [pt(x.GetPosition()) for x in f.Pads()]
+            for t in list(board.GetTracks()):
+                if any(dist(pt(t.GetStart()), q) < mm(0.6) or dist(pt(t.GetEnd()), q) < mm(0.6) for q in pads):
+                    board.Remove(t)
+            f.SetPosition(pcbnew.VECTOR2I(*p))
+            d = min(dist(pt(sp.GetPosition()), c) for r, c in ic_pins[sp.GetNetname()] if r == ic)
+            return {"refs": [f.GetReference()], "ic": ic, "net": sp.GetNetname(), "pos": _xy(p),
+                    "dist_mm": round(to_mm(d), 1), "limit_mm": 5.0}
+        return None
+
+    def verify(self, board, check, rec):
+        f = board.FindFootprintByReference(rec["refs"][0])
+        u = board.FindFootprintByReference(rec["ic"])
+        if f is None or u is None:
+            return False, "Деталь не найдена."
+        sp = [p for p in f.Pads() if p.GetNetname() == rec["net"]]
+        up = [p for p in u.Pads() if p.GetNetname() == rec["net"]]
+        if not sp or not up:
+            return False, "Конденсатор отключён от цепи питания."
+        d = min(dist(pt(a.GetPosition()), pt(b.GetPosition())) for a in sp for b in up)
+        if d > mm(rec["limit_mm"]):
+            return False, f"{rec['refs'][0]} в {to_mm(d):.1f} мм от {rec['ic']} (нужно ≤ {rec['limit_mm']} мм)."
+        if check["unconnected"] > check["ref"]["unconnected"]:
+            return False, "Конденсатор рядом, но не всё разведено."
+        if _drc_more(check, "errors", ("courtyards_overlap", "clearance")):
+            return False, "Конденсатор рядом, но налез на соседей (DRC)."
+        return True, f"{rec['refs'][0]} рядом с {rec['ic']} ({to_mm(d):.1f} мм), всё разведено."
+
+
+@register
+class GroundCut(Defect):
+    id = "ground_cut"
+    title = "дорожка режет земляной полигон"
+    lesson = 9
+    engineering = True
+    why = ("Лишняя длинная дорожка на слое земли разрезает полигон: обратный ток идёт в обход, "
+           "петля растёт, появляются помехи. DRC это не видит.")
+    hints = ("Включите только слой полигона земли и посмотрите, что его пересекает.",
+             "Лишняя дорожка цепи {net} на слое {layer} между {pos} и {pos2} мм.",
+             "Удалите дублирующую дорожку: цепь {net} уже соединена другим путём.")
+
+    def inject(self, board, rng, ctx):
+        zones = [z for z in board.Zones() if not z.GetIsRuleArea() and z.GetNetname()]
+        if not zones:
+            return None
+        z = max(zones, key=lambda z: z.GetBoundingBox().GetArea())
+        layer = z.GetLayer()
+        pads = {}
+        for f in board.GetFootprints():
+            for p in f.Pads():
+                if p.GetNetname() and p.GetNetname() != z.GetNetname() and p.IsOnLayer(layer):
+                    pads.setdefault(p.GetNetname(), []).append(p)
+        nets = [n for n, ps in pads.items() if len(ps) >= 2]
+        rng.shuffle(nets)
+        for n in nets:
+            ps = pads[n]
+            pairs = [(a, b) for i, a in enumerate(ps) for b in ps[i + 1:]
+                     if mm(12) < dist(pt(a.GetPosition()), pt(b.GetPosition())) < mm(45)]
+            rng.shuffle(pairs)
+            for a, b in pairs[:10]:
+                s, e = pt(a.GetPosition()), pt(b.GetPosition())
+                if not _free_segment(board, s, e, a, b, layer=layer):
+                    continue
+                t = pcbnew.PCB_TRACK(board)
+                t.SetStart(pcbnew.VECTOR2I(*s))
+                t.SetEnd(pcbnew.VECTOR2I(*e))
+                t.SetWidth(mm(0.3))
+                t.SetLayer(layer)
+                t.SetNet(a.GetNet())
+                board.Add(t)
+                return {"net": n, "layer": board.GetLayerName(layer), "pos": _xy(s), "pos2": _xy(e),
+                        "refs": [a.GetParentFootprint().GetReference(), b.GetParentFootprint().GetReference()]}
+        return None
+
+    def verify(self, board, check, rec):
+        s = (mm(rec["pos"][0]), mm(rec["pos"][1]))
+        e = (mm(rec["pos2"][0]), mm(rec["pos2"][1]))
+        for t in tracks_of(board, rec["net"]):
+            a, b = pt(t.GetStart()), pt(t.GetEnd())
+            if board.GetLayerName(t.GetLayer()) != rec["layer"]:
+                continue
+            if (dist(a, s) < mm(0.2) and dist(b, e) < mm(0.2)) or (dist(a, e) < mm(0.2) and dist(b, s) < mm(0.2)):
+                return False, f"Дублирующая дорожка цепи {rec['net']} всё ещё режет полигон."
+        if check["unconnected"] > check["ref"]["unconnected"]:
+            return False, "Лишняя дорожка удалена, но что-то разорвано."
+        return True, "Полигон больше не разрезан лишней дорожкой."
+
+
+def _free_segment(board, s, e, *own_pads, layer=pcbnew.F_Cu, gap_mm=0.6):
+    """Не задевает ли отрезок чужую медь (грубо: площадки и дорожки на том же слое)."""
+    gap = mm(gap_mm)
+    own = {id(p) for p in own_pads}
+    net = own_pads[0].GetNetname() if own_pads else None
+    for f in board.GetFootprints():
+        for p in f.Pads():
+            if id(p) in own or not p.IsOnLayer(layer):
+                continue
+            r = max(p.GetSize().x, p.GetSize().y) / 2
+            if p.GetNetname() != net and seg_point_dist(pt(p.GetPosition()), s, e) < r + gap:
+                return False
+    for t in board.GetTracks():
+        if t.GetLayer() != layer and t.GetClass() != "PCB_VIA":
+            continue
+        if t.GetNetname() == net:
+            continue
+        a, b = pt(t.GetStart()), pt(t.GetEnd())
+        w = width(t) / 2 + gap
+        if (seg_point_dist(a, s, e) < w or seg_point_dist(b, s, e) < w or
+                seg_point_dist(s, a, b) < w or seg_point_dist(e, a, b) < w or _cross(s, e, a, b)):
+            return False
+    x0, y0, x1, y1 = (board.GetBoardEdgesBoundingBox().GetLeft(), board.GetBoardEdgesBoundingBox().GetTop(),
+                      board.GetBoardEdgesBoundingBox().GetRight(), board.GetBoardEdgesBoundingBox().GetBottom())
+    m = mm(1.0)
+    return all(x0 + m < q[0] < x1 - m and y0 + m < q[1] < y1 - m for q in (s, e))
+
+
+def _cross(p1, p2, p3, p4):
+    def o(a, b, c):
+        return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+    return (o(p1, p2, p3) * o(p1, p2, p4) < 0) and (o(p3, p4, p1) * o(p3, p4, p2) < 0)

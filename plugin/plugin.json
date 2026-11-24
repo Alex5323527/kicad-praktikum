@@ -1,0 +1,42 @@
+{
+  "$schema": "https://go.kicad.org/api/schemas/v1",
+  "identifier": "ru.praktikum.kicad10",
+  "name": "Практикум KiCad 10",
+  "description": "Учебные задания «найди и исправь ошибку» на демо-платах KiCad: проверка, подсказки, следующее задание.",
+  "runtime": {
+    "type": "python",
+    "min_version": "3.9"
+  },
+  "actions": [
+    {
+      "identifier": "check",
+      "name": "Практикум: проверить",
+      "description": "Сохранить плату и проверить задание практикума",
+      "show-button": true,
+      "scopes": ["pcb"],
+      "entrypoint": "praktikum_check.py",
+      "icons-light": ["icons/check-24.png", "icons/check-48.png"],
+      "icons-dark": ["icons/check-24.png", "icons/check-48.png"]
+    },
+    {
+      "identifier": "hint",
+      "name": "Практикум: подсказка",
+      "description": "Следующая ступень подсказки (намёк, где, как исправить)",
+      "show-button": true,
+      "scopes": ["pcb"],
+      "entrypoint": "praktikum_hint.py",
+      "icons-light": ["icons/hint-24.png", "icons/hint-48.png"],
+      "icons-dark": ["icons/hint-24.png", "icons/hint-48.png"]
+    },
+    {
+      "identifier": "next",
+      "name": "Практикум: следующее задание",
+      "description": "Создать и открыть следующее задание программы",
+      "show-button": true,
+      "scopes": ["pcb", "project_manager"],
+      "entrypoint": "praktikum_next.py",
+      "icons-light": ["icons/next-24.png", "icons/next-48.png"],
+      "icons-dark": ["icons/next-24.png", "icons/next-48.png"]
+    }
+  ]
+}

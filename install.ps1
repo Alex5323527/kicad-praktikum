@@ -1,0 +1,96 @@
+<#
+.SYNOPSIS
+  Установка «Практикума KiCad 10» на этот компьютер (Windows).
+
+.DESCRIPTION
+  1. Находит KiCad 10 (Python и kicad-cli из его папки bin).
+  2. Копирует плагин в папку плагинов KiCad: <Документы>\KiCad\10.0\plugins\praktikum.
+  3. Пишет config.json плагина: где лежит ядро (эта папка), Python KiCad, рабочая папка.
+  4. По ключу -EnableApi включает IPC API в настройках KiCad (KiCad должен быть закрыт;
+     делается резервная копия kicad_common.json).
+  5. Запускает самодиагностику (python -m praktikum doctor).
+
+.EXAMPLE
+  powershell -ExecutionPolicy Bypass -File .\install.ps1 -EnableApi
+.EXAMPLE
+  powershell -ExecutionPolicy Bypass -File .\install.ps1 -Uninstall
+#>
+param(
+  [string]$Workspace = "",
+  [string]$KiCadBin = "",
+  [switch]$EnableApi,
+  [switch]$Uninstall
+)
+$ErrorActionPreference = "Stop"
+$Core = $PSScriptRoot
+$Docs = [Environment]::GetFolderPath("MyDocuments")
+$PluginDest = Join-Path $Docs "KiCad\10.0\plugins\praktikum"
+
+function Say($t, $c = "Gray") { Write-Host $t -ForegroundColor $c }
+
+if ($Uninstall) {
+  if (Test-Path $PluginDest) { Remove-Item -Recurse -Force $PluginDest; Say "Плагин удалён: $PluginDest" Green }
+  else { Say "Плагин не найден: $PluginDest" Yellow }
+  Say "Рабочая папка с вашими заданиями и прогрессом НЕ удалялась." Yellow
+  exit 0
+}
+
+# 1. KiCad 10
+if (-not $KiCadBin) {
+  $cands = @("$env:LOCALAPPDATA\Programs\KiCad\10.0\bin", "$env:ProgramFiles\KiCad\10.0\bin")
+  $KiCadBin = $cands | Where-Object { Test-Path (Join-Path $_ "kicad-cli.exe") } | Select-Object -First 1
+}
+if (-not $KiCadBin -or -not (Test-Path (Join-Path $KiCadBin "kicad-cli.exe"))) {
+  Say "Не найден KiCad 10. Установите его (https://www.kicad.org/download/) или укажите -KiCadBin <папка bin>." Red
+  exit 1
+}
+$Py = Join-Path $KiCadBin "python.exe"
+Say "KiCad 10: $KiCadBin" Green
+
+# 2. Плагин
+if (-not $Workspace) { $Workspace = Join-Path $Docs "KiCad-Praktikum" }
+New-Item -ItemType Directory -Force $PluginDest, $Workspace | Out-Null
+Copy-Item -Recurse -Force (Join-Path $Core "plugin\*") $PluginDest
+# 3. config.json
+$cfg = [ordered]@{ core = $Core; python = $Py; kicad_bin = $KiCadBin; workspace = $Workspace }
+$cfg | ConvertTo-Json | Set-Content -Encoding UTF8 (Join-Path $PluginDest "config.json")
+Say "Плагин установлен: $PluginDest" Green
+Say "Рабочая папка (задания, прогресс, отчёты): $Workspace" Green
+
+# 4. IPC API
+$common = Join-Path $env:APPDATA "kicad\10.0\kicad_common.json"
+if (Test-Path $common) {
+  $j = Get-Content $common -Raw | ConvertFrom-Json
+  $enabled = $j.api -and $j.api.enable_server
+  if ($enabled) { Say "IPC API уже включён." Green }
+  elseif ($EnableApi) {
+    if (Get-Process -Name kicad, pcbnew, eeschema -ErrorAction SilentlyContinue) {
+      Say "Закройте KiCad и запустите установщик снова (KiCad перезапишет настройки при выходе)." Red
+      exit 1
+    }
+    Copy-Item $common "$common.bak-praktikum" -Force
+    if (-not $j.api) { $j | Add-Member -NotePropertyName api -NotePropertyValue ([pscustomobject]@{}) }
+    $j.api | Add-Member -NotePropertyName enable_server -NotePropertyValue $true -Force
+    $j | ConvertTo-Json -Depth 50 | Set-Content -Encoding UTF8 $common
+    Say "IPC API включён (копия настроек: $common.bak-praktikum)." Green
+  }
+  else {
+    Say "IPC API выключен. Включите: KiCad → Preferences → Preferences → Plugins → «Enable IPC API Server»," Yellow
+    Say "или запустите установщик с ключом -EnableApi при закрытом KiCad." Yellow
+  }
+} else {
+  Say "Настройки KiCad ещё не созданы — запустите KiCad один раз, затем включите IPC API (Preferences → Plugins)." Yellow
+}
+
+# 5. Самодиагностика
+$env:PRAKTIKUM_WORKSPACE = $Workspace
+Push-Location $Core
+try { & $Py -m praktikum doctor | Out-Host } finally { Pop-Location }
+Push-Location $Core
+try {
+  $first = (& $Py -m praktikum next | Select-Object -Last 1) | ConvertFrom-Json
+  if ($first.path) { Say "Первое задание готово: $($first.path)" Green }
+} catch { Say "Первое задание создастся кнопкой «Практикум: следующее задание»." Yellow } finally { Pop-Location }
+Say ""
+Say "Дальше: откройте KiCad → любой .kicad_pcb → на панели инструментов появятся три кнопки «Практикум»." Cyan
+Say "Первое задание: кнопка «Практикум: следующее задание». Подробно — README.md." Cyan
