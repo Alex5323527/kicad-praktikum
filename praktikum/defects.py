@@ -381,14 +381,20 @@ class DecouplingFar(Defect):
             old = pt(f.GetPosition())
             if dist(p, old) < mm(15):
                 continue
+            # Всё нужное — ДО изменений платы: после Remove() SWIG-обёртки могут «обезвоживаться».
+            ref, net = f.GetReference(), sp.GetNetname()
             pads = [pt(x.GetPosition()) for x in f.Pads()]
-            for t in list(board.GetTracks()):
-                if any(dist(pt(t.GetStart()), q) < mm(0.6) or dist(pt(t.GetEnd()), q) < mm(0.6) for q in pads):
-                    board.Remove(t)
-            f.SetPosition(pcbnew.VECTOR2I(*p))
-            d = min(dist(pt(sp.GetPosition()), c) for r, c in ic_pins[sp.GetNetname()] if r == ic)
-            return {"refs": [f.GetReference()], "ic": ic, "net": sp.GetNetname(), "pos": _xy(p),
-                    "dist_mm": round(to_mm(d), 1), "limit_mm": 5.0}
+            spos = pt(sp.GetPosition())
+            d0 = min(dist(spos, c) for r, c in ic_pins[net] if r == ic)  # как в эталоне
+            dx, dy = p[0] - old[0], p[1] - old[1]
+            d = min(dist((spos[0] + dx, spos[1] + dy), c) for r, c in ic_pins[net] if r == ic)
+            doomed = [t for t in board.GetTracks()
+                      if any(dist(pt(t.GetStart()), q) < mm(0.6) or dist(pt(t.GetEnd()), q) < mm(0.6) for q in pads)]
+            for t in doomed:
+                board.Remove(t)
+            board.FindFootprintByReference(ref).SetPosition(pcbnew.VECTOR2I(*p))
+            return {"refs": [ref], "ic": ic, "net": net, "pos": _xy(p),
+                    "dist_mm": round(to_mm(d), 1), "limit_mm": max(5.0, round(to_mm(d0) + 2.0, 1))}
         return None
 
     def verify(self, board, check, rec):

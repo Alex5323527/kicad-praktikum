@@ -177,7 +177,9 @@ def net_info(board, name):
 
 
 def ground_net_names(board):
-    names = [n for n in board.GetNetsByName().keys() if n]
-    names = [str(n) for n in names]
+    # Имена цепей — по площадкам и дорожкам: board.GetNetsByName() в KiCad 10 иногда
+    # возвращает «сырой» SwigPyObject без методов.
+    names = {p.GetNetname() for f in board.GetFootprints() for p in f.Pads() if p.GetNetname()}
+    names |= {t.GetNetname() for t in board.GetTracks() if t.GetNetname()}
     g = [n for n in names if re.search(r"(^|[/_-])(A|D|P)?GND\d*$|^GND|^VSS|^0V$", n, re.I)]
     return g
