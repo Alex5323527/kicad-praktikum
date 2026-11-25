@@ -13,6 +13,7 @@ import ctypes
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 import wx
@@ -150,12 +151,12 @@ def main(pcb, kicad_pid, workspace):
     text = (folder / "ЗАДАНИЕ.txt").read_text(encoding="utf-8")
     title = f"{PREFIX} {folder.name}"
     app = wx.App(False)
-    for hwnd, other in task_windows():
-        if other == title:  # уже открыто — показать его, а не второе такое же
-            U.ShowWindow(hwnd, 9)  # SW_RESTORE
-            U.SetWindowPos(hwnd, TOPMOST, 0, 0, 0, 0, KEEP)
-            return
-        U.PostMessageW(hwnd, 0x0010, 0, 0)  # WM_CLOSE: прошлое задание
+    for hwnd, _ in task_windows():  # прежнее окно, в том числе этого же задания от закрытого KiCad
+        U.PostMessageW(hwnd, 0x0010, 0, 0)  # WM_CLOSE
+    for _ in range(30):
+        if not task_windows():
+            break
+        time.sleep(.1)
     frame = TaskFrame(title, text, int(kicad_pid), Path(workspace) / "taskwin.json")
     frame.ShowWithoutActivating()
     app.MainLoop()

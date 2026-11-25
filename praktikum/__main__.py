@@ -3,6 +3,7 @@
   python -m praktikum check <плата.kicad_pcb> [снимок]   проверить задание → JSON + HTML-отчёт
   python -m praktikum hint  <плата.kicad_pcb> [снимок]   следующая ступень подсказки → JSON
       [снимок] — файл с содержимым платы из открытого редактора (без сохранения)
+  python -m praktikum reset <плата.kicad_pcb>   вернуть задание к началу (KiCad закрыт)
   python -m praktikum next                      следующее задание программы → JSON
   python -m praktikum status                    страница прогресса → путь к HTML
   python -m praktikum doctor                    проверить установку
@@ -37,6 +38,8 @@ def main(argv):
         if res:
             h["report"] = str(report.render(res))
         _out(h)
+    elif cmd == "reset":
+        _out(exercise.reset(args[0]))
     elif cmd == "next":
         _out(exercise.next_exercise())
     elif cmd == "status":

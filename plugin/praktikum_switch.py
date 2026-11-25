@@ -1,6 +1,6 @@
 """Переход к заданию: закрыть прежний KiCad, затем открыть плату и окно задания.
 
-  pythonw praktikum_switch.py <плата.kicad_pcb> <pid KiCad, откуда нажата кнопка>
+  pythonw praktikum_switch.py <плата.kicad_pcb> <pid KiCad, откуда нажата кнопка> [reset]
 
 В Windows канал для плагинов (IPC) есть только у KiCad, запущенного первым; у второго окна
 кнопки не работают и после закрытия первого. Поэтому KiCad всегда должен быть один.
@@ -96,7 +96,7 @@ def ask(text, ok):
     return pc.confirm("Практикум: следующее задание", text, ok)
 
 
-def switch(pcb, pid):
+def switch(pcb, pid, mode=""):
     """Перейти к плате. True — открыта, False — ученик отказался."""
     while pid and alive(pid) and not close_kicad(pid):
         if not ask("Прежнее окно KiCad не закрылось. Кнопки практикума работают, только когда открыт "
@@ -112,6 +112,10 @@ def switch(pcb, pid):
             return False
         for other in others:
             close_kicad(other)
+    if mode == "reset":
+        res = pc.working("Возвращаю плату к началу…", lambda: pc.core("reset", pcb))
+        if not res.get("ok"):
+            pc.show("Практикум: начать заново", res.get("error", "ошибка") + "\n\nПлата осталась прежней.", ok=False)
     open_board(pcb)
     return True
 
@@ -125,4 +129,4 @@ def open_board(pcb):
 
 
 if __name__ == "__main__":
-    pc.run(lambda: switch(sys.argv[1], int(sys.argv[2])))
+    pc.run(lambda: switch(sys.argv[1], int(sys.argv[2]), *sys.argv[3:4]))

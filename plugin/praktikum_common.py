@@ -337,9 +337,12 @@ def open_task(pcb, pid):
     return True
 
 
-def start_switch(pcb, pid):
-    """Перейти к плате pcb: закрыть этот KiCad и открыть новый (отдельным процессом)."""
-    detached("praktikum_switch.py", pcb, pid or 0)
+def start_switch(pcb, pid, *mode):
+    """Перейти к плате pcb: закрыть этот KiCad и открыть новый (отдельным процессом).
+
+    mode "reset" — между закрытием и открытием вернуть плату к начальному состоянию.
+    """
+    detached("praktikum_switch.py", pcb, pid or 0, *mode)
 
 
 def detached(script, *args):

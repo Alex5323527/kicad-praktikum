@@ -78,6 +78,24 @@
         "icons/next-24-dark.png",
         "icons/next-48-dark.png"
       ]
+    },
+    {
+      "identifier": "reset",
+      "name": "Практикум: начать заново",
+      "description": "Вернуть плату задания к начальному, неисправленному виду",
+      "show-button": true,
+      "scopes": [
+        "pcb"
+      ],
+      "entrypoint": "praktikum_reset.py",
+      "icons-light": [
+        "icons/reset-24.png",
+        "icons/reset-48.png"
+      ],
+      "icons-dark": [
+        "icons/reset-24-dark.png",
+        "icons/reset-48-dark.png"
+      ]
     }
   ]
 }

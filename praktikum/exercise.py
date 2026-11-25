@@ -5,7 +5,9 @@ import json
 import os
 import random
 import shutil
+import tempfile
 import time
+import zipfile
 from pathlib import Path
 
 from . import curriculum
@@ -127,6 +129,7 @@ def _try_board(spec, b, rng, dest_root):
     meta = {"id": spec["id"], "module": spec["module"], "level": spec["level"], "board": b["key"],
             "pcb": b["pcb"], "defects": recs, "ref": ref, "created": time.strftime("%Y-%m-%d %H:%M")}
     write_meta(folder, meta)
+    save_start(folder)
     (folder / "ЗАДАНИЕ.txt").write_text(task_text(meta), encoding="utf-8")
     return pcb
 
@@ -275,6 +278,66 @@ def hint(board_path, snapshot=None):
     if loc:  # плагин выделяет детали по идентификатору
         loc["uuids"] = [res["uuids"][ref] for ref in loc.get("refs") or [] if ref in res["uuids"]]
     return {"ok": True, "defect_no": i + 1, "level": lvl, "texts": shown, "select": loc, "check": res}
+
+
+# --- сброс к начальному состоянию --------------------------------------------------
+
+START = ".praktikum-start.zip"   # начальное состояние файлов, которые мог изменить ученик
+SOLUTIONS = "решения"            # сюда перед сбросом откладывается исправленная плата
+START_EXT = {".kicad_pcb", ".kicad_pro", ".kicad_dru", ".kicad_sch"}
+
+
+def save_start(folder):
+    folder = Path(folder)
+    with zipfile.ZipFile(folder / START, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in sorted(folder.iterdir()):
+            if f.suffix in START_EXT and not f.name.startswith(SNAP):
+                z.write(f, f.name)
+
+
+def reset(board_path):
+    """Вернуть задание к неисправленному состоянию (KiCad должен быть закрыт).
+
+    Исправленная плата откладывается в папку «решения», зачёт остаётся, подсказки — с начала.
+    """
+    board_path = Path(board_path).resolve()
+    folder, meta = board_path.parent, read_meta(board_path)
+    if meta is None:
+        return {"ok": False, "error": "Это не задание практикума (рядом с платой нет файла .praktikum)."}
+    fresh = None
+    if not (folder / START).exists():  # задание создано прежней версией: создаём его плату снова
+        spec = next((x for x in curriculum.build() if x["id"] == meta["id"]), None)
+        if spec is None:
+            return {"ok": False, "error": f"Задания {meta['id']} нет в программе — начальное состояние неизвестно."}
+        tmp = Path(tempfile.mkdtemp(prefix="praktikum_reset_"))
+        pcb = generate(dict(spec, boards=[meta["board"]]), dest_root=tmp)
+        if pcb is None:
+            shutil.rmtree(tmp, ignore_errors=True)
+            return {"ok": False, "error": "Не удалось создать плату задания заново. " + "; ".join(CRASHES[-1:])}
+        fresh = pcb.parent
+    kept = None
+    if board_path.exists():
+        kept = folder / SOLUTIONS / f"{time.strftime('%Y-%m-%d %H-%M-%S')} {board_path.name}"
+        kept.parent.mkdir(exist_ok=True)
+        shutil.copyfile(board_path, kept)
+    if fresh:
+        for name in (START, EX_FILE, "ЗАДАНИЕ.txt"):
+            shutil.copyfile(fresh / name, folder / name)
+        shutil.rmtree(fresh.parent, ignore_errors=True)
+    with zipfile.ZipFile(folder / START) as z:
+        names = set(z.namelist())
+        z.extractall(folder)
+    for f in folder.iterdir():  # например, правила, которых в начале не было
+        if f.suffix == ".kicad_dru" and f.name not in names:
+            f.unlink()
+    p = load_progress()
+    e = p["exercises"].get(meta["id"])
+    if e:
+        for k in [k for k in e if k == "hints" or (k[0] == "h" and k[1:].isdigit())]:
+            e[k] = 0
+        save_progress(p)
+    return {"ok": True, "id": meta["id"], "path": str(board_path), "kept": str(kept) if kept else None,
+            "regenerated": bool(fresh)}
 
 
 # --- следующее задание -----------------------------------------------------------

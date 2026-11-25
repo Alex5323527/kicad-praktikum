@@ -4,7 +4,7 @@
 суперсэмплинг 4×4. Стиль как у штатных иконок KiCad: тонкий контур платы в цвете
 интерфейса + цветной значок действия.
 
-  python tools/make_icons.py   →   plugin/icons/{check,hint,next,task}-{24,48}[-dark].png
+  python tools/make_icons.py   →   plugin/icons/{check,hint,next,task,reset}-{24,48}[-dark].png
 """
 import math
 import struct
@@ -62,6 +62,16 @@ def icon_next(ink, w):
     return board(ink, w) + badge(BLUE) + [
         (lambda x, y: min(d_seg(x, y, .59, .70, .81, .70), d_seg(x, y, .73, .61, .82, .70),
                           d_seg(x, y, .73, .79, .82, .70)) < w * .7, WHITE)]
+
+
+def icon_reset(ink, w):
+    """Плата и круговая стрелка: начать заново."""
+    def arc(x, y):
+        dx, dy = x - .70, y - .70
+        a = math.degrees(math.atan2(-dy, dx)) % 360
+        return abs(math.hypot(dx, dy) - .125) < w * .55 and not 20 < a < 80
+    head = lambda x, y: .74 < x < .87 and y > .50 and abs(x - .805) < (.685 - y) * .55 and y < .685
+    return board(ink, w) + badge((214, 108, 31)) + [(arc, WHITE), (head, WHITE)]
 
 
 def icon_task(ink, w):
@@ -129,7 +139,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for old in OUT.glob("*.png"):
         old.unlink()
-    for name, fn in (("check", icon_check), ("hint", icon_hint), ("next", icon_next), ("task", icon_task)):
+    for name, fn in (("check", icon_check), ("hint", icon_hint), ("next", icon_next), ("task", icon_task), ("reset", icon_reset)):
         for theme, ink in INK.items():
             for size in (24, 48):
                 w = 1.7 / size * (24 / 24) if size == 24 else 2.6 / size

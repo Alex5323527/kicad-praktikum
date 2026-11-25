@@ -99,6 +99,7 @@ try:
 
     expect("кнопка «задание»: второе окно не плодится", pc.open_task(a, pids[0]) and not time.sleep(3)
            and len(tw.task_windows()) == 1)
+    h = tw.task_windows()[0][0]  # окно пересоздано: прежнее закрылось, открылось новое
     U.PostMessageW(h, 0x10, 0, 0)
     expect("окно закрывается", wait(lambda: not tw.task_windows(), 10))
     pc.open_task(a, pids[0])
