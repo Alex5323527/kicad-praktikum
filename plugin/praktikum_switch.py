@@ -41,6 +41,26 @@ def kicad_windows():
     return out
 
 
+class GuiInfo(ctypes.Structure):
+    _fields_ = [("cbSize", wt.DWORD), ("flags", wt.DWORD)] + [
+        (n, wt.HWND) for n in ("active", "focus", "capture", "menu", "moveSize", "caret")] + [("rc", wt.RECT)]
+
+
+def press_esc(pid, name):
+    """Снять инструмент в редакторе платы name: Esc его окну с фокусом. False — окно не найдено."""
+    for hwnd, title in kicad_windows().get(pid, []):
+        if name in title and "KiCad" not in title:
+            info = GuiInfo()
+            info.cbSize = ctypes.sizeof(info)
+            U.GetGUIThreadInfo(U.GetWindowThreadProcessId(hwnd, None), ctypes.byref(info))
+            if info.focus:
+                scan = U.MapVirtualKeyW(0x1B, 0) << 16
+                U.PostMessageW(info.focus, 0x100, 0x1B, 1 | scan)
+                U.PostMessageW(info.focus, 0x101, 0x1B, 1 | scan | 0xC0000000)
+                return True
+    return False
+
+
 def close_window(hwnd, wait=15):
     """Закрыть окно «крестиком». True — закрылось, False — отменено или не реагирует."""
     U.PostMessageW(hwnd, 0x0010, 0, 0)  # WM_CLOSE

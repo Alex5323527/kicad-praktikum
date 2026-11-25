@@ -138,7 +138,11 @@ try:
     assert ready(a.name)
 
     print("— 1. сохранённая плата")
-    expect("переход выполнен без вопросов", sw.switch(b, pids[0]) and not asked, asked)
+    board().save()
+    t0 = time.time()
+    ok = sw.switch(b, pids[0])
+    expect("переход выполнен без вопросов и быстро", ok and not asked and time.time() - t0 < 15,
+           (asked, round(time.time() - t0)))
     expect("прежний KiCad закрыт", not tw.alive(pids[0]))
     expect("кнопки в новом окне на связи (IPC отвечает новой платой)", ready(b.name))
     expect("окно нового задания открыто", wait(lambda: "912" in tw.task_windows()[0][1], 15), tw.task_windows())
@@ -158,8 +162,22 @@ try:
     expect("переход выполнен", ok and not tw.alive(pids[1]), asked)
     expect("IPC отвечает новой платой", ready(c.name))
 
-    print("— 4. открыт второй KiCad")
-    p = subprocess.Popen([str(BIN / "pcbnew.exe"), str(a)])
+    print("— 4. кнопка «следующее» сразу после правки: трассировщик включён")
+    dirty_with_router(c.name)
+    size = len(c.read_text(encoding="utf-8"))
+    prompts.clear()
+    th = answer_save_prompt(pids[2], "discard")
+    expect("плата сохранена сама, без участия ученика", praktikum_next.save_leaving(board(), c, pids[2]))
+    expect("правка попала в файл", len(c.read_text(encoding="utf-8")) != size)
+    t0 = time.time()
+    ok = sw.switch(a, pids[2])
+    expect("KiCad не спрашивал о сохранении, переход быстрый", ok and not prompts and time.time() - t0 < 15,
+           (prompts, round(time.time() - t0)))
+    assert ready(a.name)
+    board().save()
+
+    print("— 5. открыт второй KiCad")
+    p = subprocess.Popen([str(BIN / "pcbnew.exe"), str(b)])
     pids.append(p.pid)
     assert wait(lambda: p.pid in sw.kicad_windows())
     time.sleep(8)
@@ -171,11 +189,12 @@ try:
     expect("«чужой токен» распознан как второй KiCad", second)
     asked.clear()
     answers[:] = [True]
-    first = pids[2]
-    ok = sw.switch(b, p.pid)
+    first = pids[3]
+    answers_prompt = answer_save_prompt(p.pid, "discard")
+    ok = sw.switch(c, p.pid)
     expect("спросили про лишний KiCad и закрыли оба", ok and len(asked) == 1 and not tw.alive(first)
            and not tw.alive(p.pid), asked)
-    expect("IPC отвечает новой платой", ready(b.name))
+    expect("IPC отвечает новой платой", ready(c.name))
     os.kill(pids[-1], 9)
     time.sleep(3)
     try:

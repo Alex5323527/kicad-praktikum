@@ -5,6 +5,7 @@
 """
 import os
 import subprocess
+import time
 from pathlib import Path
 
 from praktikum_common import (board_path, config, core, is_busy, is_second_kicad, kicad_board, kicad_pid, open_task,
@@ -20,6 +21,28 @@ def current_board():
         if not is_second_kicad(exc):
             raise
         return None, None
+
+
+def save_leaving(board, path, pid):
+    """Сохранить задание перед уходом. True — сохранено; False — о сохранении спросит сам KiCad.
+
+    После правки обычно включён трассировщик, и KiCad отказывает в сохранении. Редактор сейчас
+    закроется, поэтому инструмент можно снять (Esc) — при проверке и подсказке так не делаем.
+    """
+    for attempt in range(4):
+        try:
+            board.save()
+            return True
+        except Exception as exc:
+            if not is_busy(exc):
+                raise
+        if os.name != "nt" or attempt == 3:
+            break
+        from praktikum_switch import press_esc
+        if not press_esc(pid, path.stem):
+            break
+        time.sleep(.6)
+    return False
 
 
 def main():
@@ -38,11 +61,7 @@ def main():
              "после этого откроется следующее.")
         return
     if path and (path.parent / ".praktikum").exists():  # чужую плату без спроса не сохраняем
-        try:
-            board.save()
-        except Exception as exc:
-            if not is_busy(exc):
-                raise  # занят — о сохранении спросит сам KiCad при закрытии
+        save_leaving(board, path, kicad_pid())
     say(f"Практикум: задание {res['id']} — {pcb}")
     if os.name == "nt":
         start_switch(pcb, kicad_pid())
