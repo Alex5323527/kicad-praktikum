@@ -3,3 +3,4 @@ __pycache__/
 plugin/config.json
 diagnose-report.txt
 plugin/plugin-error.log
+install-log.txt

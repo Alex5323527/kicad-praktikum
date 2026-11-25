@@ -40,6 +40,7 @@ class Busy(unittest.TestCase):
         with mock.patch.object(module, "kicad_board", return_value=(None, board)), \
                 mock.patch.object(pc, "board_path", return_value="x"), \
                 mock.patch.object(pc, "core", side_effect=core), \
+                mock.patch.object(pc, "working", side_effect=lambda text, fn: fn()), \
                 mock.patch.object(pc, "BUSY_PAUSE", 0), \
                 mock.patch.object(pc, "config", return_value={"workspace": seen.setdefault("ws", "Z:/нет")}), \
                 mock.patch.object(module, "show") as show, \

@@ -23,17 +23,21 @@ from .defects import REGISTRY
 
 def one(dtype, bkey, seed, root):
     """Один случай самотеста (вызывается в отдельном процессе)."""
-    from .exercise import check, generate
+    from .exercise import CRASHES, _isolated, generate
     from .paths import demos_dir
     os.environ["PRAKTIKUM_WORKSPACE"] = str(Path(root) / "ws")
     spec = {"id": f"T{seed}", "module": "test", "level": 2, "defects": [dtype], "boards": [bkey], "seed": seed}
     pcb = generate(spec, dest_root=Path(root) / "ex")
     if pcb is None:
-        return {"defect": dtype, "board": bkey, "result": "неприменимо"}
-    broken = check(pcb, record=False)
+        return {"defect": dtype, "board": bkey, "result": "СБОЙ" if CRASHES else "неприменимо",
+                "broken": "; ".join(CRASHES[-1:])}
+    chk = f"exercise.check({str(pcb)!r}, record=False)"
+    broken = _isolated(chk, "проверка испорченной")
     b = curriculum.board(bkey)
     shutil.copy2(demos_dir() / b["dir"] / b["pcb"], pcb)
-    fixed = check(pcb, record=False)
+    fixed = _isolated(chk, "проверка эталона")
+    if broken is None or fixed is None:
+        return {"defect": dtype, "board": bkey, "result": "СБОЙ", "broken": CRASHES[-1]}
     ok = (not broken["defects"][0]["fixed"]) and fixed["defects"][0]["fixed"] and fixed["passed"]
     return {"defect": dtype, "board": bkey, "result": "OK" if ok else "СБОЙ",
             "broken": broken["defects"][0]["detail"], "restored": fixed["defects"][0]["detail"],

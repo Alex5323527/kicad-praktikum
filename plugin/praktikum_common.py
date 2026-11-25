@@ -5,11 +5,13 @@
 ошибок) делает ядро в Python самого KiCad — у него есть модуль pcbnew. Пути к ядру и
 к Python KiCad записывает установщик в config.json рядом с этим файлом.
 """
+import contextlib
 import json
 import os
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import webbrowser
 from pathlib import Path
@@ -30,6 +32,10 @@ def say(text):
         pass
     if sys.stdout is not None:
         print(text, flush=True)
+
+
+class AlreadyRunning(Exception):
+    """Кнопка нажата, пока работает предыдущее нажатие: окошко «идёт работа» уже на экране."""
 
 
 class Cancelled(Exception):
@@ -86,14 +92,147 @@ def ask_retry():
 
 def confirm(title, text, ok):
     """Вопрос с кнопками <ok> / «Отмена». True — нажата <ok>."""
+    return bool(_wx()) and _window(title, text, (ok, "Отмена"))
+
+
+def _window(title, text, buttons, good=True):
+    """Окно поверх KiCad. True — нажата первая кнопка.
+
+    Обычное сообщение Windows показывает позади KiCad: у процесса кнопки нет права на передний
+    план. Окно с признаком «поверх остальных» видно всегда. Прежнее такое же окно закрывается.
+    """
     wx = _wx()
-    if wx is None:
-        return False
-    dlg = wx.MessageDialog(None, text, title, wx.OK | wx.CANCEL | wx.ICON_INFORMATION | wx.STAY_ON_TOP)
-    dlg.SetOKCancelLabels(ok, "Отмена")
+    close_old(title)
+    dlg = wx.Dialog(None, title=title, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER | wx.STAY_ON_TOP)
+    icon = wx.StaticBitmap(dlg, bitmap=wx.ArtProvider.GetBitmap(
+        wx.ART_INFORMATION if good else wx.ART_WARNING, wx.ART_MESSAGE_BOX))
+    body = wx.TextCtrl(dlg, value=text, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.BORDER_NONE | wx.TE_NO_VSCROLL
+                       if len(text) < 500 and text.count("\n") < 12 else
+                       wx.TE_MULTILINE | wx.TE_READONLY | wx.BORDER_NONE)
+    body.SetBackgroundColour(dlg.GetBackgroundColour())
+    font = body.GetFont()
+    font.SetPointSize(font.GetPointSize() + 1)
+    body.SetFont(font)
+    width = dlg.FromDIP(470)
+    lines = sum(1 + body.GetTextExtent(ln)[0] // (width - 20) for ln in text.split("\n"))
+    body.SetMinSize(wx.Size(width, min(dlg.FromDIP(420), (lines + 1) * (body.GetCharHeight() + 2))))
+    top = wx.BoxSizer(wx.HORIZONTAL)
+    top.Add(icon, 0, wx.ALL, 12)
+    top.Add(body, 1, wx.EXPAND | wx.TOP | wx.RIGHT | wx.BOTTOM, 12)
+    row = wx.BoxSizer(wx.HORIZONTAL)
+    row.AddStretchSpacer()
+    for n, label in enumerate(buttons):
+        b = wx.Button(dlg, wx.ID_OK if n == 0 else wx.ID_CANCEL, label)
+        row.Add(b, 0, wx.LEFT, 8)
+        if n == 0:
+            b.SetDefault()
+            b.SetFocus()
+    if len(buttons) == 1:
+        dlg.SetEscapeId(wx.ID_OK)
+    box = wx.BoxSizer(wx.VERTICAL)
+    box.Add(top, 1, wx.EXPAND)
+    box.Add(row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
+    dlg.SetSizerAndFit(box)
+    _centre(dlg)
+    dlg.Raise()
     answer = dlg.ShowModal()
     dlg.Destroy()
     return answer == wx.ID_OK
+
+
+def _centre(win):
+    """По центру окна, с которым работает ученик (второй монитор!), иначе — экрана."""
+    wx = _wx()
+    rect = None
+    if os.name == "nt":
+        import ctypes
+        import ctypes.wintypes as wt
+        u, r = ctypes.windll.user32, wt.RECT()
+        u.GetForegroundWindow.restype = wt.HWND
+        if u.GetWindowRect(wt.HWND(u.GetForegroundWindow()), ctypes.byref(r)) and r.right - r.left > 400:
+            rect = wx.Rect(r.left, r.top, r.right - r.left, r.bottom - r.top)
+    if rect is None:
+        rect = wx.Display(0).GetClientArea()
+    w, h = win.GetSize()
+    win.SetPosition(wx.Point(rect.x + (rect.width - w) // 2, rect.y + (rect.height - h) // 2))
+
+
+def close_old(title):
+    """Закрыть прежнее окно практикума с тем же заголовком (от прошлого нажатия)."""
+    if os.name != "nt":
+        return
+    import ctypes
+    import ctypes.wintypes as wt
+    u = ctypes.windll.user32
+
+    @ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)
+    def cb(h, _):
+        t, c = ctypes.create_unicode_buffer(200), ctypes.create_unicode_buffer(60)
+        u.GetWindowTextW(h, t, 200)
+        u.GetClassNameW(h, c, 60)
+        if t.value == title and (c.value == "#32770" or c.value.startswith("wxWindow")):
+            u.PostMessageW(h, 0x0010, 0, 0)  # WM_CLOSE
+        return True
+    u.EnumWindows(cb, 0)
+
+
+@contextlib.contextmanager
+def single():
+    """Одно действие практикума за раз; замок снимается и при падении процесса."""
+    path = Path(config().get("workspace") or HERE) / ".busy"
+    fh = open(path, "a+b")
+    try:
+        try:
+            if os.name == "nt":
+                import msvcrt
+                fh.seek(0)
+                msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            raise AlreadyRunning() from None
+        yield
+    finally:
+        fh.close()
+
+
+def working(text, fn):
+    """Выполнить fn(), показывая поверх KiCad «идёт работа»: видно, что кнопка нажата."""
+    with single():
+        wx = _wx()
+        if wx is None:
+            return fn()
+        out = {}
+        dlg = wx.Dialog(None, title="Практикум", style=wx.CAPTION | wx.STAY_ON_TOP)
+        label = wx.StaticText(dlg, label=text)
+        font = label.GetFont()
+        font.SetPointSize(font.GetPointSize() + 2)
+        label.SetFont(font)
+        gauge = wx.Gauge(dlg, size=dlg.FromDIP(wx.Size(260, 14)))
+        box = wx.BoxSizer(wx.VERTICAL)
+        box.Add(label, 0, wx.ALL | wx.ALIGN_CENTRE_HORIZONTAL, 14)
+        box.Add(gauge, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 14)
+        dlg.SetSizerAndFit(box)
+        _centre(dlg)
+        timer = wx.Timer(dlg)
+        dlg.Bind(wx.EVT_TIMER, lambda _: gauge.Pulse() if thread.is_alive() else dlg.EndModal(0))
+
+        def job():
+            try:
+                out["res"] = fn()
+            except BaseException as exc:
+                out["exc"] = exc
+        thread = threading.Thread(target=job, daemon=True)
+        thread.start()
+        timer.Start(80)
+        dlg.ShowModal()
+        timer.Stop()
+        dlg.Destroy()
+        thread.join()
+        if "exc" in out:
+            raise out["exc"]
+        return out["res"]
 
 
 _APP = None
@@ -136,7 +275,7 @@ def core_on_board(cmd, board):
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text)
-        return core(cmd, board_path(board), snap), saved
+        return working("Проверяю плату…", lambda: core(cmd, board_path(board), snap)), saved
     finally:
         try:
             os.remove(snap)
@@ -161,13 +300,16 @@ def core(*args):
     env["PYTHONIOENCODING"] = "utf-8"
     if cfg.get("workspace"):
         env["PRAKTIKUM_WORKSPACE"] = cfg["workspace"]
-    r = subprocess.run([cfg["python"], "-m", "praktikum", *map(str, args)], cwd=cfg["core"],
-                       capture_output=True, text=True, encoding="utf-8", env=env,
-                       creationflags=flags, timeout=900)
-    lines = [ln for ln in (r.stdout or "").splitlines() if ln.strip().startswith("{")]
-    if not lines:
-        return {"ok": False, "error": (r.stderr or r.stdout or "ядро не ответило")[-1500:]}
-    return json.loads(lines[-1])
+    for attempt in (1, 2):  # привязки pcbnew изредка падают — в новом процессе обычно проходит
+        r = subprocess.run([cfg["python"], "-m", "praktikum", *map(str, args)], cwd=cfg["core"],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", env=env,
+                           creationflags=flags, timeout=900)
+        lines = [ln for ln in (r.stdout or "").splitlines() if ln.strip().startswith("{")]
+        if lines:
+            return json.loads(lines[-1])
+    err = r.stderr or r.stdout or ""
+    cut = err.find("Traceback")  # до него — служебные строки wxWidgets
+    raise RuntimeError(f"ядро практикума не ответило (код {r.returncode})\n" + (err[cut:] if cut >= 0 else err)[-1500:])
 
 
 def open_report(res):
@@ -177,24 +319,12 @@ def open_report(res):
 
 
 def show(title, text, report=None, ok=True):
-    """Окно результата поверх KiCad (wxPython из KiCad). Кнопки: «Открыть отчёт» / «Закрыть»."""
-    wx = _wx()
-    if wx is None:
-        if report:
-            webbrowser.open(Path(report).as_uri())
-        return
-    style = wx.CENTRE | wx.STAY_ON_TOP | (wx.ICON_INFORMATION if ok else wx.ICON_WARNING)
-    if report:
-        style |= wx.OK | wx.CANCEL
+    """Окно результата поверх KiCad. Кнопки: «Открыть отчёт» / «Закрыть»."""
+    if _wx() is None:
+        pressed = bool(report)
     else:
-        style |= wx.OK
-    dlg = wx.MessageDialog(None, text, title, style)
-    if report:
-        dlg.SetOKCancelLabels("Открыть отчёт", "Закрыть")
-    dlg.Raise()
-    answer = dlg.ShowModal()
-    dlg.Destroy()
-    if report and answer == wx.ID_OK:
+        pressed = _window(title, text, ("Открыть отчёт", "Закрыть") if report else ("Закрыть",), ok)
+    if report and pressed:
         webbrowser.open(Path(report).as_uri())
 
 
@@ -292,7 +422,7 @@ def offer_reopen():
                    "Закрыть KiCad и открыть текущее задание заново? О несохранённых изменениях KiCad спросит сам — "
                    "ответьте «Сохранить», чтобы не потерять исправления.", "Открыть заново"):
         return
-    res = core("next")
+    res = working("Открываю задание…", lambda: core("next"))
     if res.get("path"):
         start_switch(res["path"], kicad_pid())
     else:
@@ -306,6 +436,8 @@ def run(main):
         main()
     except Cancelled:
         say("Практикум: отменено — KiCad был занят.")
+    except AlreadyRunning:
+        say("Практикум: предыдущее нажатие ещё выполняется.")
     except Exception as exc:
         if os.name == "nt" and _is_second(exc):
             offer_reopen()
@@ -318,4 +450,5 @@ def run(main):
         except Exception:
             pass
         show("Практикум: ошибка плагина",
-             "Действие не выполнилось. Текст ошибки сохранён в\n" + str(log) + "\n\n" + tb[-1500:], ok=False)
+             "Действие не выполнилось. Попробуйте нажать кнопку ещё раз.\n\n" + tb.strip().splitlines()[-1][:300] +
+             "\n\nЕсли повторяется, пришлите файл\n" + str(log), ok=False)

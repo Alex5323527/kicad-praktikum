@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 
 from praktikum_common import (board_path, config, core, is_busy, is_second_kicad, kicad_board, kicad_pid, open_task,
-                              run, say, show, start_switch)
+                              run, say, show, start_switch, working)
 
 
 def current_board():
@@ -47,7 +47,7 @@ def save_leaving(board, path, pid):
 
 def main():
     board, path = current_board()
-    res = core("next")
+    res = working("Готовлю следующее задание…", lambda: core("next"))
     if not res.get("ok"):
         show("Практикум", res.get("error", "ошибка"), ok=False)
         return

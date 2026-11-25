@@ -10,8 +10,10 @@
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File .\diagnose.ps1
 #>
+param([switch]$Quiet)
 $ErrorActionPreference = "Continue"
 $Core = $PSScriptRoot
+. (Join-Path $Core "console.ps1")
 $Docs = [Environment]::GetFolderPath("MyDocuments")
 $lines = New-Object System.Collections.Generic.List[string]
 $problems = 0
@@ -110,3 +112,4 @@ Write-Host ""; Write-Host $sum -ForegroundColor Cyan
 $rep = Join-Path $Core "diagnose-report.txt"
 [IO.File]::WriteAllLines($rep, $lines, (New-Object System.Text.UTF8Encoding $true))
 Write-Host "Отчёт: $rep" -ForegroundColor Cyan
+if (-not $Quiet) { Start-Process notepad.exe "`"$rep`"" }  # отчёт читается при любом шрифте консоли

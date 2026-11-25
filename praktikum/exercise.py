@@ -2,6 +2,7 @@
 import base64
 import contextlib
 import json
+import os
 import random
 import shutil
 import time
@@ -56,6 +57,7 @@ def generate(spec, dest_root=None, tries=6):
     KiCad 10 падают после многих загрузок/сохранений плат в одном процессе.
     """
     dest_root = Path(dest_root or workspace() / "exercises")
+    CRASHES.clear()
     for attempt in range(tries):
         order = spec["boards"][:]
         random.Random(spec["seed"] * 7919 + attempt).shuffle(order)
@@ -66,21 +68,38 @@ def generate(spec, dest_root=None, tries=6):
     return None
 
 
-def _isolated_try(spec, bkey, seed, dest_root):
-    import os
+CRASHES = []  # падения подпроцессов: отличать «места для ошибки нет» от «процесс упал»
+
+
+def _isolated(expr, what):
+    """Вычислить выражение в отдельном процессе Python KiCad → результат (JSON) или None при падении."""
     import subprocess
     import sys
-    code = ("import json,sys,random; sys.stdout.reconfigure(encoding='utf-8'); "
+    code = ("import json,sys,random; from pathlib import Path; sys.stdout.reconfigure(encoding='utf-8'); "
             "from praktikum import exercise, curriculum; "
-            f"spec=json.loads({json.dumps(json.dumps(spec))}); "
-            f"r=exercise._try_board(spec, curriculum.board({bkey!r}), random.Random({seed}), "
-            f"__import__('pathlib').Path({str(dest_root)!r})); "
-            "print(json.dumps({'path': str(r) if r else None}))")
+            f"print(json.dumps({{'result': {expr}}}, default=str))")
     r = subprocess.run([sys.executable, "-c", code], cwd=str(Path(__file__).resolve().parent.parent),
-                       capture_output=True, text=True, encoding="utf-8", env=dict(os.environ),
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", env=dict(os.environ),
                        timeout=900, creationflags=0x08000000 if os.name == "nt" else 0)
-    lines = [ln for ln in r.stdout.splitlines() if ln.startswith("{")]
-    return json.loads(lines[-1])["path"] if lines else None
+    lines = [ln for ln in r.stdout.splitlines() if ln.startswith('{"result"')]
+    if not lines:
+        CRASHES.append(f"{what}: код {r.returncode} {(r.stderr or '').strip()[-200:]}")
+        return None
+    return json.loads(lines[-1])["result"]
+
+
+def _isolated_try(spec, bkey, seed, dest_root):
+    """Попытка создать задание и убедиться, что ошибка видна (создание и проверка — разные процессы)."""
+    pcb = _isolated(f"exercise._try_board(json.loads({json.dumps(json.dumps(spec))}), "
+                    f"curriculum.board({bkey!r}), random.Random({seed}), Path({str(dest_root)!r}))",
+                    f"создание {spec['defects']} на {bkey}")
+    if not pcb:
+        return None
+    res = _isolated(f"exercise.check({pcb!r}, record=False)", f"проверка {spec['defects']} на {bkey}")
+    if res is None or any(r["fixed"] for r in res["defects"]):  # ошибка не проявилась — пробуем иначе
+        shutil.rmtree(Path(pcb).parent, ignore_errors=True)
+        return None
+    return pcb
 
 
 def _try_board(spec, b, rng, dest_root):
@@ -108,10 +127,6 @@ def _try_board(spec, b, rng, dest_root):
     meta = {"id": spec["id"], "module": spec["module"], "level": spec["level"], "board": b["key"],
             "pcb": b["pcb"], "defects": recs, "ref": ref, "created": time.strftime("%Y-%m-%d %H:%M")}
     write_meta(folder, meta)
-    res = check(pcb, record=False)
-    if any(r["fixed"] for r in res["defects"]):   # ошибка не проявилась — пробуем иначе
-        shutil.rmtree(folder, ignore_errors=True)
-        return None
     (folder / "ЗАДАНИЕ.txt").write_text(task_text(meta), encoding="utf-8")
     return pcb
 
@@ -174,7 +189,8 @@ def _target(board_path, snapshot):
         yield board_path
         return
     folder = board_path.resolve().parent
-    snap = folder / (SNAP + ".kicad_pcb")
+    name = f"{SNAP}_{os.getpid()}"  # свой у каждого процесса: проверки могут идти одновременно
+    snap = folder / (name + ".kicad_pcb")
     try:
         shutil.copyfile(snapshot, snap)
         for ext in (".kicad_pro", ".kicad_dru"):
@@ -183,23 +199,23 @@ def _target(board_path, snapshot):
                 shutil.copyfile(rules, snap.with_suffix(ext))
         yield snap
     finally:
-        for f in folder.glob(SNAP + ".*"):
+        for f in folder.glob(name + ".*"):
             with contextlib.suppress(OSError):
                 f.unlink()
 
 
-def check(board_path, record=True, snapshot=None):
+def check(board_path, record=True, snapshot=None, uuids=False):
     if read_meta(board_path) is None:
         return {"ok": False, "error": "Это не задание практикума (рядом с платой нет файла .praktikum)."}
     with _target(board_path, snapshot) as target:
-        return _check(board_path, target, record)
+        return _check(board_path, target, record, uuids)
 
 
-def _check(board_path, target, record):
+def _check(board_path, target, record, want_uuids):
     meta = read_meta(board_path)
     d = drc(target)
     board = load(target)
-    uuids = {f.GetReference(): f.m_Uuid.AsString() for f in board.GetFootprints()}
+    uuids = {f.GetReference(): f.m_Uuid.AsString() for f in board.GetFootprints()} if want_uuids else {}
     chk = {"drc": d, "ref": meta["ref"], "unconnected": unconnected(board)}
     results = []
     for r in meta["defects"]:
@@ -235,7 +251,7 @@ def _check(board_path, target, record):
 
 def hint(board_path, snapshot=None):
     """Следующая ступень подсказки для первой неисправленной ошибки (check — результат проверки)."""
-    res = check(board_path, record=False, snapshot=snapshot)
+    res = check(board_path, record=False, snapshot=snapshot, uuids=True)
     if not res.get("ok"):
         return res
     meta = res["meta"]
@@ -279,6 +295,8 @@ def next_exercise():
     if e and e.get("path") and Path(e["path"]).exists():
         return {"ok": True, "path": e["path"], "id": spec["id"], "reused": True}
     pcb = generate(spec)
+    if pcb is None and CRASHES:  # сбой — не повод засчитывать задание
+        return {"ok": False, "error": f"Не удалось создать задание {spec['id']}. Нажмите кнопку ещё раз. " + CRASHES[-1]}
     if pcb is None:
         p = load_progress()
         p["exercises"][spec["id"]] = {"passed": True, "skipped": "не удалось создать на доступных платах"}

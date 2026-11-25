@@ -19,10 +19,12 @@ param(
   [string]$Workspace = "",
   [string]$KiCadBin = "",
   [switch]$EnableApi,
-  [switch]$Uninstall
+  [switch]$Uninstall,
+  [switch]$Quiet
 )
 $ErrorActionPreference = "Stop"
 $Core = $PSScriptRoot
+. (Join-Path $Core "console.ps1")
 $Docs = [Environment]::GetFolderPath("MyDocuments")
 $PluginDest = Join-Path $Docs "KiCad\10.0\plugins\praktikum"
 
@@ -37,7 +39,13 @@ function Invoke-Native([scriptblock]$Block) {
   return $code
 }
 
-function Say($t, $c = "Gray") { Write-Host $t -ForegroundColor $c }
+$Log = New-Object System.Collections.Generic.List[string]
+function Say($t, $c = "Gray") { Write-Host $t -ForegroundColor $c; $script:Log.Add("$t") }
+function Finish([bool]$Good) {
+  [IO.File]::WriteAllLines((Join-Path $Core "install-log.txt"), $Log, (New-Object System.Text.UTF8Encoding $true))
+  if (-not $Quiet) { Show-Result ($Log -join "`n") $Good }
+}
+trap { Say "Ошибка установки: $_" Red; Finish $false; exit 1 }
 
 if ($Uninstall) {
   if (Test-Path $PluginDest) { Remove-Item -Recurse -Force $PluginDest; Say "Плагин удалён: $PluginDest" Green }
@@ -53,6 +61,7 @@ if (-not $KiCadBin) {
 }
 if (-not $KiCadBin -or -not (Test-Path (Join-Path $KiCadBin "kicad-cli.exe"))) {
   Say "Не найден KiCad 10. Установите его (https://www.kicad.org/download/) или укажите -KiCadBin <папка bin>." Red
+  Finish $false
   exit 1
 }
 $Py = Join-Path $KiCadBin "python.exe"
@@ -90,6 +99,7 @@ if (Test-Path $common) {
   elseif ($EnableApi) {
     if (Get-Process -Name kicad, pcbnew, eeschema -ErrorAction SilentlyContinue) {
       Say "Закройте KiCad и запустите установщик снова (KiCad перезапишет настройки при выходе)." Red
+      Finish $false
       exit 1
     }
     Copy-Item $common "$common.bak-praktikum" -Force
@@ -113,7 +123,13 @@ if (Test-Path $common) {
 $env:PRAKTIKUM_WORKSPACE = $Workspace
 Push-Location $Core
 $ErrorActionPreference = "Continue"
-try { & $Py -m praktikum doctor 2>$null | Out-Host } finally { Pop-Location }
+$good = $true
+try {
+  $d = (& $Py -m praktikum doctor 2>$null | Select-Object -Last 1) | ConvertFrom-Json
+  foreach ($c in $d.checks) {
+    if ($c.ok) { Say "  ОК        $($c.check)" Green } else { $good = $false; Say "  ПРОБЛЕМА  $($c.check): $($c.detail)" Red }
+  }
+} catch { $good = $false; Say "  ПРОБЛЕМА  самодиагностика не запустилась: $_" Red } finally { Pop-Location }
 Push-Location $Core
 try {
   $first = (& $Py -m praktikum next 2>$null | Select-Object -Last 1) | ConvertFrom-Json
@@ -122,3 +138,4 @@ try {
 Say ""
 Say "Дальше: откройте KiCad → любой .kicad_pcb → на панели инструментов появятся четыре кнопки «Практикум»." Cyan
 Say "Первое задание: кнопка «Практикум: следующее задание». Подробно — README.md." Cyan
+Finish $good

@@ -32,6 +32,7 @@ BIN = Path(sys.executable).parent
 CFG = {"core": str(ROOT), "python": sys.executable, "kicad_bin": str(BIN), "workspace": str(TMP / "ws")}
 pc.config = lambda: CFG
 shown = []
+(TMP / "ws").mkdir()
 for m in (pc, praktikum_check, praktikum_hint):
     m.show = lambda title, text, report=None, ok=True: shown.append(text)
 pc.ask_retry = lambda: shown.append("ВОПРОС ПРО ЗАНЯТОСТЬ") or False
