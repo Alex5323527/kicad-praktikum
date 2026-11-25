@@ -14,6 +14,7 @@ param([switch]$Quiet)
 $ErrorActionPreference = "Continue"
 $Core = $PSScriptRoot
 . (Join-Path $Core "console.ps1")
+$Version = (Get-Content (Join-Path $Core "VERSION") -TotalCount 1)
 $Docs = [Environment]::GetFolderPath("MyDocuments")
 $lines = New-Object System.Collections.Generic.List[string]
 $problems = 0
@@ -22,6 +23,7 @@ function Ok($t) { $script:lines.Add("ОК        $t"); Write-Host "ОК        $
 function Bad($t, $fix) { $script:problems++; $m = "ПРОБЛЕМА  $t`n          → $fix"; $script:lines.Add($m); Write-Host $m -ForegroundColor Red }
 function Info($t) { $script:lines.Add("          $t"); Write-Host "          $t" -ForegroundColor Gray }
 
+Info "PRAKTIKUM $Version"
 Info "Практикум: $Core"
 Info "Документы: $Docs"
 

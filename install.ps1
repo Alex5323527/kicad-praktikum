@@ -25,6 +25,7 @@ param(
 $ErrorActionPreference = "Stop"
 $Core = $PSScriptRoot
 . (Join-Path $Core "console.ps1")
+$Version = (Get-Content (Join-Path $Core "VERSION") -TotalCount 1)
 $Docs = [Environment]::GetFolderPath("MyDocuments")
 $PluginDest = Join-Path $Docs "KiCad\10.0\plugins\praktikum"
 
@@ -45,6 +46,7 @@ function Finish([bool]$Good) {
   [IO.File]::WriteAllLines((Join-Path $Core "install-log.txt"), $Log, (New-Object System.Text.UTF8Encoding $true))
   if (-not $Quiet) { Show-Result ($Log -join "`n") $Good }
 }
+Say "PRAKTIKUM $Version  ($Core)" Cyan
 trap { Say "Ошибка установки: $_" Red; Finish $false; exit 1 }
 
 if ($Uninstall) {

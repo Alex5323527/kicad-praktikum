@@ -26,7 +26,7 @@ function Show-Result([string]$Text, [bool]$Good) {
     Add-Type -AssemblyName System.Windows.Forms
     $icon = if ($Good) { 'Information' } else { 'Warning' }
     $owner = New-Object System.Windows.Forms.Form -Property @{ TopMost = $true; ShowInTaskbar = $false }
-    [void][System.Windows.Forms.MessageBox]::Show($owner, $Text, 'Практикум KiCad 10', 'OK', $icon)
+    [void][System.Windows.Forms.MessageBox]::Show($owner, $Text, "Практикум KiCad 10 — версия $Version", 'OK', $icon)
     $owner.Dispose()
   } catch { }
 }
