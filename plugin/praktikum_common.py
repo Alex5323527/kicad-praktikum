@@ -331,9 +331,17 @@ def show(title, text, report=None, ok=True):
 def open_task(pcb, pid):
     """Открыть окно задания отдельным процессом. False — рядом с платой нет условия."""
     pcb = Path(pcb)
-    if not (pcb.parent / "ЗАДАНИЕ.txt").exists():
+    ws = config().get("workspace") or HERE
+    if (pcb.parent / "ЗАДАНИЕ.txt").exists():
+        detached("praktikum_taskwin.py", pcb, pid or 0, ws)
+        return True
+    res = core("lessontask", pcb)  # проект урока курса: текст — что сделать в текущем уроке
+    if not res.get("ok") or not res.get("text"):
         return False
-    detached("praktikum_taskwin.py", pcb, pid or 0, config().get("workspace") or HERE)
+    txt = Path(ws) / "reports" / f"urok-{pcb.stem}.txt"
+    txt.parent.mkdir(parents=True, exist_ok=True)
+    txt.write_text(res["text"], encoding="utf-8")
+    detached("praktikum_taskwin.py", pcb, pid or 0, ws, txt)
     return True
 
 

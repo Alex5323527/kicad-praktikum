@@ -9,6 +9,10 @@ def main():
         say("Практикум: " + res.get("error", "ошибка"))
         show("Практикум", res.get("error", "ошибка"), ok=False)
         return
+    if "lesson" in res or (res.get("texts") and "defect_no" not in res):  # проект урока курса
+        say("Практикум: подсказка по уроку")
+        show("Практикум: подсказка", "\n\n".join(res["texts"]), res.get("report"))
+        return
     if res.get("text"):
         say("Практикум: " + res["text"])
         show("Практикум: подсказка", res["text"])

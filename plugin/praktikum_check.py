@@ -10,6 +10,8 @@ def main():
         say("Практикум: " + msg)
         show("Практикум", msg, ok=False)
         return
+    if res.get("kind") == "lessons":
+        return show_lessons(res, saved)
     fixed = sum(d["fixed"] for d in res["defects"])
     total = len(res["defects"])
     hidden = res["level"] in (3, 5, 6, 7, 8)
@@ -35,6 +37,34 @@ def main():
         text += "\n\nПлата ещё не сохранена: нажмите Ctrl+S в редакторе плат."
     say("Практикум: " + head.splitlines()[0])
     show("Практикум: проверка", text, res.get("report"), ok=res["passed"])
+
+
+def show_lessons(res, saved):
+    """Итог проверки уроков: зачтённые уроки строкой, у текущего — невыполненные пункты."""
+    lines = []
+    for L in res["lessons"]:
+        if L["passed"]:
+            lines.append(f"✓ Урок {L['lesson']} зачтён")
+            continue
+        if L["lesson"] != res["current"]:
+            continue
+        lines.append(f"Урок {L['lesson']}. {L['title']}:")
+        for t in L["tasks"]:
+            if not t["required"]:
+                continue
+            for c in t["checks"]:
+                if c["ok"] is not True:
+                    lines.append(f"{'✗' if c['ok'] is False else '…'} {c['text']}: {c['detail']}")
+    if res["passed"]:
+        head = f"Проект {res['project']}: все уроки зачтены ✓"
+    else:
+        head = f"Проект {res['project']}: текущий урок {res['current']}"
+    text = head + "\n\n" + "\n".join(lines) + "\n\nПодробности и «как исправить» — в отчёте."
+    if not saved:
+        text += "\n\nПлата ещё не сохранена: нажмите Ctrl+S в редакторе плат."
+    text += "\nСхема берётся с диска: сохраните её перед проверкой."
+    say("Практикум: " + head)
+    show("Практикум: проверка уроков", text, res.get("report"), ok=res["passed"])
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 """Окно задания: условие всегда под рукой, поверх редактора плат.
 
-  pythonw praktikum_taskwin.py <плата.kicad_pcb> <pid KiCad или 0> <рабочая папка>
+  pythonw praktikum_taskwin.py <плата.kicad_pcb> <pid KiCad или 0> <рабочая папка> [файл с текстом]
 
 Отдельный процесс, а не сообщение: редактор плат открывается несколько секунд и накрывает
 обычное окно. Это окно
@@ -146,9 +146,9 @@ def alive(pid):
     return running
 
 
-def main(pcb, kicad_pid, workspace):
+def main(pcb, kicad_pid, workspace, text_file=None):
     folder = Path(pcb).resolve().parent
-    text = (folder / "ЗАДАНИЕ.txt").read_text(encoding="utf-8")
+    text = Path(text_file or folder / "ЗАДАНИЕ.txt").read_text(encoding="utf-8")
     title = f"{PREFIX} {folder.name}"
     app = wx.App(False)
     for hwnd, _ in task_windows():  # прежнее окно, в том числе этого же задания от закрытого KiCad
@@ -163,4 +163,4 @@ def main(pcb, kicad_pid, workspace):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:5])
