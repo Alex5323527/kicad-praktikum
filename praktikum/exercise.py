@@ -19,21 +19,7 @@ EX_FILE = ".praktikum"  # описание задания рядом с плат
 SKIP_COPY = {"3d_shapes", "3dshapes", "packages3d", "plots", "gerbers"}
 
 
-# --- прогресс ------------------------------------------------------------------
-
-def progress_path():
-    return workspace() / "progress.json"
-
-
-def load_progress():
-    try:
-        return json.loads(progress_path().read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {"exercises": {}}
-
-
-def save_progress(p):
-    progress_path().write_text(json.dumps(p, ensure_ascii=False, indent=1), encoding="utf-8")
+from .progress import load_progress, progress_path, save_progress  # noqa: F401 (их берут плагин и отчёт)
 
 
 # --- описание задания ------------------------------------------------------------
