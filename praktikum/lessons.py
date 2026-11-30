@@ -1035,8 +1035,9 @@ PIC = [
 ]
 
 from .lessons_part2 import PART2  # noqa: E402  (уроки 9–14, проекты 2–4; берёт помощников выше)
+from .lessons_part3 import PART3  # noqa: E402  (уроки 15–20, проекты 5–7)
 
-LESSONS = [U04] + BLINKY + PIC + PART2
+LESSONS = [U04] + BLINKY + PIC + PART2 + PART3
 PROJECTS = list(dict.fromkeys(L["project"] for L in LESSONS if L["project"] != "pic_programmer"))
 
 

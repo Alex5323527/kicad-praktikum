@@ -55,12 +55,12 @@ def lib_symbol(lib_id):
     return ["symbol", Q(lib_id)] + s[2:]
 
 
-def pins(sym):
+def pins(sym, unit=1):
     """{номер: (x, y)} — концы выводов в координатах символа (единица 1)."""
     out = {}
     for sub in sexpr.kids(sym, "symbol"):
         parts = str(sub[1]).rsplit("_", 2)
-        if len(parts) == 3 and parts[1] not in ("0", "1"):
+        if len(parts) == 3 and parts[1] not in ("0", str(unit)):
             continue
         for p in sexpr.kids(sub, "pin"):
             x, y, _ = sexpr.xy(p)
@@ -76,19 +76,19 @@ def _prop(name, value, at, hide=False):
     return p
 
 
-def sch_symbol(lib_id, ref, value, fp, at, root, project, sym_uuid):
+def sch_symbol(lib_id, ref, value, fp, at, root, project, sym_uuid, unit=1):
     x, y = at
     ls = lib_symbol(lib_id)
-    node = ["symbol", ["lib_id", Q(lib_id)], ["at", f"{x:g}", f"{y:g}", "0"], ["unit", "1"],
+    node = ["symbol", ["lib_id", Q(lib_id)], ["at", f"{x:g}", f"{y:g}", "0"], ["unit", str(unit)],
             ["exclude_from_sim", "no"], ["in_bom", str(sexpr.val(ls, "in_bom", "yes"))],
             ["on_board", str(sexpr.val(ls, "on_board", "yes"))], ["dnp", "no"],
             ["uuid", Q(sym_uuid)],
             _prop("Reference", ref, (x + 2, y - 3)), _prop("Value", value, (x + 2, y + 3)),
             _prop("Footprint", fp, (x, y), hide=True), _prop("Datasheet", "", (x, y), hide=True)]
-    for n in pins(lib_symbol(lib_id)):
+    for n in pins(lib_symbol(lib_id), unit):
         node.append(["pin", Q(n), ["uuid", uid()]])
     node.append(["instances", ["project", Q(project), ["path", Q("/" + root),
-                                                      ["reference", Q(ref)], ["unit", "1"]]]])
+                                                      ["reference", Q(ref)], ["unit", str(unit)]]]])
     return node
 
 
@@ -102,13 +102,14 @@ def make_sch(path, project, parts, conns, title="", flags=("VCC", "GND")):
     for p in parts:
         used[p["lib"]] = lib_symbol(p["lib"])
         su = str(uuid.uuid4())
-        uuids[p["ref"]] = su
-        body.append(sch_symbol(p["lib"], p["ref"], p["value"], p.get("fp", ""), p["at"], root, project, su))
+        uuids.setdefault(p["ref"], su)  # у многоэлементного символа футпринт привязан к первому элементу
+        body.append(sch_symbol(p["lib"], p["ref"], p["value"], p.get("fp", ""), p["at"], root, project, su,
+                               p.get("unit", 1)))
     flagged = set()
     for pin, net in conns.items():
         ref, num = pin.split(".")
-        part = next(p for p in parts if p["ref"] == ref)
-        px, py = pins(used[part["lib"]])[num]
+        part = next(p for p in parts if p["ref"] == ref and num in pins(used[p["lib"]], p.get("unit", 1)))
+        px, py = pins(used[part["lib"]], part.get("unit", 1))[num]
         x, y = part["at"][0] + px, part["at"][1] - py
         if net in POWER:
             for lib_id, val in ([("power:" + net, net)] +
@@ -154,10 +155,13 @@ def make_pro(folder, name, default_track=0.25, classes=None, patterns=None, extr
 
 # --- плата -----------------------------------------------------------------------
 
-def make_pcb(path, parts, conns, sym_uuids, outline, place, tracks=(), vias=(), zones=(), texts=(), refs=None):
-    """place: {ref: (x, y, угол, сторона 'F'|'B')}; tracks: [(net, слой, ширина, [(x,y), ...])]."""
+def make_pcb(path, parts, conns, sym_uuids, outline, place, tracks=(), vias=(), zones=(), texts=(), refs=None,
+             layers=2, lines=(), stackup=None):
+    """place: {ref: (x, y, угол, сторона 'F'|'B')}; tracks: [(net, слой, ширина, [(x,y), ...])].
+    lines: [(слой, (x1, y1), (x2, y2))] — графика; stackup: [(имя, тип, толщина)] — стек в файл."""
     import pcbnew
     board = pcbnew.BOARD()
+    board.SetCopperLayerCount(layers)
     nets = {}
     for n in sorted(set(conns.values())):
         ni = pcbnew.NETINFO_ITEM(board, n)
@@ -166,7 +170,7 @@ def make_pcb(path, parts, conns, sym_uuids, outline, place, tracks=(), vias=(), 
     fpdir = share_dir() / "footprints"
     mm = pcbnew.FromMM
     for p in parts:
-        if not p.get("fp"):
+        if not p.get("fp") or p.get("unit", 1) != 1:
             continue
         lib, nm = p["fp"].split(":")
         fp = pcbnew.FootprintLoad(str(fpdir / f"{lib}.pretty"), nm)
@@ -232,9 +236,31 @@ def make_pcb(path, parts, conns, sym_uuids, outline, place, tracks=(), vias=(), 
         t.SetTextSize(pcbnew.VECTOR2I(mm(h), mm(h)))
         t.SetTextThickness(mm(h * 0.15))
         board.Add(t)
+    for layer, a, b in lines:
+        g = pcbnew.PCB_SHAPE(board)
+        g.SetShape(pcbnew.SHAPE_T_SEGMENT)
+        g.SetStart(pcbnew.VECTOR2I(mm(a[0]), mm(a[1])))
+        g.SetEnd(pcbnew.VECTOR2I(mm(b[0]), mm(b[1])))
+        g.SetLayer(board.GetLayerID(layer))
+        g.SetWidth(mm(0.15))
+        board.Add(g)
     if zones:
         pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     pcbnew.SaveBoard(str(path), board)
+    if stackup:  # стек через SWIG не задать: дописываем блок так, как его пишет KiCad
+        root = sexpr.load(path)
+        setup = sexpr.kid(root, "setup")
+        st = ["stackup"]
+        for nm, typ, th in stackup:
+            node = ["layer", Q(nm), ["type", Q(typ)]]
+            if th is not None:
+                node.append(["thickness", f"{th:g}"])
+            if typ in ("core", "prepreg"):
+                node += [["material", Q("FR4")], ["epsilon_r", "4.5"], ["loss_tangent", "0.02"]]
+            st.append(node)
+        st += [["copper_finish", Q("None")], ["dielectric_constraints", "no"]]
+        setup.insert(1, st)
+        Path(path).write_text(sexpr.dumps(root) + "\n", encoding="utf-8")
 
 
 def plot_gerbers(pcb, outdir):
@@ -399,6 +425,17 @@ def blinky555(folder, variant="ok"):
         for f in (folder / "gerber").iterdir():
             if f.suffix in (".drl",) or (f.suffix.startswith(".g") and "drl_map" not in f.name and f.suffix != ".gbrjob"):
                 z.write(f, f.name)
+    if variant == "l20":  # урок 20: проверка одной командой и набор заданий
+        (folder / "check.cmd").write_text(
+            "@echo off\nset CLI=kicad-cli\n%CLI% sch erc --exit-code-violations blinky555.kicad_sch || exit /b 1\n"
+            "%CLI% pcb drc --schematic-parity --refill-zones --exit-code-violations blinky555.kicad_pcb\n",
+            encoding="utf-8")
+        jobs = [{"id": str(uuid.uuid4()), "type": t, "settings": {}, "description": ""}
+                for t in ("pcb_export_gerbers", "pcb_export_drill", "sch_export_bom", "sch_export_plot_pdf")]
+        (folder / "release.kicad_jobset").write_text(json.dumps(
+            {"jobs": jobs, "meta": {"version": 1},
+             "outputs": [{"type": "folder", "settings": {"output_path": "release"}, "only": []}]}, indent=2),
+            encoding="utf-8")
     return folder / f"{name}.kicad_pcb"
 
 
@@ -588,6 +625,12 @@ def buck5v(folder, variant="ok"):
     if variant == "ok":
         make_pro(folder, name, classes=[{"name": "POWER", "track_width": 0.8}],
                  patterns={"+12V": "POWER", "+5V": "POWER", "GND": "POWER"})
+        items = ["Входной конденсатор у VIN и GND", "FB вдали от SW", "Ширина силовых дорожек", "Тепловые переходы",
+                 "Земля одним куском", "Контрольные точки", "DRC 0", "Сверка со схемой", "Шелкография читается",
+                 "Отверстия у края", "Маска между выводами", "Полярность конденсаторов"]
+        (folder / "REVIEW_2026-11-30.md").write_text(
+            "# Ревью buck5v\n\n| Пункт | Итог | Что сделано |\n| :--- | :---: | :--- |\n" +
+            "".join(f"| {t} | ✓ | — |\n" for t in items), encoding="utf-8")
     else:
         make_pro(folder, name)
     return folder / f"{name}.kicad_pcb"
@@ -617,16 +660,26 @@ STM_CONNS = {"U1.1": "+3V3", "U1.17": "+3V3", "U1.15": "+3V3", "U1.14": "GND", "
 
 
 def stm32min(folder, variant="ok"):
-    """Урок 12 и проект 3. variant: ok | bad (нет R1 BOOT0 и C3 VDDA, C1 далеко, USB-пара с переходом)."""
+    """Урок 12 и проект 3. variant: ok | bad (нет R1 BOOT0 и C3 VDDA, C1 далеко, USB-пара с переходом).
+    4l | 4lbad — четырёхслойная копия stm32min-4l (уроки 15, 16): стек завода, L2 земля, L3 питание,
+    класс USB; в 4lbad стек KiCad по умолчанию, земля осталась снизу, переход без земли рядом."""
     folder = _fresh(folder)
-    name = "stm32min"
+    four = variant.startswith("4l")
+    bad4 = variant == "4lbad"
+    if four:
+        variant = "ok"
+    name = "stm32min-4l" if four else "stm32min"
     parts = [dict(p) for p in STM_PARTS]
     conns = dict(STM_CONNS)
     if variant == "bad":
         parts = [p for p in parts if p["ref"] not in ("R1", "C3")]
         conns = {k: v for k, v in conns.items() if not k.startswith(("R1.", "C3."))}
     su = make_sch(folder / f"{name}.kicad_sch", name, parts, conns, title=name, flags=("+3V3", "GND"))
-    make_pro(folder, name)
+    if four:
+        make_pro(folder, name, classes=[{"name": "USB", "track_width": 0.3}],
+                 patterns=None if bad4 else {"/USB_D*": "USB"})
+    else:
+        make_pro(folder, name)
     outline = (100, 100, 130, 127)
     place = {"U1": (115, 112, 0, "F"), "C4": (104, 118, 0, "F"), "C5": (108, 122, 0, "F"), "C6": (104, 106, 0, "F"),
              "R1": (104, 109, 0, "F"), "R2": (124, 104, 0, "F"), "D1": (127, 104, 0, "F"), "J1": (127, 113, 0, "F"),
@@ -646,12 +699,177 @@ def stm32min(folder, variant="ok"):
     else:
         tracks = [("/USB_D+", "F.Cu", 0.3, [(110, 125), (123, 125)]), ("/USB_D-", "F.Cu", 0.3, [(110, 126), (120, 126)])]
         vias = [("/USB_D+", (123, 125))]
-    make_pcb(folder / f"{name}.kicad_pcb", parts, conns, su, outline, place, tracks, vias)
+    if not four:
+        make_pcb(folder / f"{name}.kicad_pcb", parts, conns, su, outline, place, tracks, vias)
+        return folder / f"{name}.kicad_pcb"
+    stack = [("F.SilkS", "Top Silk Screen", None), ("F.Paste", "Top Solder Paste", None),
+             ("F.Mask", "Top Solder Mask", 0.01), ("F.Cu", "copper", 0.035), ("dielectric 1", "prepreg", 0.2104),
+             ("In1.Cu", "copper", 0.0152), ("dielectric 2", "core", 1.065), ("In2.Cu", "copper", 0.0152),
+             ("dielectric 3", "prepreg", 0.2104), ("B.Cu", "copper", 0.035), ("B.Mask", "Bottom Solder Mask", 0.01),
+             ("B.Paste", "Bottom Solder Paste", None), ("B.SilkS", "Bottom Silk Screen", None)]
+    if bad4:  # стек KiCad по умолчанию
+        stack = [(n, t, 0.480066 if t in ("core", "prepreg") else (0.035 if t == "copper" else th))
+                 for n, t, th in stack]
+    box = (100.3, 100.3, 129.7, 126.7)
+    zones = [("GND", "In1.Cu", box), ("+3V3", "In2.Cu", box)] + ([("GND", "B.Cu", box)] if bad4 else [])
+    if bad4:
+        vias = [("/LED", (121, 104)), ("/USB_D-", (120, 126))]
+        tracks = [tracks[0], ("/USB_D-", "F.Cu", 0.3, [(110, 126), (120, 126)]),
+                  ("/USB_D-", "B.Cu", 0.3, [(120, 126), (121, 126)])]
+    else:
+        vias = [("/LED", (121, 104)), ("GND", (121, 106.5))]
+    make_pcb(folder / f"{name}.kicad_pcb", parts, conns, su, outline, place, tracks, vias, zones,
+             layers=4, stackup=stack)
+    return folder / f"{name}.kicad_pcb"
+
+
+ADC_PARTS = [
+    {**_P("U1", "Amplifier_Operational:TLV9062xD", "TLV9062", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", (101.6, 76.2)),
+     "unit": 1},
+    {**_P("U1", "Amplifier_Operational:TLV9062xD", "TLV9062", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", (101.6, 127)),
+     "unit": 2},
+    {**_P("U1", "Amplifier_Operational:TLV9062xD", "TLV9062", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", (139.7, 101.6)),
+     "unit": 3},
+    _P("U2", "Analog_ADC:ADS1115IDGS", "ADS1115", "Package_SO:TSSOP-10_3x3mm_P0.5mm", (190.5, 88.9)),
+    _P("D1", "Reference_Voltage:LM4040DBZ-2.5", "LM4040-2.5", "Package_TO_SOT_SMD:SOT-23", (63.5, 152.4)),
+    _P("R1", "Device:R", "1k", R0805, (63.5, 50.8)), _P("R2", "Device:R", "19k", R0805, (76.2, 50.8)),
+    _P("R3", "Device:R", "1k", R0805, (88.9, 50.8)), _P("R4", "Device:R", "10k", R0805, (228.6, 50.8)),
+    _P("R5", "Device:R", "10k", R0805, (241.3, 50.8)), _P("R6", "Device:R", "2.2k", R0805, (50.8, 152.4)),
+    _P("C1", "Device:C", "100n", C0805, (215.9, 127)), _P("C2", "Device:C", "100n", C0805, (165.1, 127)),
+    _P("C3", "Device:C", "100n", C0805, (228.6, 127)),
+    _P("J1", "Connector_Generic:Conn_01x02", "IN", HDR2, (38.1, 76.2)),
+    _P("J2", "Connector_Generic:Conn_01x04", "I2C", "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
+       (254, 88.9)),
+]
+ADC_CONNS = {"U1.3": "/IN", "U1.2": "/FB", "U1.1": "/AOUT", "U1.5": "/VREFR", "U1.6": "/VREF", "U1.7": "/VREF",
+             "U1.8": "+5V", "U1.4": "GND",
+             "U2.3": "GND", "U2.1": "GND", "U2.8": "+5V", "U2.9": "/SDA", "U2.10": "/SCL", "U2.4": "/AIN0",
+             "U2.5": "/VREF", "D1.1": "/VREFR", "D1.2": "GND",
+             "R1.1": "/FB", "R1.2": "/VREF", "R2.1": "/AOUT", "R2.2": "/FB", "R3.1": "/AOUT", "R3.2": "/AIN0",
+             "R4.1": "+5V", "R4.2": "/SDA", "R5.1": "+5V", "R5.2": "/SCL", "R6.1": "+5V", "R6.2": "/VREFR",
+             "C1.1": "/AIN0", "C1.2": "GND", "C2.1": "+5V", "C2.2": "GND", "C3.1": "+5V", "C3.2": "GND",
+             "J1.1": "/IN", "J1.2": "GND", "J2.1": "+5V", "J2.2": "GND", "J2.3": "/SDA", "J2.4": "/SCL"}
+
+
+def adc16(folder, variant="ok"):
+    """Урок 17 и проект 5. variant: ok | bad (I²C через аналоговую зону, длинный вход, АЦП не на границе,
+    нет перехода земли у АЦП, конденсаторы далеко)."""
+    folder = _fresh(folder)
+    name = "adc16"
+    parts = [dict(p) for p in ADC_PARTS]
+    su = make_sch(folder / f"{name}.kicad_sch", name, parts, ADC_CONNS, title=name, flags=("+5V", "GND"))
+    make_pro(folder, name)
+    outline = (100, 100, 140, 130)
+    ux = 122 if variant == "ok" else 130
+    place = {"U1": (112, 112, 0, "F"), "U2": (ux, 112, 0, "F"), "J1": (103, 112, 0, "F"),
+             "R1": (108, 105, 0, "F"), "R2": (112, 105, 0, "F"), "R6": (116, 105, 0, "F"), "D1": (116, 122, 0, "F"),
+             "R3": (117, 114, 90, "F"), "C1": (119, 119, 0, "F"), "C2": (108, 125, 0, "F"), "C3": (134, 125, 0, "F"),
+             "R4": (130, 104, 0, "F"), "R5": (134, 104, 0, "F"), "J2": (137, 110, 0, "F")}
+    pads = probe(parts, ADC_CONNS, su, outline, place)
+    p8 = pads["U1.8"][0]
+    q8 = pads["U2.8"][0]
+    if variant == "ok":
+        place["C2"] = (p8[0] + 2.4, p8[1] - 1.6, 0, "F")
+        place["C3"] = (q8[0] + 2.0, q8[1] + 3.0, 0, "F")
+    pads = probe(parts, ADC_CONNS, su, outline, place)
+    sda, inp, j1, g3 = pads["U2.9"][0], pads["U1.3"][0], pads["J1.1"][0], pads["U2.3"][0]
+    if variant == "ok":
+        tracks = [("/SDA", "F.Cu", 0.25, [sda, (sda[0] + 3, sda[1]), (136, sda[1])]),
+                  ("/IN", "F.Cu", 0.25, [j1, (inp[0] - 1.5, j1[1]), inp])]
+        vias = [("GND", (g3[0] - 1.6, g3[1]))]
+    else:
+        tracks = [("/SDA", "F.Cu", 0.25, [sda, (sda[0], 127), (110, 127), (110, 126)]),
+                  ("/IN", "F.Cu", 0.25, [j1, (j1[0], 127), (inp[0] - 1.5, 127), inp])]
+        vias = []
+    make_pcb(folder / f"{name}.kicad_pcb", parts, ADC_CONNS, su, outline, place, tracks, vias,
+             [("GND", "B.Cu", (100.3, 100.3, 139.7, 129.7))], lines=[("User.Comments", (122, 100), (122, 130))])
+    return folder / f"{name}.kicad_pcb"
+
+
+HB_PARTS = [
+    _P("Q1", "Transistor_FET:IRF540N", "IRF540N", "Package_TO_SOT_THT:TO-220-3_Vertical", (101.6, 63.5)),
+    _P("Q2", "Transistor_FET:IRF540N", "IRF540N", "Package_TO_SOT_THT:TO-220-3_Vertical", (101.6, 101.6)),
+    _P("UD1", "Driver_FET:IR2184", "IR2184", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", (63.5, 76.2)),
+    _P("U3", "Amplifier_Current:INA181", "INA181A1", "Package_TO_SOT_SMD:SOT-23-6", (152.4, 127)),
+    _P("RS1", "Device:R", "0.05", "Resistor_SMD:R_2512_6332Metric", (127, 127)),
+    _P("C1", "Device:C_Polarized", "470u", "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm", (139.7, 50.8)),
+    _P("C2", "Device:C", "1u", C1206, (152.4, 50.8)), _P("C3", "Device:C", "1u", C1206, (165.1, 50.8)),
+    _P("C4", "Device:C", "1u", C0805, (76.2, 50.8)), _P("C5", "Device:C", "100n", C0805, (38.1, 50.8)),
+    _P("D1", "Device:D", "US1J", "Diode_SMD:D_SOD-123", (63.5, 38.1)),
+    *[_P(f"TP{1 + i}", "Connector:TestPoint", "TP", TP, (38.1 + 12.7 * i, 165.1)) for i in range(5)],
+    _P("J1", "Connector_Generic:Conn_01x04", "PWR", "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
+       (190.5, 76.2)),
+    _P("J2", "Connector_Generic:Conn_01x02", "LOAD", HDR2, (190.5, 114.3)),
+    _P("J3", "Connector_Generic:Conn_01x03", "MCU", "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
+       (25.4, 76.2)),
+]
+HB_CONNS = {"Q1.2": "+24V", "Q1.1": "/HO", "Q1.3": "/SW", "Q2.2": "/SW", "Q2.1": "/LO", "Q2.3": "/SHUNT",
+            "UD1.1": "/PWM", "UD1.2": "/SD", "UD1.3": "GND", "UD1.4": "/LO", "UD1.5": "+12V", "UD1.6": "/SW",
+            "UD1.7": "/HO", "UD1.8": "/VB",
+            "U3.1": "/ISEN", "U3.2": "GND", "U3.3": "/SHUNT", "U3.4": "GND", "U3.5": "GND", "U3.6": "+5V",
+            "RS1.1": "/SHUNT", "RS1.2": "GND", "C1.1": "+24V", "C1.2": "GND", "C2.1": "+24V", "C2.2": "GND",
+            "C3.1": "+24V", "C3.2": "GND", "C4.1": "/VB", "C4.2": "/SW", "C5.1": "+12V", "C5.2": "GND",
+            "D1.2": "+12V", "D1.1": "/VB",
+            "TP1.1": "/SW", "TP2.1": "/HO", "TP3.1": "/LO", "TP4.1": "/ISEN", "TP5.1": "GND",
+            "J1.1": "+24V", "J1.2": "+12V", "J1.3": "+5V", "J1.4": "GND", "J2.1": "/SW", "J2.2": "+24V",
+            "J3.1": "/PWM", "J3.2": "/SD", "J3.3": "/ISEN"}
+HB_DRU = """(version 1)
+(rule "HV_clearance"
+  (constraint clearance (min 1.0mm))
+  (condition "A.hasNetclass('HV_FLOAT') && !B.hasNetclass('HV_FLOAT')"))
+(rule "HV_creepage"
+  (constraint creepage (min 1.5mm))
+  (condition "A.hasNetclass('HV_FLOAT') && !B.hasNetclass('HV_FLOAT')"))
+"""
+HB_SPEC = """board:
+  name: halfbridge
+net_classes:
+  - {name: POWER, nets: ["+24V", "/SW", "GND"], track_mm: 0.8}
+hot_loops:
+  - {name: hf_loop, path: [C2, Q1, Q2, RS1], max_area_mm2: 60}
+kelvin:
+  - {shunt: RS1, amp: U3}
+decoupling:
+  - {ic: UD1, cap: C5, max_mm: 3}
+"""
+
+
+def halfbridge(folder, variant="ok"):
+    """Урок 18 и проекты 6, 7. variant: ok | bad (драйвер и INA181 далеко, отводы разной длины,
+    SW тонкая, нет HV_FLOAT, правил и спецификации)."""
+    folder = _fresh(folder)
+    name = "halfbridge"
+    parts = [dict(p) for p in HB_PARTS]
+    su = make_sch(folder / f"{name}.kicad_sch", name, parts, HB_CONNS, title=name, flags=("+24V", "GND"))
+    outline = (100, 100, 150, 135)
+    place = {"Q1": (110, 108, 0, "F"), "Q2": (122, 108, 0, "F"), "C1": (106, 124, 0, "F"), "C2": (116, 103, 0, "F"),
+             "C3": (116, 113, 0, "F"), "UD1": (118, 121, 0, "F"), "C4": (124, 117, 0, "F"), "C5": (113, 125, 0, "F"),
+             "D1": (124, 125, 0, "F"), "RS1": (138, 125, 0, "F"), "U3": (138, 119, 0, "F"),
+             **{f"TP{1 + i}": (104 + 5 * i, 132, 0, "F") for i in range(5)},
+             "J1": (147, 104, 0, "F"), "J2": (142, 104, 0, "F"), "J3": (133, 104, 0, "F")}
+    if variant == "bad":
+        place.update({"UD1": (140, 131, 0, "F"), "U3": (146, 109, 0, "F")})
+    pads = probe(parts, HB_CONNS, su, outline, place)
+    p3, p4 = pads["U3.3"][0], pads["U3.4"][0]
+    r1, r2 = pads["RS1.1"][0], pads["RS1.2"][0]
+    jog = 2.0 if variant == "ok" else 4.0
+    tracks = [("/SHUNT", "F.Cu", 0.25, [p3, (p3[0], p3[1] + 2.0), (r1[0] + 0.5, p3[1] + 2.0), (r1[0] + 0.5, r1[1])]),
+              ("GND", "F.Cu", 0.25, [p4, (p4[0], p4[1] + jog), (r2[0] - 0.5, p4[1] + jog), (r2[0] - 0.5, r2[1])]),
+              ("+24V", "F.Cu", 1.0, [pads["Q1.2"][0], pads["C2.1"][0]]),
+              ("/SW", "F.Cu", 1.0 if variant == "ok" else 0.5, [pads["Q1.3"][0], pads["Q2.2"][0]])]
+    make_pcb(folder / f"{name}.kicad_pcb", parts, HB_CONNS, su, outline, place, tracks)
+    if variant == "ok":
+        make_pro(folder, name, classes=[{"name": "POWER", "track_width": 0.8}, {"name": "HV_FLOAT", "track_width": 0.8}],
+                 patterns={"+24V": "POWER", "GND": "POWER", "/SW": "HV_FLOAT", "/VB": "HV_FLOAT", "/HO": "HV_FLOAT"})
+        (folder / f"{name}.kicad_dru").write_text(HB_DRU, encoding="utf-8")
+        (folder / "constraint_spec.yaml").write_text(HB_SPEC, encoding="utf-8")
+    else:
+        make_pro(folder, name, classes=[{"name": "POWER", "track_width": 0.8}], patterns={"+24V": "POWER"})
     return folder / f"{name}.kicad_pcb"
 
 
 BUILDERS = {"urok-0-4": urok_0_4, "blinky555": blinky555, "blinky555-smd": blinky555_smd, "pic": pic_copy,
-            "usb3v3": usb3v3, "buck5v": buck5v, "stm32min": stm32min}
+            "usb3v3": usb3v3, "buck5v": buck5v, "stm32min": stm32min, "adc16": adc16, "halfbridge": halfbridge}
 
 if __name__ == "__main__":
     what, dest = sys.argv[1], sys.argv[2]
