@@ -35,7 +35,7 @@ def lib_symbol(lib_id):
     """Символ из штатной библиотеки, развёрнутый (extends → полное описание), имя lib:name."""
     lib, nm = lib_id.split(":")
     if lib not in _LIBS:
-        _LIBS[lib] = sexpr.load(share_dir() / "symbols" / f"{lib}.kicad_sym")
+        _LIBS[lib] = sexpr.load(PROJECT_LIBS.get(lib) or share_dir() / "symbols" / f"{lib}.kicad_sym")
     syms = {s[1]: s for s in sexpr.kids(_LIBS[lib], "symbol")}
     s = syms[nm]
     parent = sexpr.val(s, "extends")
@@ -76,7 +76,11 @@ def _prop(name, value, at, hide=False):
     return p
 
 
-def sch_symbol(lib_id, ref, value, fp, at, root, project, sym_uuid, unit=1):
+PROJECT_LIBS = {}  # {библиотека: путь .kicad_sym} — проектные библиотеки ученика
+
+
+def sch_symbol(lib_id, ref, value, fp, at, root, project, sym_uuid, unit=1, props=None, insts=None):
+    """insts: [(путь экземпляра, обозначение)] — для листа, вставленного несколько раз."""
     x, y = at
     ls = lib_symbol(lib_id)
     node = ["symbol", ["lib_id", Q(lib_id)], ["at", f"{x:g}", f"{y:g}", "0"], ["unit", str(unit)],
@@ -85,26 +89,34 @@ def sch_symbol(lib_id, ref, value, fp, at, root, project, sym_uuid, unit=1):
             ["uuid", Q(sym_uuid)],
             _prop("Reference", ref, (x + 2, y - 3)), _prop("Value", value, (x + 2, y + 3)),
             _prop("Footprint", fp, (x, y), hide=True), _prop("Datasheet", "", (x, y), hide=True)]
+    for k, v in (props or {}).items():
+        node.append(_prop(k, v, (x, y), hide=True))
     for n in pins(lib_symbol(lib_id), unit):
         node.append(["pin", Q(n), ["uuid", uid()]])
-    node.append(["instances", ["project", Q(project), ["path", Q("/" + root),
-                                                      ["reference", Q(ref)], ["unit", str(unit)]]]])
+    node.append(["instances", ["project", Q(project)] +
+                 [["path", Q(pth), ["reference", Q(r)], ["unit", str(unit)]]
+                  for pth, r in (insts or [("/" + root, ref)])]])
     return node
 
 
-def make_sch(path, project, parts, conns, title="", flags=("VCC", "GND")):
-    """parts: [{ref, lib, value, fp, at}]; conns: {"R1.1": "VCC"}. Возвращает {ref: uuid символа}."""
+def make_sch(path, project, parts, conns, title="", flags=("VCC", "GND"), extra=(), insts=None, tb=None):
+    """parts: [{ref, lib, value, fp, at, props}]; conns: {"R1.1": "VCC"}. Возвращает {ref: uuid символа}.
+    extra — узлы, дописываемые в схему (тексты, листы); insts — [(путь экземпляра, суффикс обозначения)]
+    для листа, который вставлен несколько раз; tb — поля основной надписи."""
     root = str(uuid.uuid4())
     used = {}
     body = []
     uuids = {}
     npwr = 0
+
+    def inst_of(ref):
+        return [(pth, ref + sfx) for pth, sfx in insts] if insts else None
     for p in parts:
         used[p["lib"]] = lib_symbol(p["lib"])
         su = str(uuid.uuid4())
         uuids.setdefault(p["ref"], su)  # у многоэлементного символа футпринт привязан к первому элементу
         body.append(sch_symbol(p["lib"], p["ref"], p["value"], p.get("fp", ""), p["at"], root, project, su,
-                               p.get("unit", 1)))
+                               p.get("unit", 1), p.get("props"), inst_of(p["ref"])))
     flagged = set()
     for pin, net in conns.items():
         ref, num = pin.split(".")
@@ -116,19 +128,28 @@ def make_sch(path, project, parts, conns, title="", flags=("VCC", "GND")):
                                 ([("power:PWR_FLAG", "PWR_FLAG")] if net in flags and net not in flagged else [])):
                 used[lib_id] = lib_symbol(lib_id)
                 npwr += 1
-                body.append(sch_symbol(lib_id, f"#PWR{npwr:02d}" if "FLAG" not in lib_id else f"#FLG{npwr:02d}",
-                                       val, "", (x, y), root, project, str(uuid.uuid4())))
+                pref = f"#PWR{npwr:02d}" if "FLAG" not in lib_id else f"#FLG{npwr:02d}"
+                body.append(sch_symbol(lib_id, pref, val, "", (x, y), root, project, str(uuid.uuid4()),
+                                       insts=inst_of(pref)))
             flagged.add(net)
         else:
             body.append(["label", Q(net.lstrip("/")), ["at", f"{x:g}", f"{y:g}", "0"],
                          ["effects", ["font", ["size", "1.27", "1.27"]], ["justify", "left", "bottom"]],
                          ["uuid", uid()]])
     doc = ["kicad_sch", ["version", "20260101"], ["generator", Q("eeschema")], ["generator_version", Q("10.0")],
-           ["uuid", Q(root)], ["paper", Q("A4")], ["title_block", ["title", Q(title)], ["date", Q("2026-11-29")]],
-           ["lib_symbols"] + list(used.values())] + body + \
-          [["sheet_instances", ["path", Q("/"), ["page", Q("1")]]], ["embedded_fonts", "no"]]
+           ["uuid", Q(root)], ["paper", Q("A4")],
+           ["title_block", ["title", Q(title)], ["date", Q("2026-11-29")]] +
+           [[k, Q(v)] if k != "comment" else ["comment", str(v[0]), Q(v[1])] for k, v in (tb or [])],
+           ["lib_symbols"] + list(used.values())] + body + list(extra) + \
+          ([["sheet_instances", ["path", Q("/"), ["page", Q("1")]]]] if not insts else []) + [["embedded_fonts", "no"]]
     Path(path).write_text(sexpr.dumps(doc) + "\n", encoding="utf-8")
+    make_sch.root = root
     return uuids
+
+
+def sch_text(text, at):
+    return ["text", Q(text), ["exclude_from_sim", "no"], ["at", f"{at[0]:g}", f"{at[1]:g}", "0"],
+            ["effects", ["font", ["size", "1.27", "1.27"]], ["justify", "left", "bottom"]], ["uuid", uid()]]
 
 
 # --- проект ----------------------------------------------------------------------
@@ -173,7 +194,8 @@ def make_pcb(path, parts, conns, sym_uuids, outline, place, tracks=(), vias=(), 
         if not p.get("fp") or p.get("unit", 1) != 1:
             continue
         lib, nm = p["fp"].split(":")
-        fp = pcbnew.FootprintLoad(str(fpdir / f"{lib}.pretty"), nm)
+        own = Path(path).parent / f"{lib}.pretty"  # проектная библиотека футпринтов
+        fp = pcbnew.FootprintLoad(str(own if own.is_dir() else fpdir / f"{lib}.pretty"), nm)
         fp.SetFPIDAsString(p["fp"])
         fp.SetReference(p["ref"])
         fp.SetValue(p["value"])
@@ -625,6 +647,13 @@ def buck5v(folder, variant="ok"):
     if variant == "ok":
         make_pro(folder, name, classes=[{"name": "POWER", "track_width": 0.8}],
                  patterns={"+12V": "POWER", "+5V": "POWER", "GND": "POWER"})
+        brd = folder / f"{name}.kicad_pcb"  # урок 37: заливка подключает площадки сплошь
+        root = sexpr.load(brd)
+        for z in sexpr.kids(root, "zone"):
+            cp = sexpr.kid(z, "connect_pads")
+            if cp is not None and (len(cp) < 2 or cp[1] != "yes"):
+                cp.insert(1, "yes")
+        brd.write_text(sexpr.dumps(root) + "\n", encoding="utf-8")
         items = ["Входной конденсатор у VIN и GND", "FB вдали от SW", "Ширина силовых дорожек", "Тепловые переходы",
                  "Земля одним куском", "Контрольные точки", "DRC 0", "Сверка со схемой", "Шелкография читается",
                  "Отверстия у края", "Маска между выводами", "Полярность конденсаторов"]
@@ -874,4 +903,6 @@ BUILDERS = {"urok-0-4": urok_0_4, "blinky555": blinky555, "blinky555-smd": blink
 if __name__ == "__main__":
     what, dest = sys.argv[1], sys.argv[2]
     var = sys.argv[3] if len(sys.argv) > 3 else None
+    from lesson_fixtures4 import BUILDERS4  # уроки 21–39
+    BUILDERS.update(BUILDERS4)
     print(BUILDERS[what](dest, var) if var else BUILDERS[what](dest))

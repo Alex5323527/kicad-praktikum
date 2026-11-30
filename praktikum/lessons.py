@@ -56,8 +56,16 @@ class Project:
         self.pcb_path = Path(board_path).resolve()
         self.folder = self.pcb_path.parent
         self.name = self.pcb_path.stem
-        self.sch_path = self.folder / f"{self.name}.kicad_sch"
-        self.pro_path = self.folder / f"{self.name}.kicad_pro"
+        # имя проекта может отличаться от имени платы (multichannel_mixer-unrouted.kicad_pcb
+        # в проекте multichannel_mixer): тогда схема и настройки — от единственного .kicad_pro
+        base = self.name
+        if not (self.folder / f"{base}.kicad_pro").exists():
+            pros = list(self.folder.glob("*.kicad_pro"))
+            if len(pros) == 1:
+                base = pros[0].stem
+        self.base = base
+        self.sch_path = self.folder / f"{base}.kicad_sch"
+        self.pro_path = self.folder / f"{base}.kicad_pro"
         self.snapshot = snapshot
         self._c = {}
         self._tmp = None
@@ -99,11 +107,16 @@ class Project:
                 if f.is_dir():
                     if f.suffix == ".pretty":
                         shutil.copytree(f, self._tmp / f.name)
-                elif f.suffix in (".kicad_pcb", ".kicad_sch", ".kicad_pro", ".kicad_dru", ".kicad_sym") or \
+                elif f.suffix in (".kicad_sch", ".kicad_pro", ".kicad_dru", ".kicad_sym") or \
                         f.name in ("fp-lib-table", "sym-lib-table"):
                     shutil.copyfile(f, self._tmp / f.name)
-            if self.snapshot:
-                shutil.copyfile(self.snapshot, self._tmp / self.pcb_path.name)
+            # плата ученика — под именем проекта, чтобы kicad-cli нашёл схему для сверки
+            src = self.snapshot or (self.pcb_path if self.pcb_path.exists() else None)
+            if src:
+                shutil.copyfile(src, self._tmp / f"{self.base}.kicad_pcb")
+            dru = self.folder / f"{self.name}.kicad_dru"
+            if dru.exists():
+                shutil.copyfile(dru, self._tmp / f"{self.base}.kicad_dru")
         return self._tmp
 
     def board(self):
@@ -114,7 +127,7 @@ class Project:
         """DRC kicad-cli с паритетом и перезаливкой на копии; заодно перезалитая плата."""
         def f():
             tmp = self.copy()
-            pcb = tmp / self.pcb_path.name
+            pcb = tmp / f"{self.base}.kicad_pcb"
             out = tmp / "_drc.json"
             _cli(["pcb", "drc", "--format", "json", "--severity-all", "--schematic-parity",
                   "--refill-zones", "--save-board", "-o", str(out), str(pcb)])
@@ -164,9 +177,15 @@ class Netlist:
         self.comps = {}
         for c in sexpr.walk(root, "comp"):
             ls = sexpr.kid(c, "libsource")
+            fl = sexpr.kid(c, "fields")
+            fields = {str(sexpr.val(f, "name", "")): (str(f[-1]) if len(f) > 2 else "")
+                      for f in (sexpr.kids(fl, "field") if fl else [])}
+            sp = sexpr.kid(c, "sheetpath")
             self.comps[str(sexpr.val(c, "ref"))] = {
                 "value": str(sexpr.val(c, "value", "")), "footprint": str(sexpr.val(c, "footprint", "")),
-                "lib": f"{sexpr.val(ls, 'lib', '')}:{sexpr.val(ls, 'part', '')}" if ls else ""}
+                "lib": f"{sexpr.val(ls, 'lib', '')}:{sexpr.val(ls, 'part', '')}" if ls else "",
+                "fields": fields, "sheet": str(sexpr.val(sp, "names", "/")) if sp else "/",
+                "dnp": any(str(sexpr.val(p, "name", "")) == "dnp" for p in sexpr.kids(c, "property"))}
         self.nets = {}
         self.pin = {}
         for n in sexpr.walk(root, "net"):
@@ -1036,20 +1055,20 @@ PIC = [
 
 from .lessons_part2 import PART2  # noqa: E402  (уроки 9–14, проекты 2–4; берёт помощников выше)
 from .lessons_part3 import PART3  # noqa: E402  (уроки 15–20, проекты 5–7)
+from .lessons_part4 import PART4  # noqa: E402  (уроки 21–39)
 
-LESSONS = [U04] + BLINKY + PIC + PART2 + PART3
+LESSONS = [U04] + BLINKY + PIC + PART2 + PART3 + PART4
 PROJECTS = list(dict.fromkeys(L["project"] for L in LESSONS if L["project"] != "pic_programmer"))
 
 
 def lessons_for(board_path):
     p = Path(board_path).resolve()
     name = p.stem
-    if name == "pic_programmer":
-        try:
-            if p.parent.samefile(demos_dir() / "pic_programmer"):
-                return []  # сам демо-проект не трогаем: уроки делаются на копии
-        except OSError:
-            pass
+    try:  # сами демо-проекты не трогаем: уроки делаются на копиях
+        if p.parent.is_relative_to(demos_dir().resolve()):
+            return []
+    except (OSError, ValueError):
+        pass
     return [L for L in LESSONS if L["project"] == name]
 
 

@@ -263,12 +263,21 @@ def _files(prj, patterns, depth=2):
     return sorted({f for f in out if f.is_file()}, key=lambda f: -f.stat().st_mtime)
 
 
+def expand_refs(text):
+    """Обозначения из текста перечня; диапазоны KiCad «C1-C3» разворачиваются в C1, C2, C3."""
+    out = []
+    for m in re.finditer(r"\b([A-Za-z]+)(\d+)(?:-(?:\1)?(\d+))?\b", text):
+        a, b = int(m.group(2)), int(m.group(3) or m.group(2))
+        out += [f"{m.group(1)}{i}" for i in range(a, b + 1)] if 0 <= b - a < 1000 else [m.group(1) + m.group(2)]
+    return out
+
+
 def _words(path):
     try:
         text = path.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return set()
-    return set(re.findall(r"[A-Za-z]+\d+", text))
+    return set(expand_refs(text))
 
 
 def c_pos_file(prj):

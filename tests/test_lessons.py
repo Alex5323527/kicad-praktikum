@@ -15,6 +15,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 os.environ.setdefault("PRAKTIKUM_WORKSPACE", tempfile.mkdtemp(prefix="praktikum_ws_"))
+# урок 21 пишет шаблон в папку шаблонов KiCad: в тесте — во временную, настоящую не трогаем
+os.environ["KICAD_USER_TEMPLATE_DIR"] = tempfile.mkdtemp(prefix="praktikum_tpl_")
 from praktikum import lessons  # noqa: E402
 
 # (проект, вариант, {урок: зачтён?}, [(урок, начало текста критерия, ожидаемый ok)])
@@ -24,7 +26,7 @@ CASES = [
     ("urok-0-4", "nozone", {"0.4": False}, [("0.4", "Полигон GND", False)]),
     ("urok-0-4", "open", {"0.4": False}, [("0.4", "Неразведённых", False)]),
     ("urok-0-4", "b", {"0.4": True}, [("0.4", "Два крепёжных", True), ("0.4", "R1 = 470 Ом на плате", True)]),
-    ("blinky555", "ok", {**{k: True for k in "2345678"}, "9": False, "10": True, "20": False},
+    ("blinky555", "ok", {**{k: True for k in "2345678"}, "9": False, "10": True, "20": False, **{k: False for k in ['21', '28', '29', '30', '32', '33', '35', '39']}},
      [("9", "Каждая дорожка на B.Cu", False)]),
     ("blinky555", "sch", {"2": True, "3": True, "4": False}, [("5", "C3", None)]),
     ("blinky555", "farcap", {"4": True, "5": False, "6": True, "10": False}, [("5", "C3", False)]),
@@ -32,8 +34,8 @@ CASES = [
     ("blinky555", "l9", {"8": True, "9": True}, []),
     ("blinky555", "l20", {"20": True}, []),
     # часть 2: уроки 9–14, проекты 2–4
-    ("blinky555-smd", "ok", {"11": True}, []),
-    ("blinky555-smd", "nobom", {"11": False}, [("11", "Перечень деталей", False), ("11", "Файл координат", True)]),
+    ("blinky555-smd", "ok", {"11": True, "34": True}, []),
+    ("blinky555-smd", "nobom", {"11": False, "34": False}, [("11", "Перечень деталей", False), ("11", "Файл координат", True)]),
     ("pic", "plain", {"6": True, "9": False, "13": False},
      [("9", "Кусков земли", False), ("13", "Правило vcc_pic", False)]),
     ("pic", "l13", {"13": True}, [("13", "DRC находит", True)]),
@@ -41,11 +43,11 @@ CASES = [
                           ("П2", "На шелкографии", True), ("П2", "Земля на B.Cu", True)]),
     ("usb3v3", "far", {}, [("П2", "C1 и C2", False), ("П2", "Не меньше 4", False), ("П2", "На шелкографии", False)]),
     ("usb3v3", "onecc", {}, [("П2", "Схема как", False)]),
-    ("buck5v", "ok", {"14": True, "19": True}, [("П4", "Схема по даташиту", True), ("П4", "Силовые", True),
+    ("buck5v", "ok", {"14": True, "19": True, "37": True}, [("П4", "Схема по даташиту", True), ("П4", "Силовые", True),
                                     ("П4", "Тепловые", True), ("П4", "Контрольные", True)]),
-    ("buck5v", "bad", {"14": False, "19": False}, [("14", "Входной", False), ("14", "Дорожка FB", False),
+    ("buck5v", "bad", {"14": False, "19": False, "37": False}, [("14", "Входной", False), ("14", "Дорожка FB", False),
                                       ("14", "VIN, VOUT", False), ("П4", "Силовые", False)]),
-    ("stm32min", "ok", {}, [("12", "Питание", True), ("12", "Развязка", True), ("12", "NRST", True),
+    ("stm32min", "ok", {"22": False, "26": False, "36": False}, [("12", "Питание", True), ("12", "Развязка", True), ("12", "NRST", True),
                             ("12", "Разъём SWD", True), ("12", "Светодиод", True), ("12", "Каждый 100", True),
                             ("П3", "USB-пара", True), ("П3", "Контрольные", True)]),
     ("stm32min", "bad", {"12": False}, [("12", "Развязка", False), ("12", "NRST", False), ("12", "Каждый 100", False),
@@ -63,6 +65,18 @@ CASES = [
                                                     ("П6", "Силовые", True), ("П6", "Контрольные", True)]),
     ("halfbridge", "bad", {"18": False, "П7": False}, [("18", "Отводы", False), ("18", "INA181", False),
                                                        ("П6", "Драйвер", False), ("П6", "Класс HV", False)]),
+    # части 4–5: уроки 21–39
+    ("blinky555-l4", "ok", {k: True for k in ["21", "25", "28", "29", "30", "32", "33", "35", "39"]}, []),
+    ("stm32min-l26", "ok", {"26": True, "36": True}, []),
+    ("stm32min-l22", "ok", {}, [("22", "Листы", True), ("22", "Один лист", True), ("22", "Шина", True)]),
+    ("stm32min-l22", "bad", {}, [("22", "Один лист", False)]),
+    ("pcm1808", "ok", {"23": True, "24": True}, []),
+    ("pcm1808", "bad", {"23": False, "24": False}, [("23", "PCM1808-Q1", False), ("24", "Футпринт", False),
+                                                    ("24", "STEP", False)]),
+    ("rcfilter", "ok", {"25": True}, []),
+    ("rcfilter", "bad", {"25": False}, []),
+    ("multichannel", "ok", {}, [("27", "Четыре канала", True)]),
+    ("multichannel", "plain", {}, [("27", "Четыре канала", False)]),
 ]
 
 
