@@ -19,7 +19,7 @@ from praktikum import sexpr  # noqa: E402
 from praktikum.paths import kicad_cli, share_dir  # noqa: E402
 from praktikum.sexpr import Q  # noqa: E402
 
-POWER = {"VCC", "GND", "+9V"}
+POWER = {"VCC", "GND", "+9V", "VBUS", "+3V3", "+12V", "+5V"}
 
 
 def uid():
@@ -379,8 +379,14 @@ def blinky555(folder, variant="ok"):
     if variant == "cut":  # длинная дорожка снизу поперёк всей платы режет землю
         tracks.append(("/OUT", "B.Cu", SIG, [(116.16, 130), (116.16, 134.6)]))
         tracks.append(("/OUT", "B.Cu", SIG, [(118, 117.08), (118, 100.4)]))
+    vias = ()
+    if variant == "l9":  # урок 9 В: снизу только короткий нырок, дальше — по верху
+        tracks = [t for t in tracks if t[0] != "/OUT"] + [
+            ("/OUT", "B.Cu", SIG, [(120, 117.08), (118, 117.08), (118, 123)]),
+            ("/OUT", "F.Cu", SIG, [(118, 123), (118, 130), (116.16, 130)])]
+        vias = [("/OUT", (118, 123))]
     texts = [("blinky555 rev A 2026-11-29", "F.Silkscreen", (127, 132.6), 1.0)]
-    make_pcb(folder / f"{name}.kicad_pcb", parts, B_CONNS, su, (100, 100, 150, 135), place, tracks, (),
+    make_pcb(folder / f"{name}.kicad_pcb", parts, B_CONNS, su, (100, 100, 150, 135), place, tracks, vias,
              [("GND", "B.Cu", (100.3, 100.3, 149.7, 134.7))], texts,
              refs={"H1": None, "H2": None, "C3": (122.5, 103.8), "U1": (123.81, 122.6)})
     make_pro(folder, name, default_track=SIG, classes=[{"name": "POWER", "track_width": P9}],
@@ -396,7 +402,258 @@ def blinky555(folder, variant="ok"):
     return folder / f"{name}.kicad_pcb"
 
 
+# --- часть 2: уроки 9–14, проекты 2–4 -------------------------------------------------------
+
+def _fresh(folder):
+    folder = Path(folder)
+    if folder.exists():
+        shutil.rmtree(folder)
+    folder.mkdir(parents=True)
+    return folder
+
+
+def probe(parts, conns, su, outline, place):
+    """Площадки после расстановки: {"U1.5": ((x, y), (w, h))} — чтобы ставить детали вплотную."""
+    import pcbnew
+    import tempfile
+    tmp = Path(tempfile.mkdtemp(prefix="praktikum_probe_")) / "p.kicad_pcb"
+    make_pcb(tmp, parts, conns, su, outline, place)
+    b = pcbnew.LoadBoard(str(tmp))
+    out = {}
+    for f in b.GetFootprints():
+        for p in f.Pads():
+            bb = p.GetBoundingBox()
+            out[f"{f.GetReference()}.{p.GetNumber()}"] = (
+                (pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y)),
+                (pcbnew.ToMM(bb.GetWidth()), pcbnew.ToMM(bb.GetHeight())))
+    shutil.rmtree(tmp.parent, ignore_errors=True)
+    return out
+
+
+def _P(ref, lib, value, fp, at):
+    return {"ref": ref, "lib": lib, "value": value, "fp": fp, "at": (_g(at[0]), _g(at[1]))}
+
+
+C0805, R0805 = "Capacitor_SMD:C_0805_2012Metric", "Resistor_SMD:R_0805_2012Metric"
+C1206 = "Capacitor_SMD:C_1206_3216Metric"
+TP = "TestPoint:TestPoint_Pad_D1.5mm"
+HDR2 = "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+
+
+def blinky555_smd(folder, variant="ok"):
+    """Урок 11: мигалка на SMD, плата меньше, файлы координат и BOM."""
+    folder = _fresh(folder)
+    name = "blinky555-smd"
+    smd = {"U1": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "D1": "LED_SMD:LED_0805_2012Metric"}
+    parts = []
+    for p in B_PARTS:
+        q = dict(p)
+        if q["ref"] in smd:
+            q["fp"] = smd[q["ref"]]
+        elif q["ref"][0] in "RC":
+            q["fp"] = R0805 if q["ref"][0] == "R" else C0805
+        parts.append(q)
+    su = make_sch(folder / f"{name}.kicad_sch", name, parts, B_CONNS, title=name, flags=("+9V", "GND"))
+    make_pro(folder, name)
+    place = {"U1": (116, 111, 0, "F"), "R1": (110, 104, 0, "F"), "R2": (114, 104, 0, "F"), "R3": (118, 104, 0, "F"),
+             "C1": (122, 104, 0, "F"), "C2": (110, 118, 0, "F"), "C3": (114, 118, 0, "F"), "D1": (118, 118, 0, "F"),
+             "J1": (126, 110, 0, "F"), "H1": (104, 104, 0, "F"), "H2": (128, 118, 0, "F")}
+    pcb = folder / f"{name}.kicad_pcb"
+    make_pcb(pcb, parts, B_CONNS, su, (100, 100, 132, 122), place)
+    cli = str(kicad_cli())
+    subprocess.run([cli, "pcb", "export", "pos", "--format", "csv", "--units", "mm", "--side", "both",
+                    "-o", str(folder / f"{name}-pos.csv"), str(pcb)], check=True, capture_output=True)
+    if variant == "ok":
+        subprocess.run([cli, "sch", "export", "bom", "-o", str(folder / f"{name}-bom.csv"),
+                        str(folder / f"{name}.kicad_sch")], check=True, capture_output=True)
+    return pcb
+
+
+def pic_copy(folder, variant="plain"):
+    """Копия демо pic_programmer. l13 — с правилом урока 13."""
+    from praktikum.paths import demos_dir
+    folder = Path(folder)
+    if folder.exists():
+        shutil.rmtree(folder)
+    shutil.copytree(demos_dir() / "pic_programmer", folder)
+    if variant == "l13":
+        (folder / "pic_programmer.kicad_dru").write_text(
+            '(version 1)\n(rule "vcc_pic_min_0.5"\n  (constraint track_width (min 0.5mm))\n'
+            "  (condition \"A.NetName == '/pic_sockets/VCC_PIC'\"))\n", encoding="utf-8")
+    return folder / "pic_programmer.kicad_pcb"
+
+
+USB_PARTS = [
+    _P("J1", "Connector:USB_C_Receptacle_USB2.0_16P", "USB_C", "Connector_USB:USB_C_Receptacle_GCT_USB4085", (50.8, 76.2)),
+    _P("U1", "Regulator_Linear:AP2112K-3.3", "AP2112K-3.3", "Package_TO_SOT_SMD:SOT-23-5", (127, 63.5)),
+    _P("C1", "Device:C", "10u", C0805, (101.6, 63.5)), _P("C2", "Device:C", "10u", C0805, (152.4, 63.5)),
+    _P("R1", "Device:R", "5.1k", R0805, (88.9, 101.6)), _P("R2", "Device:R", "5.1k", R0805, (101.6, 101.6)),
+    _P("R3", "Device:R", "1k", R0805, (165.1, 63.5)),
+    _P("D1", "Device:LED", "green", "LED_SMD:LED_0805_2012Metric", (177.8, 76.2)),
+    _P("J2", "Connector_Generic:Conn_01x02", "3V3", HDR2, (190.5, 63.5)),
+]
+USB_CONNS = {**{f"J1.{p}": "VBUS" for p in ("A4", "A9", "B4", "B9")},
+             **{f"J1.{p}": "GND" for p in ("A1", "A12", "B1", "B12", "SH")},
+             "J1.A5": "/CC1", "J1.B5": "/CC2", "J1.A6": "/D+", "J1.B6": "/D+", "J1.A7": "/D-", "J1.B7": "/D-",
+             "U1.1": "VBUS", "U1.3": "VBUS", "U1.2": "GND", "U1.5": "+3V3",
+             "C1.1": "VBUS", "C1.2": "GND", "C2.1": "+3V3", "C2.2": "GND",
+             "R1.1": "/CC1", "R1.2": "GND", "R2.1": "/CC2", "R2.2": "GND",
+             "R3.1": "+3V3", "R3.2": "/LED", "D1.2": "/LED", "D1.1": "GND", "J2.1": "+3V3", "J2.2": "GND"}
+
+
+def usb3v3(folder, variant="ok"):
+    """Проект 2. variant: ok | far (C1 далеко, 2 перехода, без надписи) | onecc (один резистор на оба CC)."""
+    folder = _fresh(folder)
+    name = "usb3v3"
+    parts = [dict(p) for p in USB_PARTS]
+    conns = dict(USB_CONNS)
+    if variant == "onecc":
+        parts = [p for p in parts if p["ref"] != "R2"]
+        conns = {k: v for k, v in conns.items() if not k.startswith("R2.")}
+        conns["J1.B5"] = "/CC1"
+    su = make_sch(folder / f"{name}.kicad_sch", name, parts, conns, title=name, flags=("VBUS", "GND"))
+    make_pro(folder, name)
+    outline = (100, 100, 128, 120)
+    place = {"J1": (104.5, 110, 270, "F"), "U1": (115, 110, 0, "F"), "C1": (111.6, 109.05, 90, "F"),
+             "C2": (118.4, 109.05, 90, "F"), "R1": (112, 103, 0, "F"), "R2": (112, 117, 0, "F"),
+             "R3": (122, 104, 0, "F"), "D1": (122, 107.5, 0, "F"), "J2": (124, 113, 0, "F")}
+    if variant == "far":
+        place["C1"] = (107, 117, 0, "F")
+    vias = [("GND", p) for p in ((113, 106.5), (117, 106.5), (113, 113.5), (117, 113.5))]
+    if variant == "far":
+        vias = vias[:2]
+    texts = [] if variant == "far" else [("3V3 max 0.25 A", "F.Silkscreen", (114, 118.5), 1.0)]
+    make_pcb(folder / f"{name}.kicad_pcb", parts, conns, su, outline, place, (), vias,
+             [("GND", "B.Cu", (100.3, 100.3, 127.7, 119.7))], texts)
+    return folder / f"{name}.kicad_pcb"
+
+
+BUCK_PARTS = [
+    _P("U1", "Regulator_Switching:LMR33620ADDA", "LMR33620ADDA",
+       "Package_SO:Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm_ThermalVias", (127, 76.2)),
+    _P("C1", "Device:C", "10u", C1206, (88.9, 76.2)), _P("C2", "Device:C", "220n", C0805, (101.6, 76.2)),
+    _P("C3", "Device:C", "1u", C0805, (114.3, 114.3)), _P("C4", "Device:C", "100n", C0805, (152.4, 50.8)),
+    _P("L1", "Device:L", "10u", "Inductor_SMD:L_Bourns_SRP7028A_7.3x6.6mm", (165.1, 76.2)),
+    *[_P(f"C{5 + i}", "Device:C", "22u", C1206, (177.8 + 12.7 * i, 101.6)) for i in range(4)],
+    _P("R1", "Device:R", "100k", R0805, (152.4, 114.3)), _P("R2", "Device:R", "24.9k", R0805, (165.1, 127)),
+    *[_P(f"TP{1 + i}", "Connector:TestPoint", "TP", TP, (50.8 + 12.7 * i, 152.4)) for i in range(4)],
+    _P("J1", "Connector_Generic:Conn_01x02", "12V", HDR2, (63.5, 76.2)),
+    _P("J2", "Connector_Generic:Conn_01x02", "5V", HDR2, (241.3, 76.2)),
+]
+BUCK_CONNS = {"U1.2": "+12V", "U1.3": "+12V", "U1.1": "GND", "U1.9": "GND", "U1.8": "/SW", "U1.7": "/BOOT",
+              "U1.6": "/VCC", "U1.5": "/FB",
+              "C1.1": "+12V", "C1.2": "GND", "C2.1": "+12V", "C2.2": "GND", "C3.1": "/VCC", "C3.2": "GND",
+              "C4.1": "/BOOT", "C4.2": "/SW", "L1.1": "/SW", "L1.2": "+5V",
+              **{f"C{5 + i}.1": "+5V" for i in range(4)}, **{f"C{5 + i}.2": "GND" for i in range(4)},
+              "R1.1": "+5V", "R1.2": "/FB", "R2.1": "/FB", "R2.2": "GND",
+              "TP1.1": "+12V", "TP2.1": "+5V", "TP3.1": "/SW", "TP4.1": "GND",
+              "J1.1": "+12V", "J1.2": "GND", "J2.1": "+5V", "J2.2": "GND"}
+
+
+def buck5v(folder, variant="ok"):
+    """Проект 4. variant: ok | bad (входной конденсатор далеко, FB вдоль катушки, SW тонкая, нет класса POWER)."""
+    folder = _fresh(folder)
+    name = "buck5v"
+    parts = [dict(p) for p in BUCK_PARTS]
+    su = make_sch(folder / f"{name}.kicad_sch", name, parts, BUCK_CONNS, title=name, flags=("+12V", "GND"))
+    outline = (100, 100, 142, 126)
+    place = {"U1": (114, 112, 0, "F"), "L1": (128, 106, 0, "F"), "C3": (110, 118, 0, "F"), "C4": (119, 104, 0, "F"),
+             "R1": (124, 118, 0, "F"), "R2": (120, 117, 0, "F"), "J1": (102.5, 111, 0, "F"), "J2": (139.5, 118, 0, "F"),
+             **{f"C{5 + i}": (136, 104 + 3 * i, 0, "F") for i in range(4)},
+             **{f"TP{1 + i}": (106 + 5 * i, 123, 0, "F") for i in range(4)},
+             "C1": (104, 104, 90, "F"), "C2": (110, 110, 90, "F")}
+    pads = probe(parts, BUCK_CONNS, su, outline, place)
+    (p1, s1), (p2, s2) = pads["U1.1"], pads["U1.2"]
+    if variant == "ok":  # 220 нФ вплотную к выводам 2 (VIN) и 1 (GND), 10 мкФ рядом
+        cx = p1[0] - s1[0] / 2 - 0.4 - 0.7
+        place["C2"] = (cx, (p1[1] + p2[1]) / 2, 90, "F")
+        place["C1"] = (cx - 3.2, (p1[1] + p2[1]) / 2, 90, "F")
+    else:
+        place["C2"] = (104, 118, 0, "F")
+        place["C1"] = (104, 104, 90, "F")
+    pads = probe(parts, BUCK_CONNS, su, outline, place)
+    p5, p8 = pads["U1.5"][0], pads["U1.8"][0]
+    r2 = pads["R2.1"][0]
+    (l1, ls) = pads["L1.1"]
+    w = 1.0 if variant == "ok" else 0.4
+    tracks = [("/SW", "F.Cu", w, [p8, l1[:2]]), ("+5V", "F.Cu", 1.0, [pads["L1.2"][0], pads["C5.1"][0]]),
+              ("+12V", "F.Cu", 1.0, [pads["J1.1"][0], pads["C1.1"][0]])]
+    if variant == "ok":
+        tracks.append(("/FB", "F.Cu", 0.25, [p5, (p5[0] + 2.0, p5[1]), (p5[0] + 2.0, r2[1]), r2]))
+    else:  # FB уходит вверх и идёт вдоль катушки
+        yb = l1[1] + ls[1] / 2 + 0.6
+        tracks.append(("/FB", "F.Cu", 0.25, [p5, (p5[0] + 2.0, p5[1]), (p5[0] + 2.0, yb), (l1[0] + 3, yb)]))
+    make_pcb(folder / f"{name}.kicad_pcb", parts, BUCK_CONNS, su, outline, place, tracks, (),
+             [("GND", "B.Cu", (100.3, 100.3, 141.7, 125.7))])
+    if variant == "ok":
+        make_pro(folder, name, classes=[{"name": "POWER", "track_width": 0.8}],
+                 patterns={"+12V": "POWER", "+5V": "POWER", "GND": "POWER"})
+    else:
+        make_pro(folder, name)
+    return folder / f"{name}.kicad_pcb"
+
+
+STM_PARTS = [
+    _P("U1", "MCU_ST_STM32G4:STM32G431KBTx", "STM32G431KBT6", "Package_QFP:LQFP-32_7x7mm_P0.8mm", (127, 101.6)),
+    *[_P(f"C{1 + i}", "Device:C", v, C0805, (190.5 + 12.7 * i, 50.8))
+      for i, v in enumerate(("100n", "100n", "100n", "10u", "1u"))],
+    _P("C6", "Device:C", "100n", C0805, (190.5, 88.9)), _P("R1", "Device:R", "10k", R0805, (203.2, 88.9)),
+    _P("R2", "Device:R", "1k", R0805, (215.9, 88.9)),
+    _P("D1", "Device:LED", "green", "LED_SMD:LED_0805_2012Metric", (228.6, 88.9)),
+    _P("J1", "Connector_Generic:Conn_01x05", "SWD", "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical",
+       (241.3, 127)),
+    _P("J2", "Connector_Generic:Conn_01x02", "3V3", HDR2, (190.5, 127)),
+    _P("J3", "Connector_Generic:Conn_01x02", "USB", HDR2, (203.2, 127)),
+    *[_P(f"TP{1 + i}", "Connector:TestPoint", "TP", TP, (215.9 + 12.7 * i, 152.4)) for i in range(3)],
+]
+STM_CONNS = {"U1.1": "+3V3", "U1.17": "+3V3", "U1.15": "+3V3", "U1.14": "GND", "U1.16": "GND", "U1.32": "GND",
+             "U1.4": "/NRST", "U1.31": "/BOOT0", "U1.23": "/SWDIO", "U1.24": "/SWCLK", "U1.10": "/LED",
+             "U1.21": "/USB_D-", "U1.22": "/USB_D+",
+             **{f"C{i}.1": "+3V3" for i in range(1, 6)}, **{f"C{i}.2": "GND" for i in range(1, 6)},
+             "C6.1": "/NRST", "C6.2": "GND", "R1.1": "/BOOT0", "R1.2": "GND", "R2.1": "/LED", "R2.2": "/LEDA",
+             "D1.2": "/LEDA", "D1.1": "GND", "J1.1": "+3V3", "J1.2": "/SWDIO", "J1.3": "/SWCLK", "J1.4": "/NRST",
+             "J1.5": "GND", "J2.1": "+3V3", "J2.2": "GND", "J3.1": "/USB_D+", "J3.2": "/USB_D-",
+             "TP1.1": "+3V3", "TP2.1": "GND", "TP3.1": "/NRST"}
+
+
+def stm32min(folder, variant="ok"):
+    """Урок 12 и проект 3. variant: ok | bad (нет R1 BOOT0 и C3 VDDA, C1 далеко, USB-пара с переходом)."""
+    folder = _fresh(folder)
+    name = "stm32min"
+    parts = [dict(p) for p in STM_PARTS]
+    conns = dict(STM_CONNS)
+    if variant == "bad":
+        parts = [p for p in parts if p["ref"] not in ("R1", "C3")]
+        conns = {k: v for k, v in conns.items() if not k.startswith(("R1.", "C3."))}
+    su = make_sch(folder / f"{name}.kicad_sch", name, parts, conns, title=name, flags=("+3V3", "GND"))
+    make_pro(folder, name)
+    outline = (100, 100, 130, 127)
+    place = {"U1": (115, 112, 0, "F"), "C4": (104, 118, 0, "F"), "C5": (108, 122, 0, "F"), "C6": (104, 106, 0, "F"),
+             "R1": (104, 109, 0, "F"), "R2": (124, 104, 0, "F"), "D1": (127, 104, 0, "F"), "J1": (127, 113, 0, "F"),
+             "J2": (102.5, 112, 0, "F"), "J3": (103, 123, 90, "F"),
+             **{f"TP{1 + i}": (113 + 3 * i, 104, 0, "F") for i in range(3)},
+             "C1": (104, 102.5, 0, "F"), "C2": (122, 120, 0, "F"), "C3": (115, 120, 0, "F")}
+    pads = probe([p for p in parts if p["ref"] == "U1"], conns, su, outline, {"U1": place["U1"]})
+    (q1, _), (q17, _), (q15, _) = pads["U1.1"], pads["U1.17"], pads["U1.15"]
+    if variant == "ok":
+        place["C1"] = (q1[0] - 2.6, q1[1], 90, "F")
+    place["C2"] = (q17[0] + 2.6, q17[1], 90, "F")
+    place["C3"] = (q15[0], q15[1] + 2.6, 0, "F")
+    place = {k: v for k, v in place.items() if any(p["ref"] == k for p in parts)}
+    if variant == "ok":
+        tracks = [("/USB_D+", "F.Cu", 0.3, [(110, 125), (120, 125)]), ("/USB_D-", "F.Cu", 0.3, [(110, 126), (120, 126)])]
+        vias = []
+    else:
+        tracks = [("/USB_D+", "F.Cu", 0.3, [(110, 125), (123, 125)]), ("/USB_D-", "F.Cu", 0.3, [(110, 126), (120, 126)])]
+        vias = [("/USB_D+", (123, 125))]
+    make_pcb(folder / f"{name}.kicad_pcb", parts, conns, su, outline, place, tracks, vias)
+    return folder / f"{name}.kicad_pcb"
+
+
+BUILDERS = {"urok-0-4": urok_0_4, "blinky555": blinky555, "blinky555-smd": blinky555_smd, "pic": pic_copy,
+            "usb3v3": usb3v3, "buck5v": buck5v, "stm32min": stm32min}
+
 if __name__ == "__main__":
     what, dest = sys.argv[1], sys.argv[2]
-    var = sys.argv[3] if len(sys.argv) > 3 else "ok"
-    print({"urok-0-4": urok_0_4, "blinky555": blinky555}[what](dest, var))
+    var = sys.argv[3] if len(sys.argv) > 3 else None
+    print(BUILDERS[what](dest, var) if var else BUILDERS[what](dest))

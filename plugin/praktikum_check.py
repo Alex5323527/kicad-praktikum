@@ -41,14 +41,19 @@ def main():
 
 def show_lessons(res, saved):
     """Итог проверки уроков: зачтённые уроки строкой, у текущего — невыполненные пункты."""
+    def name(L):  # «Урок 9» или «Проект 2» (у проектов номер уже в названии)
+        return L["title"].split(".")[0] if L["lesson"].startswith("П") else f"Урок {L['lesson']}"
+
     lines = []
+    cur = None
     for L in res["lessons"]:
-        if L["passed"]:
-            lines.append(f"✓ Урок {L['lesson']} зачтён")
+        if L["passed"] or L.get("earlier"):
+            lines.append(f"✓ {name(L)} зачтён" + ("" if L["passed"] else " ранее"))
             continue
         if L["lesson"] != res["current"]:
             continue
-        lines.append(f"Урок {L['lesson']}. {L['title']}:")
+        cur = L
+        lines.append(f"{name(L)}. {L['title'].split('. ', 1)[-1]}:")
         for t in L["tasks"]:
             if not t["required"]:
                 continue
@@ -58,7 +63,7 @@ def show_lessons(res, saved):
     if res["passed"]:
         head = f"Проект {res['project']}: все уроки зачтены ✓"
     else:
-        head = f"Проект {res['project']}: текущий урок {res['current']}"
+        head = f"Проект {res['project']}: сейчас {name(cur).lower() if cur else res['current']}"
     text = head + "\n\n" + "\n".join(lines) + "\n\nПодробности и «как исправить» — в отчёте."
     if not saved:
         text += "\n\nПлата ещё не сохранена: нажмите Ctrl+S в редакторе плат."

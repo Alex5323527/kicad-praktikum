@@ -24,10 +24,31 @@ CASES = [
     ("urok-0-4", "nozone", {"0.4": False}, [("0.4", "Полигон GND", False)]),
     ("urok-0-4", "open", {"0.4": False}, [("0.4", "Неразведённых", False)]),
     ("urok-0-4", "b", {"0.4": True}, [("0.4", "Два крепёжных", True), ("0.4", "R1 = 470 Ом на плате", True)]),
-    ("blinky555", "ok", {k: True for k in "2345678"}, []),
+    ("blinky555", "ok", {**{k: True for k in "2345678"}, "9": False, "10": True},
+     [("9", "Каждая дорожка на B.Cu", False)]),
     ("blinky555", "sch", {"2": True, "3": True, "4": False}, [("5", "C3", None)]),
-    ("blinky555", "farcap", {"4": True, "5": False, "6": True}, [("5", "C3", False)]),
-    ("blinky555", "cut", {"5": True, "7": False}, [("7", "Земля на B.Cu одним куском", False)]),
+    ("blinky555", "farcap", {"4": True, "5": False, "6": True, "10": False}, [("5", "C3", False)]),
+    ("blinky555", "cut", {"5": True, "7": False, "9": False}, [("7", "Земля на B.Cu одним куском", False)]),
+    ("blinky555", "l9", {"8": True, "9": True}, []),
+    # часть 2: уроки 9–14, проекты 2–4
+    ("blinky555-smd", "ok", {"11": True}, []),
+    ("blinky555-smd", "nobom", {"11": False}, [("11", "Перечень деталей", False), ("11", "Файл координат", True)]),
+    ("pic", "plain", {"6": True, "9": False, "13": False},
+     [("9", "Кусков земли", False), ("13", "Правило vcc_pic", False)]),
+    ("pic", "l13", {"13": True}, [("13", "DRC находит", True)]),
+    ("usb3v3", "ok", {}, [("П2", "Схема как", True), ("П2", "C1 и C2", True), ("П2", "Не меньше 4", True),
+                          ("П2", "На шелкографии", True), ("П2", "Земля на B.Cu", True)]),
+    ("usb3v3", "far", {}, [("П2", "C1 и C2", False), ("П2", "Не меньше 4", False), ("П2", "На шелкографии", False)]),
+    ("usb3v3", "onecc", {}, [("П2", "Схема как", False)]),
+    ("buck5v", "ok", {"14": True}, [("П4", "Схема по даташиту", True), ("П4", "Силовые", True),
+                                    ("П4", "Тепловые", True), ("П4", "Контрольные", True)]),
+    ("buck5v", "bad", {"14": False}, [("14", "Входной", False), ("14", "Дорожка FB", False),
+                                      ("14", "VIN, VOUT", False), ("П4", "Силовые", False)]),
+    ("stm32min", "ok", {}, [("12", "Питание", True), ("12", "Развязка", True), ("12", "NRST", True),
+                            ("12", "Разъём SWD", True), ("12", "Светодиод", True), ("12", "Каждый 100", True),
+                            ("П3", "USB-пара", True), ("П3", "Контрольные", True)]),
+    ("stm32min", "bad", {"12": False}, [("12", "Развязка", False), ("12", "NRST", False), ("12", "Каждый 100", False),
+                                        ("П3", "USB-пара", False)]),
 ]
 
 
@@ -46,6 +67,10 @@ def main():
     for project, variant, want, crit in CASES:
         pcb = build(project, variant, tmp / f"{project}_{variant}")
         res = lessons.check(pcb, record=False)
+        if not res.get("ok"):
+            print(f"СБОЙ {project}/{variant}: {res.get('error')}")
+            fails += 1
+            continue
         got = {L["lesson"]: L for L in res["lessons"]}
         errs = [f"урок {k}: зачтён={got[k]['passed']}, ждали {v}" for k, v in want.items() if got[k]["passed"] != v]
         for les, start, ok in crit:

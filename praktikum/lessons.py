@@ -210,18 +210,29 @@ class Board:
             fx, fy, fa = sexpr.xy(f) or (0, 0, 0)
             pads = []
             for p in sexpr.kids(f, "pad"):
-                px, py, _ = sexpr.xy(p) or (0, 0, 0)
+                px, py, pa = sexpr.xy(p) or (0, 0, 0)
                 dx, dy = _rot(px, py, fa)
                 drill = sexpr.kid(p, "drill")
+                sz = sexpr.kid(p, "size")
+                w, h = (float(sz[1]), float(sz[2])) if sz and len(sz) > 2 else (0.0, 0.0)
+                if round(pa) % 180 == 90:  # угол площадки в файле уже с поворотом футпринта
+                    w, h = h, w
+                elif round(pa) % 90:
+                    w = h = max(w, h)
                 pads.append({"num": str(p[1]), "net": _net_name(p), "pos": (fx + dx, fy + dy),
+                             "type": str(p[2]) if len(p) > 2 else "", "size": (w, h),
                              "drill": float(drill[1]) if drill and len(drill) > 1 and _isnum(drill[1]) else 0.0})
             self.fps.append({"ref": str(sexpr.prop(f, "Reference", "")), "value": str(sexpr.prop(f, "Value", "")),
                              "fpid": str(f[1]), "layer": str(sexpr.val(f, "layer", "F.Cu")), "pos": (fx, fy),
                              "pads": pads, "node": f})
-        self.tracks = [{"net": _net_name(s), "width": float(sexpr.val(s, "width", 0)),
-                        "layer": str(sexpr.val(s, "layer", ""))}
-                       for s in sexpr.kids(root, "segment") + sexpr.kids(root, "arc")]
-        self.vias = [{"net": _net_name(v)} for v in sexpr.kids(root, "via")]
+        self.tracks = []
+        for s in sexpr.kids(root, "segment") + sexpr.kids(root, "arc"):
+            a, b, m = (sexpr.xy(s, k) for k in ("start", "end", "mid"))
+            a, b = (a or (0, 0))[:2], (b or (0, 0))[:2]
+            length = dist(a, m[:2]) + dist(m[:2], b) if m else dist(a, b)
+            self.tracks.append({"net": _net_name(s), "width": float(sexpr.val(s, "width", 0)),
+                                "layer": str(sexpr.val(s, "layer", "")), "a": a, "b": b, "len": length})
+        self.vias = [{"net": _net_name(v), "pos": (sexpr.xy(v) or (0, 0))[:2]} for v in sexpr.kids(root, "via")]
         self.zones = []
         for z in sexpr.kids(root, "zone"):
             layers = [str(x) for x in (sexpr.kid(z, "layers") or [])[1:]] or [str(sexpr.val(z, "layer", ""))]
@@ -230,7 +241,8 @@ class Board:
             for fp in sexpr.kids(z, "filled_polygon"):
                 ly = str(sexpr.val(fp, "layer", ""))
                 fills[ly] = fills.get(ly, 0) + 1
-            self.zones.append({"net": _net_name(z), "layers": layers, "fills": fills,
+            self.zones.append({"net": _net_name(z), "name": str(sexpr.val(z, "name", "")),
+                               "layers": layers, "fills": fills,
                                "keepout": {str(k[0]): str(k[1]) for k in sexpr.kids(keep)} if keep else None,
                                "island": str(sexpr.val(sexpr.kid(z, "fill") or ["fill"], "island_removal_mode", "0")),
                                "pts": _zone_pts(z)})
@@ -281,6 +293,28 @@ def _zone_pts(z):
 
 def dist(a, b):
     return math.hypot(a[0] - b[0], a[1] - b[1])
+
+
+def pad_gap(p, q):
+    """Зазор между краями двух площадок (прямоугольники по осям), мм."""
+    dx = abs(p["pos"][0] - q["pos"][0]) - (p["size"][0] + q["size"][0]) / 2
+    dy = abs(p["pos"][1] - q["pos"][1]) - (p["size"][1] + q["size"][1]) / 2
+    return math.hypot(max(dx, 0.0), max(dy, 0.0))
+
+
+def point_pad_dist(pt, p):
+    """Расстояние от точки до края площадки (0 — точка на площадке), мм."""
+    dx = abs(pt[0] - p["pos"][0]) - p["size"][0] / 2
+    dy = abs(pt[1] - p["pos"][1]) - p["size"][1] / 2
+    return math.hypot(max(dx, 0.0), max(dy, 0.0))
+
+
+def seg_dist(pt, a, b):
+    """Расстояние от точки до отрезка ab, мм."""
+    vx, vy = b[0] - a[0], b[1] - a[1]
+    L2 = vx * vx + vy * vy
+    t = 0.0 if L2 == 0 else max(0.0, min(1.0, ((pt[0] - a[0]) * vx + (pt[1] - a[1]) * vy) / L2))
+    return dist(pt, (a[0] + t * vx, a[1] + t * vy))
 
 
 # --- критерии ---------------------------------------------------------------------------
@@ -1000,7 +1034,10 @@ PIC = [
      "manual": ["А. Сравните Shove и Walk Around; запишите число переходов."]},
 ]
 
-LESSONS = [U04] + BLINKY + PIC
+from .lessons_part2 import PART2  # noqa: E402  (уроки 9–14, проекты 2–4; берёт помощников выше)
+
+LESSONS = [U04] + BLINKY + PIC + PART2
+PROJECTS = list(dict.fromkeys(L["project"] for L in LESSONS if L["project"] != "pic_programmer"))
 
 
 def lessons_for(board_path):
@@ -1013,6 +1050,11 @@ def lessons_for(board_path):
         except OSError:
             pass
     return [L for L in LESSONS if L["project"] == name]
+
+
+def lesson_key(L):
+    """Ключ урока в прогрессе: один номер урока бывает у разных проектов (урок 5 — мигалка и pic)."""
+    return f"{L['project']}/{L['lesson']}"
 
 
 def is_lesson_project(board_path):
@@ -1036,7 +1078,9 @@ def check(board_path, snapshot=None, record=True):
     lessons = lessons_for(board_path)
     if not lessons:
         return {"ok": False, "error": "Этот проект не из уроков курса. Автопроверка знает проекты "
-                                      "urok-0-4, blinky555 и копию pic_programmer."}
+                                      + ", ".join(PROJECTS) + " и копию pic_programmer."}
+    from .progress import load_progress, save_progress
+    before = load_progress().get("lessons") or {}
     prj = Project(board_path, snapshot)
     out = []
     try:
@@ -1051,19 +1095,22 @@ def check(board_path, snapshot=None, record=True):
                               "passed": all(r["ok"] for r in res), "checks": res})
             passed = all(t["passed"] for t in tasks if t["required"])
             started = any(r["ok"] for t in tasks for r in t["checks"])
-            out.append({"lesson": L["lesson"], "title": L["title"], "passed": passed, "started": started,
+            earlier = bool((before.get(lesson_key(L)) or {}).get("passed"))
+            out.append({"lesson": L["lesson"], "key": lesson_key(L), "title": L["title"], "passed": passed,
+                        "earlier": earlier and not passed, "started": started,
                         "tasks": tasks, "manual": L.get("manual", [])})
     finally:
         prj.close()
-    current = next((x for x in out if not x["passed"]), None)
+    # урок, зачтённый раньше, не становится текущим снова: на копии pic_programmer поздние
+    # уроки меняют то, что проверяли ранние (урок 9 переносит CLOCK-RB6 и добавляет переходы)
+    current = next((x for x in out if not x["passed"] and not x["earlier"]), None)
     res = {"ok": True, "kind": "lessons", "project": prj.name, "path": str(prj.pcb_path), "lessons": out,
            "current": current["lesson"] if current else None, "passed": current is None}
     if record:
-        from .progress import load_progress, save_progress
         p = load_progress()
         rec = p.setdefault("lessons", {})
         for x in out:
-            e = rec.setdefault(x["lesson"], {"attempts": 0})
+            e = rec.setdefault(x["key"], {"attempts": 0})
             e["attempts"] += 1
             e["passed"] = e.get("passed", False) or x["passed"]
             e["project"] = str(prj.pcb_path)
@@ -1074,7 +1121,7 @@ def check(board_path, snapshot=None, record=True):
 def hint(res):
     """Подсказка: первый невыполненный обязательный критерий текущего урока."""
     for L in res["lessons"]:
-        if L["passed"]:
+        if L["passed"] or L.get("earlier"):
             continue
         for t in L["tasks"]:
             if not t["required"]:
@@ -1082,6 +1129,7 @@ def hint(res):
             for c in t["checks"]:
                 if c["ok"] is not True:
                     return {"ok": True, "lesson": L["lesson"],
-                            "texts": [f"Урок {L['lesson']}, задание {t['key']}: {c['text']}.", c["detail"],
+                            "texts": [(L["title"].split(".")[0] if L["lesson"].startswith("П") else
+                                       f"Урок {L['lesson']}") + f", задание {t['key']}: {c['text']}.", c["detail"],
                                       "Как: " + c["how"]], "select": None}
     return {"ok": True, "texts": ["Все обязательные задания уроков этого проекта выполнены."], "select": None}

@@ -23,13 +23,18 @@ def _check_html(c, show_how):
             f'{html.escape(c["detail"])}{how}</div>')
 
 
+def heading(L):
+    """«Урок 9. Земля…» или «Проект 2. USB-C…» (у проектов номер уже в названии)."""
+    return L["title"] if L["lesson"].startswith("П") else f"Урок {L['lesson']}. {L['title']}"
+
+
 def render(res):
     cur = res["current"]
     blocks = []
     for L in res["lessons"]:
         is_cur = L["lesson"] == cur
-        cls = "ok" if L["passed"] else ("cur" if is_cur else "")
-        state = "зачтён ✓" if L["passed"] else ("вы здесь" if is_cur else ("начат" if L["started"] else "впереди"))
+        cls = "ok" if L["passed"] or L.get("earlier") else ("cur" if is_cur else "")
+        state = "зачтён ✓" if L["passed"] else "зачтён ранее ✓" if L.get("earlier") else             ("вы здесь" if is_cur else ("начат" if L["started"] else "впереди"))
         inner = []
         for t in L["tasks"]:
             opt = "" if t["required"] else " (дополнительно)"
@@ -39,14 +44,16 @@ def render(res):
             inner.append('<div class="t">Проверьте сами (по файлам это не проверить)</div><ul>' +
                          "".join(f"<li>{html.escape(m)}</li>" for m in L["manual"]) + "</ul>")
         body = "".join(inner)
-        if L["passed"] and not is_cur:
+        if (L["passed"] or L.get("earlier")) and not is_cur:
             body = f"<details><summary>подробности</summary>{body}</details>"
-        blocks.append(f'<section class="L {cls}"><h2>Урок {L["lesson"]}. {html.escape(L["title"])} — '
+        blocks.append(f'<section class="L {cls}"><h2>{html.escape(heading(L))} — '
                       f'{state}</h2>{body}</section>')
     if res["passed"]:
         verdict = '<p class="verdict pass">Все уроки этого проекта зачтены ✓</p>'
     else:
-        verdict = f'<p class="verdict fail">Текущий урок: {cur}. Исправьте пункты с ✗ и нажмите «Практикум: проверить» снова.</p>'
+        cur_l = next((L for L in res["lessons"] if L["lesson"] == cur), None)
+        name = heading(cur_l).split(".")[0] if cur_l else "все уроки зачтены ранее"
+        verdict = f'<p class="verdict fail">Сейчас: {html.escape(name)}. Исправьте пункты с ✗ и нажмите «Практикум: проверить» снова.</p>'
     page = f"""<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Уроки: {html.escape(res['project'])}</title>
 <style>{CSS}{EXTRA}</style></head>
@@ -68,11 +75,11 @@ def task_text(board_path):
     if not ls:
         return None
     done = load_progress().get("lessons") or {}
-    cur = next((L for L in ls if not (done.get(L["lesson"]) or {}).get("passed")), None)
+    cur = next((L for L in ls if not (done.get(lessons.lesson_key(L)) or {}).get("passed")), None)
     name = Path(board_path).stem
     if cur is None:
         return f"Проект {name}: все уроки зачтены ✓\n\nНажмите «Практикум: проверить», чтобы проверить ещё раз."
-    lines = [f"Урок {cur['lesson']}. {cur['title']}", f"Проект {name}", ""]
+    lines = [heading(cur), f"Проект {name}", ""]
     for t in cur["tasks"]:
         lines.append(f"Задание {t['key']}. {t['title']}" + ("" if t["required"] else " (дополнительно)"))
         lines += [f"  • {c['text']}" for c in t["checks"]]
