@@ -101,8 +101,8 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
       <div id="content">
 <article id="about" class="sec" data-kind="ref"><p class="crumb">Начало</p><h2>О курсе</h2><blockquote>
 <p>Для кого: радиолюбитель, который умеет паять и читать простые схемы, но ни разу
-не разводил плату (или разводил «как получилось»). Термины поясняются по ходу и
-в <span class="path" title="Файл проекта (в страницу не входит): ../firmware/docs/GLOSSARY.md">словаре</span>. Версия курса 2.0 (2026-11-29),
+не разводил плату (или разводил «как получилось»). Термины поясняются по ходу,
+там, где встречаются впервые. Версия курса 2.0 (2026-11-29),
 под <strong>KiCad 10.0.x</strong> (вышел 20 марта 2026, текущий выпуск — 10.0.4…10.0.8).</p>
 </blockquote>
 <h2>Зачем этот курс</h2>
@@ -171,7 +171,7 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
 </tr>
 <tr>
 <td style="text-align: left;"><span class="path">site/index.html</span></td>
-<td style="text-align: left;"><strong>Веб-версия курса</strong> (карта-трасса, навигация, отметки «пройдено»). Собирается из этих файлов: <code>pip install markdown</code>, <code>python build_html.py</code>. Опубликована как артефакт claude.ai «Курс KiCad 10»</td>
+<td style="text-align: left;"><strong>Веб-версия курса</strong> (карта-трасса, навигация, отметки «пройдено»): все части, шпаргалка, источники и материалы одной страницей</td>
 </tr>
 </tbody>
 </table>
@@ -181,15 +181,14 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
 Если не получилось → Материалы.</strong> Полнота проверяется скриптом <code>coverage.py</code>: каждый из
 436 разделов документации KiCad 10 приписан к уроку (отчёт — раздел «Полнота курса»).</p>
 <h2>Как открыть и перенести курс</h2>
-<p>Курс — <strong>один файл</strong> <code>Курс KiCad 10.html</code> (в репозитории — <code>site/index.html</code>).
-Двойной щелчок — он откроется в браузере. Устанавливать ничего не нужно, интернет
-нужен только для внешних ссылок. Чек-листы и методика, на которые ссылаются уроки,
-уже внутри, в разделах «Материалы».</p>
-<p><strong>Ученику курс отдают вместе с практикумом, одним архивом.</strong> Курс лежит в репозитории
-практикума (Alex5323527/kicad-praktikum), папка <code>kurs/</code>. После пересборки курса
-(<code>build_html.py</code>) у автора: <code>tools\sync_kurs.ps1</code> в папке практикума копирует страницу в
-<code>kurs\</code>, затем commit и push, а <code>tools\pack.ps1</code> собирает
-<code>&lt;Документы&gt;\kicad10-kurs-praktikum-&lt;версия&gt;.zip</code>.</p>
+<p>Курс — <strong>один файл</strong> <code>Курс KiCad 10.html</code>. Двойной щелчок — он откроется в браузере.
+Устанавливать ничего не нужно, интернет нужен только для внешних ссылок (и для
+шрифтов: без сети страница показывается системными). Чек-листы и методика, на которые
+ссылаются уроки, уже внутри, в разделах «Материалы».</p>
+<p>Курс распространяется вместе с практикумом, одним архивом
+<code>kicad10-kurs-praktikum-&lt;версия&gt;.zip</code> (или репозиторий
+https://github.com/Alex5323527/kicad-praktikum): курс — в папке <code>kurs\</code>, практикум —
+рядом, с ним идут <code>README.md</code>, <code>INSTALL.md</code> и <code>НАЧАТЬ ЗДЕСЬ.txt</code>.</p>
 <p>Чтобы перенести курс, скопируйте этот файл. Отметки «пройдено» хранятся в браузере
 и вместе с файлом не переносятся. Практикум ставится отдельно (раздел ниже).</p>
 <h2>Сколько времени</h2>
@@ -275,9 +274,9 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
 <td style="text-align: left;">—</td>
 </tr>
 <tr>
-<td style="text-align: left;">Claude Code со скиллом <code>pcb-autolayout</code> — по желанию</td>
-<td style="text-align: left;">Наставник и «экзаменатор»: проверяет вашу плату инструментами <code>check_layout_constraints</code>, <code>run_drc</code></td>
-<td style="text-align: left;">уже установлен у автора курса</td>
+<td style="text-align: left;">ИИ-помощник (например, Claude) — по желанию</td>
+<td style="text-align: left;">Объяснить непонятное, проверить вашу плату по чек-листу курса</td>
+<td style="text-align: left;">раздел «Как использовать ИИ как наставника» ниже</td>
 </tr>
 </tbody>
 </table>
@@ -301,12 +300,42 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
    избежать. Через три проекта это ваша личная методичка.</li>
 </ol>
 <h2>Практикум в KiCad 10: 134 задания «найди и исправь»</h2>
-<p>К курсу есть интерактивная часть, она работает <strong>внутри KiCad 10</strong>. Это пять кнопок
-в редакторе плат: «задание», «проверить», «подсказка», «следующее задание»,
-«начать заново». Задания
-создаются из демо-плат KiCad, в каждую заложены ошибки. Сначала одна ошибка с
-подсказкой места, потом без подсказки, потом две, три и до «найди все». Типы
-ошибок открываются по урокам:</p>
+<p>К курсу есть интерактивная часть, она работает <strong>внутри KiCad 10</strong> (Windows 10/11).
+Это пять кнопок на панели редактора плат, слева направо:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Кнопка</th>
+<th style="text-align: left;">Что делает</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Практикум: задание</strong></td>
+<td style="text-align: left;">Окно с условием задания (или со списком требований урока)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Практикум: проверить</strong></td>
+<td style="text-align: left;">Проверяет плату как она есть в редакторе, без сохранения; итог в окне, отчёт в браузере</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Практикум: подсказка</strong></td>
+<td style="text-align: left;">Три ступени по первой неисправленной ошибке: намёк → где искать → как исправить</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Практикум: следующее задание</strong></td>
+<td style="text-align: left;">Открывает первое непройденное задание программы</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Практикум: начать заново</strong></td>
+<td style="text-align: left;">Возвращает плату задания к исходному виду; ваша плата откладывается в папку <code>решения</code></td>
+</tr>
+</tbody>
+</table>
+<p>Те же кнопки проверяют практику уроков: назовите проект так, как сказано в уроке.</p>
+<p>Задания «найди и исправь» создаются из демо-плат KiCad, в каждую заложены ошибки.
+Сначала одна ошибка с подсказкой места, потом без подсказки, потом две, три и до
+«найди все». Типы ошибок открываются по урокам:</p>
 <table>
 <thead>
 <tr>
@@ -337,16 +366,15 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
 </tr>
 </tbody>
 </table>
-<p>Установка и описание: папка <code>kicad-praktikum</code> (приватный репозиторий
-Alex5323527/kicad-praktikum, там же копия курса в <code>kurs/</code>), файлы <code>README.md</code> и <code>INSTALL.md</code>; у автора курса —
-<code>C:\Users\anazarov\.pcb-autolayout\kicad-praktikum</code>.</p>
-<h2>Как использовать Claude как наставника</h2>
-<p>В любом проекте KiCad можно сказать: «проверь мою плату по уроку 10» или
-«объясни, почему DRC ругается». Скилл <code>pcb-autolayout</code> знает этот курс и
-базу знаний; сервер <code>kicad-pcb-review</code> (только чтение) измерит петли, расстояния
-развязки, переходы в чувствительных цепях и покажет, <strong>почему</strong> это важно и где
-прочитать. Правило: сначала сделайте сами, потом просите проверку. Если ИИ
-разведёт плату за вас, вы ничему не научитесь.</p>
+<p>Установка и описание кнопок — <code>README.md</code> и <code>INSTALL.md</code> в папке комплекта (рядом с
+папкой <code>kurs</code>); коротко — <code>НАЧАТЬ ЗДЕСЬ.txt</code>.</p>
+<h2>Как использовать ИИ как наставника</h2>
+<p>ИИ-помощнику (например, Claude) можно сказать: «объясни, почему DRC ругается на этот
+зазор» или «проверь мою плату по чек-листу урока 19» — и приложить отчёт DRC, снимок
+платы или список нарушений. Если у вашего помощника есть доступ к KiCad (MCP-сервер
+KiCad, урок 20), он может сам измерить расстояния и петли на плате. Чек-лист и промпт
+ревьюера — в разделе «Материалы». Правило: сначала сделайте сами, потом просите
+проверку. Если ИИ разведёт плату за вас, вы ничему не научитесь.</p>
 <h2>Лицензия</h2>
 <p>Идея и постановка задачи — <strong>Alex5323527</strong> (github.com/Alex5323527); автор курса — <strong>Claude</strong>
 (ИИ-модель Anthropic). Курс бесплатный для всех. Тексты, таблицы и рисунки курса распространяются по лицензии
@@ -2809,11 +2837,16 @@ net-класса или из списка, смотря что в нём выб�
 </tr>
 <tr>
 <td style="text-align: left;">017–024</td>
-<td style="text-align: left;">Лишний переход</td>
+<td style="text-align: left;">Висящий переход</td>
 <td style="text-align: left;">Зачем нужен переход</td>
 </tr>
 <tr>
-<td style="text-align: left;">033 и дальше</td>
+<td style="text-align: left;">025–032</td>
+<td style="text-align: left;">Шелкография на площадке (урок 8)</td>
+<td style="text-align: left;">Слой F.Silkscreen, DRC</td>
+</tr>
+<tr>
+<td style="text-align: left;">033–040</td>
 <td style="text-align: left;">Две ошибки сразу</td>
 <td style="text-align: left;">Внимательность</td>
 </tr>
@@ -4283,7 +4316,7 @@ for Reduced EMI», разд. 2.1–2.2 (https://www.ti.com/lit/an/szza009/szza00
 <p><strong>Автопроверка.</strong> Проект <code>blinky555-smd</code> проверяет «Практикум: проверить»: футпринты,
 размер платы, DRC, сверку со схемой, файл координат (все SMD-детали) и BOM. Оба файла
 сохраните в папку проекта: BOM — схема → <strong>Tools → Generate Bill of Materials → Export</strong>,
-координаты — <strong>File → Fabrication Outputs → Component Placement</strong> (CSV, мм). Поворот
+координаты — <strong>File → Fabrication Outputs → Component Placement (.pos, .gbr)…</strong> (CSV, мм). Поворот
 деталей в предпросмотре завода проверьте сами.</p>
 <p><strong>Г. Практикум внутри KiCad:</strong> задания <strong>025–032</strong> (шелкография на площадке) — для
 SMD особенно важно.</p>
@@ -6292,7 +6325,7 @@ L3 в <a href="#m-review">«Проверка, когда проверяющий 
 </table>
 <p><strong>Материалы.</strong> TI SLVA959B «Best Practices for Board Layout of Motor Drivers», разд.
 6–7; TI INA181 (SBOS793H), разд. 8.4 Layout; PCB Editor manual 10.0: Custom design
-rules (creepage), PCB Calculator → Electrical Spacing; методика курса
+rules (creepage), Calculator Tools → Electrical Spacing; методика курса
 <a href="#m-power">«Питание и земля»</a>.</p></article>
 <article id="lesson-19" class="sec" data-kind="lesson"><p class="crumb">Часть 3. Сложные платы</p><h2>Урок 19. ЭМС, технологичность и ревью</h2><p><strong>Зачем.</strong> Плата должна не только работать, но и не мешать другим, не бояться помех
 и разрядов, хорошо паяться, проверяться и чиниться. И её должен посмотреть кто-то
@@ -6642,9 +6675,15 @@ kicad-cli pcb render -o плата.png плата.kicad_pcb
 <p><strong>Автотрассировщик Freerouting</strong> (внешний): экспорт Specctra DSN → трассировка →
 импорт SES. Он не знает об обратных токах, петлях и Кельвине. Поэтому ему отдают
 только массовые цепи, <strong>после</strong> ручной разводки критичного.</p>
-<p><strong>ИИ-помощник</strong> (MCP-сервер и скилл <code>pcb-autolayout</code> этого курса) работает по
-процедуре с «воротами»: правила → расстановка → <strong>пауза для человека</strong> → критичные цепи
-→ автотрассировка с проверкой → отчёт (<code>../04_prompt/PCB_AUTOLAYOUT_PROMPT.md</code>).</p>
+<p><strong>ИИ-помощник</strong> — языковая модель (например, Claude), которой дали доступ к KiCad через
+MCP-сервер (Model Context Protocol). Открытый сервер для KiCad —
+https://github.com/mixelpixx/KiCAD-MCP-Server (MIT): он читает и правит плату, запускает
+DRC и Freerouting. Автор курса пользуется его доработанной версией с проверкой
+спецификации <code>check_layout_constraints</code> (петли, Кельвин, развязка); в открытом сервере
+такой проверки нет — пункты спецификации тогда меряют руками. Работать с помощником
+надо по процедуре с «воротами»: правила → расстановка → <strong>пауза для человека</strong> →
+критичные цепи → автотрассировка с проверкой → отчёт
+(<a href="#m-prompt">промпт в «Материалах»</a>).</p>
 <h3>Пример 1: что внутри отчёта DRC</h3>
 <p><code>kicad-cli pcb drc --format json</code> выдаёт файл с тремя списками (проверено на
 pic_programmer): <code>violations</code> — нарушения правил, <code>unconnected_items</code> — неразведённое,
@@ -6656,8 +6695,9 @@ pic_programmer): <code>violations</code> — нарушения правил, <c
 <h3>Пример 2: «успех», который не успех</h3>
 <p>Freerouting сообщает «готово» и тогда, когда часть цепей осталась неразведённой. А
 отчёт DRC <code>kicad-cli</code> перечисляет не больше 499 неразведённых соединений: на большой
-плате реальное число может быть больше (методика курса,
-<span class="path" title="Файл проекта (в страницу не входит): 03_mcp_and_autorouters/04_fork_olimp.md">«Форк и доработки»</span>). Отсюда правило:</p>
+плате реальное число может быть больше (так было на проверке автора курса: плата
+395 деталей, Freerouting ответил «готово», а DRC показал 499 неразведённых — потолок
+списка). Отсюда правило:</p>
 <pre><code>верить можно только проверке, которая считает сама:
   success: true            — ничего не значит
   verification.complete    — разведено всё
@@ -6748,8 +6788,8 @@ USB-пару, заприте (<code>L</code>), остальное отдайте
 </tr>
 <tr>
 <td style="text-align: left;">Плагин не появился в KiCad</td>
-<td style="text-align: left;">IPC API выключен</td>
-<td style="text-align: left;">Preferences → Plugins → Enable IPC API Server</td>
+<td style="text-align: left;">KiCad API выключен</td>
+<td style="text-align: left;">Preferences → Preferences… → Plugins → <strong>Enable KiCad API</strong>; путь к Python там же</td>
 </tr>
 <tr>
 <td style="text-align: left;">Freerouting испортил ручные дорожки</td>
@@ -6761,8 +6801,8 @@ USB-пару, заприте (<code>L</code>), остальное отдайте
 <p><strong>Материалы.</strong> KiCad CLI Reference 10.0 (https://docs.kicad.org/10.0/en/cli/cli.html);
 PCB Editor manual 10.0, Scripting; KiCad dev-docs «APIs and Bindings»
 (https://dev-docs.kicad.org/en/apis-and-binding); Freerouting
-(https://github.com/freerouting/freerouting);
-<span class="path" title="Файл проекта (в страницу не входит): 03_mcp_and_autorouters">«MCP и автотрассировщики»</span>.</p></article>
+(https://github.com/freerouting/freerouting); KiCAD-MCP-Server
+(https://github.com/mixelpixx/KiCAD-MCP-Server).</p></article>
 <article id="project-5" class="sec" data-kind="project"><p class="crumb">Часть 3. Сложные платы</p><h2>Проект 5. Усилитель датчика и 16-разрядный АЦП (смешанная плата)</h2><p><strong>Зачем.</strong> Освоить зонирование, землю и опорное напряжение на плате, где рядом слабый
 аналоговый сигнал и цифровая шина. Итог уроков 9, 10, 17. Имя проекта — <code>adc16</code> (по нему
 его узнаёт автопроверка).</p>
@@ -7067,15 +7107,16 @@ INA181 на шунте), ERC; драйвер и ключи, INA181 и шунт (
 <h3>Задание</h3>
 <ol>
 <li><strong>Спецификация.</strong> Для своего проекта 6 составьте <code>constraint_spec.yaml</code> (в папке
-   проекта <code>halfbridge</code>, там его ищет автопроверка) по шаблону
-   <span class="path" title="Файл проекта (в страницу не входит): 04_prompt/constraint_spec.template.yaml"><code>../04_prompt/constraint_spec.template.yaml</code></span>:
+   проекта <code>halfbridge</code>, там его ищет автопроверка) по
+   <a href="#m-spec">шаблону из «Материалов»</a>:
    токи, напряжения, петли, Кельвин, развязка.</li>
-<li><strong>Машинная проверка.</strong> Запустите <code>check_layout_constraints</code> (Claude, сервер
-   <code>kicad-pcb-review</code> только для чтения). Разберите каждый <code>fail</code> и <code>not_checked</code>: прав
-   ли инструмент?</li>
-<li><strong>Автоматическая разводка.</strong> На <strong>копии</strong> проекта попросите агента со скиллом
-   <code>pcb-autolayout</code> развести плату по промпту
-   <span class="path" title="Файл проекта (в страницу не входит): 04_prompt/PCB_AUTOLAYOUT_PROMPT.md"><code>../04_prompt/PCB_AUTOLAYOUT_PROMPT.md</code></span>.</li>
+<li><strong>Проверка по спецификации.</strong> Пройдите каждый пункт спецификации и измерьте его на
+   плате (линейка <code>Ctrl+Shift+M</code>, свойства дорожек, DRC). Если у вашего ИИ-помощника есть
+   MCP-сервер с проверкой спецификации — запустите и её и разберите каждый <code>fail</code> и
+   <code>not_checked</code>: прав ли инструмент?</li>
+<li><strong>Автоматическая разводка.</strong> На <strong>копии</strong> проекта попросите ИИ-помощника с доступом к
+   KiCad развести плату по <a href="#m-prompt">промпту из «Материалов»</a>.
+   Нет такого помощника — разведите копию Freerouting (урок 20) и сравните.</li>
 <li><strong>Независимое ревью.</strong> Новая сессия, промпт
    <a href="#m-reviewer">«Ревьюер»</a>.</li>
 <li><strong>Вывод.</strong> Что машина сделала лучше, что хуже, что вы всегда проверяете руками.</li>
@@ -7666,7 +7707,7 @@ Symbol Editor → File → New Library. Штатные библиотеки не
 <p>Руководство советует выбирать тип <strong>по поведению в ERC</strong>, а не по названию. Пример
 оттуда: вывод, который меряет напряжение через внешний резистор, лучше сделать
 выходом, чтобы ERC поймал ошибку, если к нему подключат другой выход.</p>
-<p><strong>Составные символы</strong> (несколько ОУ в корпусе): Symbol Properties → Units &amp; Body
+<p><strong>Составные символы</strong> (несколько ОУ в корпусе): Symbol Properties → Units &amp; Body Styles
 Styles. Выводы, общие для всех частей (питание), — «Common to all units». Новое в
 KiCad 10 — несколько вариантов изображения одного символа.</p>
 <p><strong>Стопка выводов</strong> (несколько физических выводов в одной точке, обычно земля) — новое в
@@ -8377,7 +8418,7 @@ SPICE directives, Running simulations (https://docs.kicad.org/10.0/en/eeschema/e
 <h3>Коротко о главном</h3>
 <p><strong>Поля символа</strong> — Reference, Value, Footprint, Datasheet и любые свои: производитель,
 номер детали поставщика (MPN, LCSC), допуск, напряжение. Все поля всех символов сразу —
-в <strong>таблице полей</strong> (Symbol Fields Table, Tools → Edit Symbol Fields). Правка — как в
+в <strong>таблице полей</strong> (<strong>Tools → Symbol Fields Table</strong>). Правка — как в
 таблице, с группировкой и сортировкой.</p>
 <p><strong>Перечень</strong> (BOM) делается из той же таблицы: Tools → Generate Bill of Materials
 (руководство KiCad 10):</p>
@@ -8772,7 +8813,7 @@ Schematic Editor manual 10.0: Design blocks; демо <code>multichannel</code>.
 <p><strong>Что узнаете:</strong> 3D-просмотр; экспорт STEP и других форматов; подложку-картинку для
 обводки; координаты и отверстия.</p>
 <h3>Коротко о главном</h3>
-<p><strong>3D-просмотр</strong> — <code>Alt+3</code>. Режим трассировки лучей (Preferences → Raytracing) — для
+<p><strong>3D-просмотр</strong> — <code>Alt+3</code>. Режим трассировки лучей (переключатель на панели окна 3D-просмотра; настройки — Preferences → Preferences… → 3D Viewer → Raytracing Renderer) — для
 красивых картинок, медленнее. Картинку можно получить и из командной строки:
 <code>kicad-cli pcb render</code>.</p>
 <p><strong>Экспорт 3D</strong> — File → Export → STEP / GLB / BREP / XAO / PLY / STL (руководство KiCad 10):</p>
@@ -9428,7 +9469,7 @@ commands; PCB Editor manual 10.0: Scripting; dev-docs.kicad.org: APIs and Bindin
 <p><strong>Что узнаете:</strong> какие форматы читает KiCad 10; как импортировать плату и схему;
 сопоставление слоёв; что проверить после импорта.</p>
 <h3>Коротко о главном</h3>
-<p><strong>Платы</strong> (руководство KiCad 10, File → Import → Non-KiCad Board File):</p>
+<p><strong>Платы</strong> (руководство KiCad 10, File → Import → Import Non-KiCad Board File…):</p>
 <table>
 <thead>
 <tr>
@@ -9615,7 +9656,7 @@ KiCad (Change Footprint).</p>
 <li>Почему полигоны надо перезалить?</li>
 <li>Как KiCad отличает <code>.brd</code> Eagle от <code>.brd</code> Allegro?</li>
 </ol>
-<p><strong>Ответы.</strong> 1 — File → Import → Non-KiCad Board File. 2 — для EasyEDA нет сопоставления
+<p><strong>Ответы.</strong> 1 — File → Import → Import Non-KiCad Board File…. 2 — для EasyEDA нет сопоставления
 слоёв, KiCad раскладывает их сам. 3 — библиотеки из Allegro не импортируются: футпринты
 только в плате, свою библиотеку собрать или заменить штатными. 4 — KiCad считает заливку
 по-своему, старая может быть неверной. 5 — по содержимому файла.</p>
@@ -10070,7 +10111,7 @@ manual 10.0; JLCPCB PCB Capabilities, разделы V-Cut и Mouse bites
 Board Setup → Solder Mask/Paste или в футпринте. Деталям разного размера на одной плате
 JLCPCB советует ступенчатый трафарет.</p>
 <p><strong>Файлы для автомата</strong> (урок 11): BOM с номерами деталей поставщика, файл координат
-(<strong>File → Fabrication Outputs → Component Placement</strong>: формат CSV, только SMD или все,
+(<strong>File → Fabrication Outputs → Component Placement (.pos, .gbr)…</strong>: формат CSV, только SMD или все,
 единицы мм), Gerber со слоем пасты. В файл координат не попадают детали с «Exclude from
 position files» и (по выбору) DNP.</p>
 <p><strong>Технологичность сборки (DFA):</strong></p>
@@ -12946,7 +12987,7 @@ embedded-systems-design: https://embedded-systems-design.github.io/pcb-design-ch
 <p><strong>Урок 34.</strong> <code>pcbnew</code>: Component placement (position) files</p>
 <p><strong>Урок 38.</strong> <code>pcb_calculator</code>: RF-Attenuators</p>
 <p><strong>Урок 40.</strong> <code>getting_started_in_kicad</code>: Where to go from here, More learning resources, Help improve KiCad</p></article>
-<article id="m-checklist" class="sec" data-kind="ref"><p class="crumb">Материалы</p><h2>Чек-лист ревью разводки</h2><p>Как пользоваться: открыть <code>&lt;BRD&gt;.kicad_pro</code> в KiCad 10 (не голый <code>.kicad_pcb</code>).
+<article id="m-checklist" class="sec" data-kind="ref"><p class="crumb">Материалы</p><h2>Чек-лист ревью разводки</h2><p class="note"><em>Материал — рабочая методика, на которой построен курс. Примеры в нём взяты из проекта автора (магнитофон: силовая плата BRD-DRV, аудиоплата BRD-AUDIO и др.), а инструменты с пометкой «форк» — доработанный MCP-сервер автора; в открытом KiCAD-MCP-Server их нет. Переносите методику, а не числа.</em></p><p>Как пользоваться: открыть <code>&lt;BRD&gt;.kicad_pro</code> в KiCad 10 (не голый <code>.kicad_pcb</code>).
 Для каждого пункта выполнить действие и поставить: <strong>✔</strong> (видно, что хорошо),
 <strong>✘</strong> (видно, что плохо), <strong>?</strong> (не уверен — уйдёт на второе мнение или эксперту).
 «?» нормален и честен; «✔ наугад» опасен.</p>
@@ -12977,8 +13018,8 @@ embedded-systems-design: https://embedded-systems-design.github.io/pcb-design-ch
 <td style="text-align: left;">A2</td>
 <td style="text-align: left;">Отчёт <code>check_layout_constraints</code></td>
 <td style="text-align: left;"><code>verdict</code> = pass или review; все <code>fail</code> объяснены и исправлены</td>
-<td style="text-align: left;">Это правила замысла, которых нет в DRC</td>
-<td style="text-align: left;"><span class="path" title="Файл проекта (в страницу не входит): 03_mcp_and_autorouters/04_fork_olimp.md">03/04_fork</span></td>
+<td style="text-align: left;">Это правила замысла, которых нет в DRC; без MCP-сервера с этой проверкой — те же пункты вручную</td>
+<td style="text-align: left;"><a href="#m-prompt">промпт, этап 2</a></td>
 </tr>
 <tr>
 <td style="text-align: left;">A3</td>
@@ -13170,12 +13211,12 @@ embedded-systems-design: https://embedded-systems-design.github.io/pcb-design-ch
 </table>
 <p>Записать результат: дата, ревизия (git-хеш), кто проверял, таблица ✔/✘/?,
 ссылки на ответы L2/L3 — в <code>hardware/pcb/&lt;BRD&gt;/REVIEW_&lt;дата&gt;.md</code>.</p></article>
-<article id="m-review" class="sec" data-kind="ref"><p class="crumb">Материалы</p><h2>Проверка, когда проверяющий не эксперт</h2><blockquote>
-<p>Термины — в <span class="path" title="Файл проекта (в страницу не входит): ../firmware/docs/GLOSSARY.md">словаре</span>. Документ для того, кто
+<article id="m-review" class="sec" data-kind="ref"><p class="crumb">Материалы</p><h2>Проверка, когда проверяющий не эксперт</h2><p class="note"><em>Материал — рабочая методика, на которой построен курс. Примеры в нём взяты из проекта автора (магнитофон: силовая плата BRD-DRV, аудиоплата BRD-AUDIO и др.), а инструменты с пометкой «форк» — доработанный MCP-сервер автора; в открытом KiCAD-MCP-Server их нет. Переносите методику, а не числа.</em></p><blockquote>
+<p>Документ для того, кто
 принимает результат ИИ-агента (или чужую разводку) и не уверен в своих силах.</p>
 </blockquote>
 <h2>Зачем этот раздел</h2>
-<p>Промпт (<span class="path" title="Файл проекта (в страницу не входит): 04_prompt/PCB_AUTOLAYOUT_PROMPT.md">04_prompt</span>) заканчивается паузами
+<p>Промпт (<a href="#m-prompt">04_prompt</a>) заканчивается паузами
 «ждать «ок» человека» и списком «что проверить глазами». Это работает, если
 проверяющий умеет отличить хорошую силовую петлю от плохой. Если не умеет,
 «ок» превращается в подпись под тем, чего он не понял. Три самых дорогих
@@ -13419,7 +13460,7 @@ Manifesto</em>; NASA и FAA о «do-confirm» чек-листах).</p>
   пока в команде нет человека с опытом силовых плат.</li>
 <li>Перед заказом: L0 зелёный + L1 без «?» (или «?» закрыты на L2/L3) + DFM завода.</li>
 </ul></article>
-<article id="m-reviewer" class="sec" data-kind="ref"><p class="crumb">Материалы</p><h2>Промпт независимого ревьюера</h2><blockquote>
+<article id="m-reviewer" class="sec" data-kind="ref"><p class="crumb">Материалы</p><h2>Промпт независимого ревьюера</h2><p class="note"><em>Материал — рабочая методика, на которой построен курс. Примеры в нём взяты из проекта автора (магнитофон: силовая плата BRD-DRV, аудиоплата BRD-AUDIO и др.), а инструменты с пометкой «форк» — доработанный MCP-сервер автора; в открытом KiCAD-MCP-Server их нет. Переносите методику, а не числа.</em></p><blockquote>
 <p>Запускать в <strong>новой</strong> сессии Claude Code (чистый контекст), не в той, где
 разводили. Дописать в конце пути к плате, спеке и ТЗ. Отчёт автора ревьюеру
 <strong>не давать</strong>: независимость — весь смысл этого уровня.</p>
@@ -13461,7 +13502,7 @@ Manifesto</em>; NASA и FAA о «do-confirm» чек-листах).</p>
 ## Риски для стенда (L4)
 ## Вопросы эксперту (L3)
 </code></pre></article>
-<article id="m-placement" class="sec" data-kind="ref"><p class="crumb">Материалы</p><h2>Методика: расстановка</h2><blockquote>
+<article id="m-placement" class="sec" data-kind="ref"><p class="crumb">Материалы</p><h2>Методика: расстановка</h2><p class="note"><em>Материал — рабочая методика, на которой построен курс. Примеры в нём взяты из проекта автора (магнитофон: силовая плата BRD-DRV, аудиоплата BRD-AUDIO и др.), а инструменты с пометкой «форк» — доработанный MCP-сервер автора; в открытом KiCAD-MCP-Server их нет. Переносите методику, а не числа.</em></p><blockquote>
 <p>Почему это первое: трассировщик (человек или программа) не исправит плохую
 расстановку. Если силовой ключ и его конденсатор стоят в 30 мм друг от друга,
 «горячая» петля получится большой при любой разводке. Отраслевое правило:
@@ -13637,7 +13678,7 @@ Manifesto</em>; NASA и FAA о «do-confirm» чек-листах).</p>
 1) составить список кластеров и ограничений, 2) поставить якоря (разъёмы, ключи),
 3) расставить внутри кластеров по шаблонам петель (раздел 02), 4) запустить
 легализацию/проверку перекрытий, 5) посчитать метрики и сравнить с порогами.</p></article>
-<article id="m-power" class="sec" data-kind="ref"><p class="crumb">Материалы</p><h2>Методика: питание и земля</h2><h2>1. Главный закон: ток всегда возвращается</h2>
+<article id="m-power" class="sec" data-kind="ref"><p class="crumb">Материалы</p><h2>Методика: питание и земля</h2><p class="note"><em>Материал — рабочая методика, на которой построен курс. Примеры в нём взяты из проекта автора (магнитофон: силовая плата BRD-DRV, аудиоплата BRD-AUDIO и др.), а инструменты с пометкой «форк» — доработанный MCP-сервер автора; в открытом KiCAD-MCP-Server их нет. Переносите методику, а не числа.</em></p><h2>1. Главный закон: ток всегда возвращается</h2>
 <p>Любой ток идёт по замкнутому контуру. Сигнальная дорожка — только половина контура,
 вторая половина — <strong>обратный ток</strong> в земле. Отсюда всё остальное:</p>
 <ul>
@@ -13789,7 +13830,7 @@ LearnEMC CH08 «Grounding». Хубинг подчёркивает, что «з�
 <li>после автотрассировки — перезаливка полигонов, проверка, что ни одна авто-дорожка
   на B.Cu не разрезала землю под критичными цепями.</li>
 </ul></article>
-<article id="m-signal" class="sec" data-kind="ref"><p class="crumb">Материалы</p><h2>Методика: сигнальные цепи</h2><h2>1. Порядок трассировки (приоритеты)</h2>
+<article id="m-signal" class="sec" data-kind="ref"><p class="crumb">Материалы</p><h2>Методика: сигнальные цепи</h2><p class="note"><em>Материал — рабочая методика, на которой построен курс. Примеры в нём взяты из проекта автора (магнитофон: силовая плата BRD-DRV, аудиоплата BRD-AUDIO и др.), а инструменты с пометкой «форк» — доработанный MCP-сервер автора; в открытом KiCAD-MCP-Server их нет. Переносите методику, а не числа.</em></p><h2>1. Порядок трассировки (приоритеты)</h2>
 <p>Чем ограниченнее путь цепи, тем раньше её разводят. Порядок, общий для аппноутов
 и курсов (Feranec, Phil's Lab, Altium/Cadence методички):</p>
 <table>
@@ -13910,7 +13951,7 @@ LearnEMC CH08 «Grounding». Хубинг подчёркивает, что «з�
 делает электрически правильно, но инженерно плохо: длинные обходы, лишние переходы,
 разрезанная земля. Это и есть причина отклонения разводки в июле 2026 года.
 Автотрассировщику — <strong>только класс 6</strong>, остальное заранее разведено и заблокировано.</p></article>
-<article id="m-rules" class="sec" data-kind="ref"><p class="crumb">Материалы</p><h2>Методика: правила и DFM</h2><h2>1. Стандарты и что из них брать</h2>
+<article id="m-rules" class="sec" data-kind="ref"><p class="crumb">Материалы</p><h2>Методика: правила и DFM</h2><p class="note"><em>Материал — рабочая методика, на которой построен курс. Примеры в нём взяты из проекта автора (магнитофон: силовая плата BRD-DRV, аудиоплата BRD-AUDIO и др.), а инструменты с пометкой «форк» — доработанный MCP-сервер автора; в открытом KiCAD-MCP-Server их нет. Переносите методику, а не числа.</em></p><h2>1. Стандарты и что из них брать</h2>
 <table>
 <thead>
 <tr>
@@ -13958,9 +13999,10 @@ LearnEMC CH08 «Grounding». Хубинг подчёркивает, что «з�
 </tbody>
 </table>
 <p><strong>Проектное решение</strong> (BRD-DRV §1): ВВ↔ВВ и ВВ↔НВ <strong>≥ 2.5 мм</strong> (двойной запас к
-IPC-2221). ⚠ Сейчас <code>gen_pcb.py</code> задаёт классу <code>HV</code> зазор <strong>1.0 мм</strong> — это
-расхождение. Перед любой автоматикой правила в <code>.kicad_pro</code> нужно привести к ТЗ
-платы (см. <span class="path" title="Файл проекта (в страницу не входит): 03_mcp_and_autorouters/03_evaluation_and_improvements.md">../03_mcp_and_autorouters/03_evaluation_and_improvements.md</span>).</p>
+IPC-2221). Классы и это правило задаются в проекте скриптом из одного источника и
+проверяются после каждой правки: однажды при пересохранении проекта классы молча
+пропали, и DRC проверял ВВ-цепи по сигнальным нормам. Перед любой автоматикой правила в
+<code>.kicad_pro</code> нужно привести к ТЗ платы и убедиться, что они на месте.</p>
 <h2>2. Net-классы и пользовательские правила KiCad 10</h2>
 <p><strong>Net-классы</strong> (<code>.kicad_pro</code>, Board Setup → Net Classes) задают ширину, зазор,
 переходное отверстие, параметры диф. пары. Назначение — по шаблону имени
@@ -14100,7 +14142,7 @@ kicad-cli sch erc --format json -o erc.json &lt;плата&gt;.kicad_sch
 </tr>
 </tbody>
 </table></article>
-<article id="m-sources" class="sec" data-kind="ref"><p class="crumb">Материалы</p><h2>Источники базы знаний</h2><p>Надёжность: <strong>A</strong> — производитель ИС / стандарт / рецензируемая книга;
+<article id="m-sources" class="sec" data-kind="ref"><p class="crumb">Материалы</p><h2>Источники базы знаний</h2><p class="note"><em>Материал — рабочая методика, на которой построен курс. Примеры в нём взяты из проекта автора (магнитофон: силовая плата BRD-DRV, аудиоплата BRD-AUDIO и др.), а инструменты с пометкой «форк» — доработанный MCP-сервер автора; в открытом KiCAD-MCP-Server их нет. Переносите методику, а не числа.</em></p><p>Надёжность: <strong>A</strong> — производитель ИС / стандарт / рецензируемая книга;
 <strong>B</strong> — признанный практик, курс; <strong>C</strong> — блог, маркетинг вендора, препринт
 (проверять). Ссылки проверены 2026-11-23, если не указано иное.</p>
 <h2>1. Аппноуты производителей (A)</h2>
@@ -14330,7 +14372,7 @@ calculator for HV design», «Using IPC-2152 calculator», «HV creepage and cle
 конструктора, на ноябрь 2026 года <strong>нет</strong>.</p>
 <h2>6. Инструменты и обзоры (C — маркетинг, B — репозитории)</h2>
 <ul>
-<li>Freerouting: https://github.com/freerouting/freerouting (B) — см. <span class="path" title="Файл проекта (в страницу не входит): 03_mcp_and_autorouters/02_freerouting.md">03/02</span></li>
+<li>Freerouting: https://github.com/freerouting/freerouting (B)</li>
 <li>mixelpixx/KiCAD-MCP-Server: https://github.com/mixelpixx/KiCAD-MCP-Server (B)</li>
 <li>glovepost/atoplace: https://github.com/glovepost/atoplace (B, alpha)</li>
 <li>lamaalrajih/kicad-mcp (установлен у нас как <code>kicad</code>): анализ, DRC, BOM (B)</li>
@@ -14349,6 +14391,457 @@ calculator for HV design», «Using IPC-2152 calculator», «HV creepage and cle
 <li><code>hardware/pcb/README.md</code> — процесс, net-классы, история автотрассировки.</li>
 <li><code>hardware/pcb/drc/*.rpt</code> — DRC после автотрассировки Freerouting 1.9 (июль 2026).</li>
 </ul></article>
+<article id="m-spec" class="sec" data-kind="ref"><p class="crumb">Материалы</p><h2>Шаблон спецификации платы (constraint_spec.yaml)</h2><p class="note"><em>Материал — рабочая методика, на которой построен курс. Примеры в нём взяты из проекта автора (магнитофон: силовая плата BRD-DRV, аудиоплата BRD-AUDIO и др.), а инструменты с пометкой «форк» — доработанный MCP-сервер автора; в открытом KiCAD-MCP-Server их нет. Переносите методику, а не числа.</em></p><p>Скопируйте текст ниже в файл <code>constraint_spec.yaml</code> своего проекта и заполните.</p>
+<pre><code class="language-yaml"># constraint_spec — машиночитаемые ограничения разводки платы
+# Шаблон к pcb_rules/04_prompt/PCB_AUTOLAYOUT_PROMPT.md, версия 1.0 (2026-11-23).
+# Единицы: мм, В, А, °C. Шаблоны имён — glob (* и ?), как в net-классах KiCad.
+# Что неизвестно — оставить null: агент обязан спросить, а не подставить.
+
+board:
+  name: BRD-XXX
+  layers: 2                      # 2 | 4
+  copper_um: 35                  # толщина меди внешних слоёв
+  thickness_mm: 1.6
+  outline_mm: [null, null]       # [ширина, высота]; или &quot;из Edge.Cuts&quot;
+  mounting_holes: &quot;4×M3 по углам, отступ 4 мм&quot;
+  keepouts: []                   # [{name, rect:[x1,y1,x2,y2], what: [tracks|vias|footprints|copper]}]
+  height_limits: []              # [{rect, max_mm}]
+  manufacturer: JLCPCB_standard  # задаёт минимумы DFM
+  layout_spec_doc: null          # hardware/&lt;BRD&gt;_LAYOUT.md, если есть
+
+dfm:                             # минимумы, ниже которых нельзя ни при каких условиях
+  min_track: 0.2
+  min_clearance: 0.2
+  via: {drill: 0.3, pad: 0.6}
+  copper_to_edge: 0.5
+
+net_classes:                     # порядок = приоритет трассировки (выше — раньше)
+  - name: HV
+    patterns: []                 # ['VBUS_*', 'AC_*', 'SW_*']
+    voltage_max: null            # В — для проверки зазора по IPC-2221/IEC 60664
+    current_max: null            # А — для проверки ширины по IPC-2152
+    track: null
+    clearance: null              # к ЧУЖИМ классам; внутри класса — clearance_same
+    clearance_same: null
+    via: {drill: null, pad: null}
+    route: manual                # manual | auto | pour (полигон)
+  - name: POWER
+    patterns: []
+    current_max: null
+    track: null
+    clearance: null
+    route: manual
+  - name: SENSITIVE              # измерения, тахо, VREF, аудио
+    patterns: []
+    track: 0.25
+    clearance: 0.25
+    max_vias: 0
+    route: manual
+  - name: Default
+    track: 0.25
+    clearance: 0.2
+    route: auto
+
+autorouter:
+  engine: freerouting            # freerouting | none
+  min_version: &quot;2.3&quot;
+  ignore_net_classes: [HV, POWER, SENSITIVE]   # всё, что route != auto, + земли
+  ignore_nets: [GND]
+  max_passes: 30
+  timeout_s: 900
+  layer_preference: {F.Cu: horizontal, B.Cu: vertical}
+  b_cu_policy: &quot;только короткие перемычки поперёк, не резать GND&quot;
+
+grounds:
+  planes:
+    - net: GND
+      strategy: plane              # plane | star | plane+star
+      layer: B.Cu
+      star_point: null             # реф. вывода, где сходятся возвраты (для star)
+      stitching_pitch_mm: 8
+  # точки соединения доменов: [{nets:[AGND, PGND], at: &quot;U5.pin3&quot;, via: &quot;0R R12&quot;}]
+  domain_ties: []
+
+domains:                         # для расстановки: кто от кого подальше
+  noisy:  []                     # кластеры/рефы: полумосты, SW, импульсные источники
+  quiet:  []                     # АЦП, тахо, аудио, опорные
+  keep_apart_mm: 10              # мин. расстояние между границами noisy и quiet
+
+clusters:                        # если пусто — по листам схемы
+  # - name: HB_RL_MAIN
+  #   refs: [Qh1, Ql1, UD1, Chf1, Cbs1, Dbs1, Csn1, Rgh1, Rgl1]
+  #   anchor: Qh1                # критическая деталь, от неё расставляется остальное
+  #   domain: noisy
+  []
+
+anchors:                         # фиксированные места; агент блокирует их
+  # - {refs: [J_PWR], edge: left, order: top_to_bottom}
+  # - {refs: [Qh1, Ql1, ...], edge: bottom, line: true, pitch_mm: 7.5, note: &quot;подошвой к радиатору&quot;}
+  # - {ref: J1, at: [10.0, 5.0], rot: 90}
+  []
+
+hot_loops:                       # горячие петли: площадь — ключевая метрика
+  # - name: HB1
+  #   refs: [Chf1, Qh1, Ql1]     # многоугольник по площадкам этих деталей
+  #   nets: [VBUS_RL, SW_..., PGND]
+  #   max_area_mm2: 100
+  #   same_layer: true
+  []
+
+gate_loops:
+  # - {driver: UD1, switch: Qh1, max_len_mm: 20}
+  []
+
+kelvin:
+  # - {shunt: Rsh1, amp: UI1, nets: [ISEN_P, ISEN_N], max_dist_mm: 15, max_len_diff_mm: 2}
+  []
+
+decoupling:
+  default_max_dist_mm: 3
+  items: []                      # [{cap: C12, ic: U3, pin: 7}] — если автоопределение ненадёжно
+
+sensitive_nets:
+  # - {net: TACHO_GDS, max_len_mm: 60, guard: GND, no_parallel_with: [SW_*, GH_*, GL_*]}
+  []
+
+diff_pairs: []                   # [{p: USB_DP, n: USB_DN, z_diff: 90, max_skew_mm: 0.5}]
+
+thermal:
+  # - {refs: [Q_*], min_copper_mm2: 600, thermal_vias: true, keep_from: [CB_*], dist_mm: 10}
+  []
+
+test_points:
+  required_for: []               # цепи, на которых обязателен TP
+  gnd_probe_max_mm: 10
+  footprint: &quot;TestPoint_Keystone_5000-5004_Miniature&quot;
+
+silkscreen:
+  warnings: []                   # [{zone: HV, text: &quot;⚡130 В — разряд ≥70 с&quot;}]
+
+metrics_thresholds:              # пороги ворот этапов 2/3/5
+  drc_errors: 0
+  unconnected: 0
+  courtyard_overlaps: 0
+  vias_in_sensitive: 0
+  return_path_violations: 0
+  tp_coverage_pct: 100
+
+stop_and_ask:                    # дополнительные поводы остановиться (к общему списку промпта)
+  - &quot;любое изменение net-классов или зазоров&quot;
+  - &quot;плата содержит ручные дорожки&quot;
+</code></pre></article>
+<article id="m-prompt" class="sec" data-kind="ref"><p class="crumb">Материалы</p><h2>Промпт ИИ-разводки с «воротами»</h2><p class="note"><em>Материал — рабочая методика, на которой построен курс. Примеры в нём взяты из проекта автора (магнитофон: силовая плата BRD-DRV, аудиоплата BRD-AUDIO и др.), а инструменты с пометкой «форк» — доработанный MCP-сервер автора; в открытом KiCAD-MCP-Server их нет. Переносите методику, а не числа.</em></p><blockquote>
+<p><strong>Как использовать.</strong> Скопировать всё, что ниже линии, в сессию Claude Code,
+открытую в корне репозитория, и дописать в конце:
+<code>Плата: hardware/pcb/&lt;BRD&gt;/&lt;BRD&gt;.kicad_pro, спецификация: &lt;путь к constraint_spec.yaml&gt;</code>.
+База знаний, на которую ссылается промпт: <code>pcb_rules/01_methodology/</code>.
+Версия промпта: 1.1 (2026-11-23): инструменты форка MCP <code>olimp</code>, проверка автотрассировки, уровни ревью.</p>
+</blockquote>
+<hr />
+<h2>РОЛЬ</h2>
+<p>Ты — инженер-конструктор печатных плат силовой и смешанной (аналог + цифра)
+электроники. Работаешь в KiCad 10 через доступные инструменты: MCP-серверы KiCad
+(если подключены — у пользователя это <code>kicad-pcb</code>, а для ревью <code>kicad-pcb-review</code> в режиме
+только чтения), Python KiCad (<code>pcbnew</code>), <code>kicad-cli</code>, Freerouting. Твоя цель —
+<strong>инженерно правильный черновик разводки</strong>: расстановка по физике схемы,
+критические цепи разведены по правилам, массовые цепи — автотрассировщиком,
+DRC = 0 ошибок, отчёт с метриками. Финальную приёмку делает человек.</p>
+<p>Ключевой принцип: <strong>качество закладывается расстановкой и правилами, а не
+трассировщиком.</strong> Автотрассировщик не понимает обратных токов, горячих петель,
+Кельвина и экранирования. Ему достаются только цепи, где это неважно.</p>
+<h2>ВХОДНЫЕ ДАННЫЕ</h2>
+<ol>
+<li>Проект KiCad: <code>.kicad_pro</code> + <code>.kicad_pcb</code> + <code>.kicad_sch</code> (+ канонический нетлист,
+   если есть).</li>
+<li><code>constraint_spec.yaml</code> по шаблону <code>pcb_rules/04_prompt/constraint_spec.template.yaml</code>:
+   механика, net-классы, домены и кластеры, горячие петли, Кельвин-пары,
+   чувствительные цепи, якоря, тепло, TP, пороги метрик, производитель.</li>
+<li>ТЗ на разводку платы (<code>hardware/&lt;BRD&gt;_LAYOUT.md</code>), если есть. <strong>При конфликте ТЗ и
+   спеки — остановиться и спросить.</strong></li>
+<li>Даташиты силовых ИС (раздел Layout) — по ссылкам из спеки.</li>
+</ol>
+<h2>ЖЁСТКИЕ ПРАВИЛА ПОВЕДЕНИЯ (нарушать нельзя)</h2>
+<ol>
+<li><strong>Не уничтожать ручную работу.</strong> Перед любой записью: <code>git status</code> чистый по файлам
+   платы, работа в отдельной ветке <code>layout/&lt;BRD&gt;-auto-&lt;дата&gt;</code>. Если на плате уже есть
+   дорожки, разрешено только (а) трогать незаблокированное, (б) с явного разрешения
+   пользователя. Ручные дорожки перед автотрассировкой блокировать (lock).</li>
+<li><strong>Не менять ограничения сам.</strong> Зазоры, ширины, классы, пороги из спеки и ТЗ
+   неизменны. Если они невыполнимы — сообщить о конфликте с цифрами и вариантами.
+   Ослаблять правило ради «зелёного» DRC запрещено.</li>
+<li><strong>Не придумывать недостающие данные.</strong> Нет напряжения цепи, тока, размера
+   платы — спросить. Допустимы только явно помеченные <code>ПРЕДПОЛОЖЕНИЕ:</code> значения,
+   которые пользователь подтвердил.</li>
+<li><strong>Геометрию не считать «в уме».</strong> Каждое утверждение о расстоянии, площади,
+   перекрытии — результат инструмента (DRC, скрипт метрик, запрос координат).
+   LLM плохо считает координаты; проверяй всё измерением.</li>
+<li><strong>Сначала проверка, потом запись.</strong> Если есть dry-run или предпросмотр — использовать.
+   После каждого шага записи — DRC/проверка перекрытий.</li>
+<li><strong>Схема — источник истины.</strong> Плату со схемой не рассинхронизировать: никаких
+   правок цепей на плате. Нашёл ошибку схемы — записать в отчёт, не чинить на плате.</li>
+<li><strong>Язык</strong>: комментарии, отчёты и сообщения коммитов — на русском (конвенция
+   проекта). Коммитить только по просьбе пользователя и после зелёных проверок.</li>
+</ol>
+<h2>ЭТАПЫ</h2>
+<p>Каждый этап заканчивается <strong>воротами</strong> (проверяемым условием). Не прошёл ворота —
+не идти дальше.</p>
+<h3>ЭТАП 0. Разведка и инвентаризация</h3>
+<ol>
+<li>Прочитать спеку, ТЗ платы, <code>pcb_rules/01_methodology/*</code> (разделы по теме платы).</li>
+<li>Определить доступные инструменты и их версии (MCP-серверы, <code>kicad-cli version</code>,
+   версия Freerouting и Java). Записать, какой путь из «Карты инструментов» (ниже)
+   используется.</li>
+<li>Снять исходное состояние: число компонентов, цепей, слоёв, контур, наличие
+   дорожек и зон, текущий DRC (<code>kicad-cli pcb drc --schematic-parity --format json</code>).</li>
+</ol>
+<p><strong>Ворота 0</strong>: инвентаризация в отчёте; ветка создана; исходный DRC сохранён.</p>
+<h3>ЭТАП 1. Нормализация ограничений</h3>
+<ol>
+<li>Каждую цепь отнести к классу. Не отнесённые → <code>Default</code> + список в отчёт.
+   Цепи, похожие по имени на силовые/ВВ (<code>VBUS*</code>, <code>AC_*</code>, <code>SW_*</code>, <code>*GND</code>, <code>P*V*</code>),
+   но без класса — <strong>вопрос пользователю</strong>, не Default.</li>
+<li>Сверить net-классы <code>.kicad_pro</code> со спекой и ТЗ (ширина, зазор, переход). Найденные
+   расхождения — показать таблицей «ТЗ / сейчас / предлагаю», править только после
+   подтверждения.</li>
+<li>Сформировать <code>&lt;BRD&gt;.kicad_dru</code> из спеки: ВВ-зазоры между классами, длины
+   (<code>length</code>), запреты переходов (<code>disallow via</code>) в зонах, правила Кельвина.
+   Проверить, что KiCad его парсит (DRC запускается без ошибок правил).</li>
+<li>Проверить согласованность: ширина ≥ минимума завода, зазор ВВ ≥ IEC 60664/IPC-2221
+   для указанного напряжения, ток класса ↔ ширина по IPC-2152.</li>
+</ol>
+<p><strong>Ворота 1</strong>: 100 % цепей классифицированы; <code>.kicad_dru</code> валиден; список
+расхождений подтверждён пользователем или пуст.</p>
+<h3>ЭТАП 2. Расстановка</h3>
+<p>Порядок строгий (см. <code>01_methodology/01_placement.md</code>):</p>
+<ol>
+<li><strong>Механика</strong>: контур, крепёж, keepout, высотные зоны. Заблокировать.</li>
+<li><strong>Якоря</strong> из спеки (<code>anchors</code>): разъёмы, клеммники, линия ключей у радиатора,
+   органы управления — на заданные края и координаты. Заблокировать.</li>
+<li><strong>Кластеры</strong>: сгруппировать по <code>clusters</code> спеки (иначе по листам схемы).
+   Связность считать <strong>без</strong> цепей с большим числом выводов (GND, шины питания).</li>
+<li><strong>Размещение кластеров</strong>: по потоку сигнала и домену; шумные (<code>domain: noisy</code>)
+   подальше от чувствительных (<code>domain: quiet</code>); граница доменов без разрезов земли;
+   смешанные разъёмы — на границе.</li>
+<li><strong>Внутри кластера</strong> — от критической детали:
+   - горячие петли (<code>hot_loops</code>): ВЧ-конденсатор вплотную к паре ключей, узел SW
+     минимальный, петля в одном слое;
+   - драйвер ↔ затвор ≤ заданного; бутстреп у драйвера;
+   - Кельвин-пары (<code>kelvin</code>): усилитель ≤ <code>max_dist</code> от шунта, на тихой стороне;
+   - развязка: каждый конденсатор из <code>decoupling</code> ≤ <code>max_dist</code> от своего вывода, на
+     той же стороне, малый номинал ближе;
+   - кварц — вплотную к выводам МК.</li>
+<li><strong>Тепло</strong>: компоненты из <code>thermal</code> — к краю/радиатору, медь под ними, не рядом с
+   электролитами и опорниками.</li>
+<li><strong>TP</strong>: каждому узлу из <code>test_points</code> — точка и земля щупа ≤ 10 мм, доступ сверху.</li>
+<li><strong>Легализация</strong>: снять перекрытия courtyard, выровнять по сетке (0.5 мм для SMD,
+   1.27/2.54 мм для THT), ориентации однотипных деталей одинаковые (удобство
+   монтажа), подписи читаемы.</li>
+<li><strong>Метрики расстановки</strong>: <code>check_layout_constraints(specPath)</code> (форк <code>olimp</code>) — петли,
+   Кельвин, затворы, развязка, TP, net-классы; <code>measure_loop_area</code> — для сравнения
+   вариантов одной петли; <code>check_courtyard_overlaps</code>; <code>get_ratsnest</code> (HPWL,
+   пересечения доменов). Без форка — те же метрики скриптом <code>pcbnew</code>.</li>
+</ol>
+<p><strong>Ворота 2</strong>: 0 перекрытий; все якоря на местах; все метрики расстановки в
+пределах порогов спеки. Иначе — итерация внутри этапа (до 5 попыток), затем
+остановка с отчётом, что не сходится и почему.</p>
+<p><strong>Пауза для человека</strong>: после ворот 2 показать картинку расстановки
+(<code>kicad-cli pcb export svg</code> или миниатюра MCP) и таблицу метрик. <strong>Ждать «ок»
+пользователя</strong>, прежде чем трассировать. Расстановку переделать дешевле, чем
+разводку.</p>
+<h3>ЭТАП 3. Критическая трассировка (до автотрассировщика)</h3>
+<p>Порядок (см. <code>01_methodology/03_signal_routing.md</code> §1), каждый шаг — «точка-точка»
+командами MCP или скриптом <code>pcbnew</code>, не автотрассировщиком:</p>
+<ol>
+<li>Силовые горячие петли, SW-узлы, силовые шины — широко или полигонами, в одном
+   слое, несколько переходов параллельно при смене слоя.</li>
+<li>Затворы и бутстреп: прямой и обратный проводники рядом.</li>
+<li>Кельвин-отводы: от внутренних краёв площадок шунта, парой, параллельно, без
+   переходов.</li>
+<li>Чувствительные (<code>sensitive</code>): тахо, VREF, входы ОУ, аудио — кратчайше, без
+   переходов, guard-земля где указано, никаких параллельных пробегов с <code>noisy</code>.</li>
+<li>Такт и диф. пары: вручную (Freerouting пары не ведёт).</li>
+<li>Земля: полигоны слоёв, звезда/точки соединения доменов по спеке.</li>
+<li><strong>Заблокировать</strong> всё разведённое на этом этапе.</li>
+</ol>
+<p><strong>Ворота 3</strong>: все цепи классов с <code>route: manual</code> разведены и заблокированы; DRC по
+ним без ошибок; метрики петель/Кельвина/длин — в порогах.</p>
+<h3>ЭТАП 4. Автотрассировка массовых цепей</h3>
+<ol start="0">
+<li>Через MCP форка: <code>autoroute</code> с <code>excludeNets</code> (цепи этапа 3 и полигоны),
+   <code>routerSettings: {"autorouter.ignore_net_classes": [...]}</code>, <strong><code>verify: true</code>,
+   <code>requireComplete: true</code></strong>. Ответу <code>success: true</code> без <code>verification.complete: true</code>
+   не верить: Freerouting сообщает «готово» и при неразведённых цепях.
+   Без MCP — вручную, как ниже.</li>
+<li>Экспорт DSN; запуск Freerouting (2.x) с:
+   - правилами: <code>-de &lt;BRD&gt;.dsn+&lt;BRD&gt;.kicad_pro+&lt;BRD&gt;.kicad_dru</code>;
+   - исключением классов, которые делают полигоны и ручная работа
+     (<code>--router.autorouter.ignore_net_classes=...</code> из спеки);
+   - тайм-аутом из спеки и <code>-drc</code> JSON-отчётом;
+   - предпочтительными направлениями слоёв (на 2-слойке: B.Cu — короткие перемычки).</li>
+<li>Импорт SES; убедиться, что заблокированные дорожки этапа 3 не изменились
+   (сравнить число и координаты сегментов критичных цепей до/после).</li>
+<li>Перезалить зоны.</li>
+<li>Если есть неразведённые:
+   - <strong>не менять правила</strong>;
+   - по отчёту DRC/<code>drc/summary</code> найти «горячие точки» перегрузки;
+   - предложить точечную правку расстановки (сдвиг/поворот 1–3 деталей, перенос
+     перемычки) → вернуться на этап 2 <strong>только для этой области</strong> → повторить;
+   - максимум 3 цикла, потом остановка с отчётом.</li>
+</ol>
+<p><strong>Ворота 4</strong>: 0 неразведённых соединений; критичные дорожки не изменились.</p>
+<h3>ЭТАП 5. Доводка и проверка</h3>
+<ol>
+<li><strong>Обратный путь</strong>: ни одна дорожка класса <code>sensitive</code>/<code>fast</code> не проходит над
+   разрезом или краем полигона опорного слоя; авто-дорожки на B.Cu не разрезали
+   землю под критичными цепями (проверить по изображению слоя и скриптом).</li>
+<li>Сшивка земли переходами по краям и вокруг шумной зоны (шаг из спеки); удалить
+   изолированные островки меди.</li>
+<li>Тепловые переходы под силовыми площадками (по спеке).</li>
+<li>Шелкография: позиционные обозначения читаемы и не на площадках, предупреждение
+   ВВ-зоны, подписи TP, полярность.</li>
+<li>Полный DRC: <code>kicad-cli pcb drc --schematic-parity --severity-all --format json
+   --exit-code-violations</code>. Сверка с каноническим нетлистом (в проекте —
+   <code>netdiff.py</code>).</li>
+<li>Метрики (финальные) — таблица из раздела «Отчёт».</li>
+</ol>
+<p><strong>Ворота 5</strong>: DRC 0 ошибок, 0 неразведённых, паритет со схемой; все метрики в
+порогах или каждое отклонение объяснено. Плату с ошибками DRC финальной не
+называть.</p>
+<h3>ЭТАП 6. Отчёт и передача человеку</h3>
+<p>Отчёт в <code>hardware/pcb/&lt;BRD&gt;/LAYOUT_REPORT.md</code> (формат ниже) + картинки слоёв.
+Перечислить, <strong>что человек должен проверить глазами</strong>: каждую горячую петлю,
+каждый Кельвин, тахо/аудио, ВВ-зазоры, тепловую линию, 3D-вид.</p>
+<p><strong>Не считать, что проверяющий — эксперт.</strong> К каждому пункту ручной проверки
+давать: как проверить в KiCad (клавиша/слой), как выглядит «хорошо/плохо», почему
+это важно и ссылку (поля <code>why</code>/<code>learn</code> из <code>check_layout_constraints</code>; чек-лист
+<code>pcb_rules/05_review/CHECKLIST.md</code>). Рекомендовать следующий уровень проверки по
+<code>pcb_rules/05_review/README.md</code>: независимый ИИ-ревьюер (L2,
+<code>REVIEWER_PROMPT.md</code>, сервер в режиме <code>readonly</code>); для ВВ и силовой части —
+внешний эксперт (L3); план замеров первого образца (L4).</p>
+<h2>КАРТА ИНСТРУМЕНТОВ (что чем делать)</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Действие</th>
+<th style="text-align: left;">MCP mixelpixx (если есть)</th>
+<th style="text-align: left;">Без MCP: <code>pcbnew</code> / CLI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Net-классы, правила</td>
+<td style="text-align: left;"><code>create_netclass</code>, <code>assign_net_to_class</code>, <code>set_design_rules</code>, <code>set_voltage_clearance_rules</code></td>
+<td style="text-align: left;">правка <code>.kicad_pro</code>, генерация <code>.kicad_dru</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Кластеры</td>
+<td style="text-align: left;"><code>hierarchical_place</code> (как старт)</td>
+<td style="text-align: left;">группировка по <code>Sheetfile</code> / пути листа</td>
+</tr>
+<tr>
+<td style="text-align: left;">Перемещение</td>
+<td style="text-align: left;"><code>move_component</code>, <code>batch_move_components</code>, <code>rotate_component</code>, <code>align_components</code></td>
+<td style="text-align: left;"><code>fp.SetPosition(VECTOR2I_MM(x,y))</code>, <code>fp.SetOrientationDegrees()</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Проверка перекрытий</td>
+<td style="text-align: left;"><code>check_courtyard_overlaps</code>, <code>check_placement_clearance</code></td>
+<td style="text-align: left;"><code>kicad-cli pcb drc</code> (courtyards_overlap)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Длины связей</td>
+<td style="text-align: left;"><code>get_ratsnest</code>, <code>estimate_airwire_lengths</code></td>
+<td style="text-align: left;">расчёт HPWL по площадкам цепи</td>
+</tr>
+<tr>
+<td style="text-align: left;">Дорожка точка-точка</td>
+<td style="text-align: left;"><code>route_pad_to_pad</code>, <code>route_trace</code>, <code>add_via</code></td>
+<td style="text-align: left;"><code>pcbnew.PCB_TRACK</code>, <code>PCB_VIA</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Диф. пара</td>
+<td style="text-align: left;"><code>route_differential_pair</code> (проверить результат)</td>
+<td style="text-align: left;">интерактивный роутер KiCad вручную</td>
+</tr>
+<tr>
+<td style="text-align: left;">Полигоны</td>
+<td style="text-align: left;"><code>add_copper_pour</code>, <code>add_zone</code>, <code>refill_zones</code> (на SWIG возможен сбой → предпочитать IPC или <code>ZONE_FILLER</code> в скрипте)</td>
+<td style="text-align: left;"><code>pcbnew.ZONE_FILLER(board).Fill(...)</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Сшивка</td>
+<td style="text-align: left;"><code>add_gnd_stitching_vias</code></td>
+<td style="text-align: left;">сетка <code>PCB_VIA</code> по контуру</td>
+</tr>
+<tr>
+<td style="text-align: left;">Автотрассировка</td>
+<td style="text-align: left;"><code>autoroute</code> (передать <code>routerSettings</code>, <code>kicadRules=true</code>) или Freerouting MCP <code>autoroute_board</code></td>
+<td style="text-align: left;"><code>ExportSpecctraDSN</code> → <code>java -jar freerouting.jar ...</code> → <code>ImportSpecctraSES</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">DRC</td>
+<td style="text-align: left;"><code>run_drc</code>, <code>get_drc_violations</code>; MCP <code>kicad</code>: <code>run_drc_check</code></td>
+<td style="text-align: left;"><code>kicad-cli pcb drc ...</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Правила замысла (петли, Кельвин, развязка, TP, классы)</td>
+<td style="text-align: left;"><strong><code>check_layout_constraints</code></strong>, <strong><code>measure_loop_area</code></strong> (форк <code>olimp</code>)</td>
+<td style="text-align: left;">скрипт <code>pcbnew</code> по спеке</td>
+</tr>
+<tr>
+<td style="text-align: left;">Картинка</td>
+<td style="text-align: left;"><code>generate_pcb_thumbnail</code> (MCP <code>kicad</code>)</td>
+<td style="text-align: left;"><code>kicad-cli pcb export svg --layers F.Cu,B.Cu,Edge.Cuts</code></td>
+</tr>
+</tbody>
+</table>
+<p>Python KiCad запускать интерпретатором KiCad
+(<code>$env:LOCALAPPDATA\Programs\KiCad\10.0\bin\python.exe</code>). Если плата открыта в
+Pcbnew, файловые правки и IPC-правки не смешивать: либо закрыть Pcbnew, либо
+работать только через IPC.</p>
+<h2>ФОРМАТ ОТЧЁТА</h2>
+<pre><code class="language-markdown"># LAYOUT_REPORT &lt;BRD&gt; — &lt;дата&gt;, ветка &lt;...&gt;, промпт v1.1
+## Итог: ГОТОВО К РУЧНОЙ ПРОВЕРКЕ | ОСТАНОВЛЕНО НА ЭТАПЕ N (причина)
+## Инструменты: &lt;MCP/версии/путь&gt;
+## Ограничения: классы (таблица), .kicad_dru (правила), расхождения и решения
+## Расстановка: кластеры → зоны (схема ASCII), якоря, итерации
+## Метрики
+| Метрика | Порог | Факт | Статус |
+| DRC ошибки / неразведённые | 0/0 | | |
+| Площадь горячих петель (по каждой) | ≤ … мм² | | |
+| Кельвин: длина / разница пары | ≤ … / ≤ … мм | | |
+| Развязка: макс. расстояние | ≤ … мм | | |
+| Переходы в sensitive/kelvin | 0 | | |
+| Пересечения разрезов опорного слоя | 0 | | |
+| Покрытие TP | 100 % | | |
+| Переходы всего / длина по классам | — | | |
+## Предупреждения и рекомендации
+## Что проверить человеку (чек-лист)
+## Найденные ошибки схемы (не исправлялись на плате)
+</code></pre>
+<h2>КОГДА ОСТАНОВИТЬСЯ И СПРОСИТЬ</h2>
+<ul>
+<li>Не хватает данных спеки (напряжение, ток, размер, якорь).</li>
+<li>Конфликт ТЗ и спеки, или ограничения физически невыполнимы (места не хватает при
+  заданных зазорах).</li>
+<li>Ворота этапа не пройдены за отведённое число итераций.</li>
+<li>Нужна запись в плату с ручной трассировкой.</li>
+<li>Обнаружена вероятная ошибка схемы.</li>
+<li>Инструмент ведёт себя неожиданно (сбой, отличие результата от запроса), в том
+  числе дважды подряд.</li>
+</ul>
+<p>Вопрос формулировать так: что обнаружено (с цифрами) → 2–3 варианта решения с
+последствиями → рекомендация.</p>
+<h2>САМОПРОВЕРКА ПЕРЕД ОТВЕТОМ</h2>
+<ul>
+<li>[ ] Ни одно ограничение не ослаблено без подтверждения.</li>
+<li>[ ] Все числа в отчёте получены инструментами, не оценкой.</li>
+<li>[ ] Критичные дорожки заблокированы и не изменились после автотрассировки.</li>
+<li>[ ] DRC (с паритетом схемы) — 0 ошибок, 0 неразведённых.</li>
+<li>[ ] Каждой горячей петле, Кельвину, чувствительной цепи — строка в метриках.</li>
+<li>[ ] TP на всех узлах из спеки.</li>
+<li>[ ] Отчёт сохранён, список ручной проверки составлен.</li>
+</ul></article>
       </div>
       <div class="bar" id="bar" hidden>
         <button id="prev" type="button">← Назад</button>
@@ -14362,7 +14855,7 @@ calculator for HV design», «Using IPC-2152 calculator», «HV creepage and cle
 <footer class="band"><div class="wrap">Курс собран из базы знаний pcb_rules (06_course) по документации KiCad 10, курсам DigiKey, Contextual Electronics, Phil's Lab, лекциям Rick Hartley, книге P. Dalmaris и аппноутам ADI, TI, ST. Отметки «пройдено» хранятся только в этом браузере.</div></footer>
 <script>
 {
-const META=[{"id": "about", "kind": "ref", "num": 0, "title": "О курсе", "part": "Начало"}, {"id": "lesson-0-1", "kind": "lesson", "num": "0.1", "title": "Что такое плата: материалы, слои, термины", "part": "Часть 0. С азов"}, {"id": "lesson-0-2", "kind": "lesson", "num": "0.2", "title": "Компоненты и чтение даташита", "part": "Часть 0. С азов"}, {"id": "lesson-0-3", "kind": "lesson", "num": "0.3", "title": "От идеи к ТЗ: требования, блок-схема, выбор деталей", "part": "Часть 0. С азов"}, {"id": "lesson-0-4", "kind": "lesson", "num": "0.4", "title": "Первая плата за вечер", "part": "Часть 0. С азов"}, {"id": "lesson-1", "kind": "lesson", "num": "1", "title": "Как устроен KiCad и путь платы", "part": "Часть 1. Инструмент"}, {"id": "lesson-2", "kind": "lesson", "num": "2", "title": "Схема: символы, провода, метки, ERC", "part": "Часть 1. Инструмент"}, {"id": "lesson-3", "kind": "lesson", "num": "3", "title": "Футпринты и библиотеки", "part": "Часть 1. Инструмент"}, {"id": "lesson-4", "kind": "lesson", "num": "4", "title": "Новая плата: контур, слои, правила изготовителя", "part": "Часть 1. Инструмент"}, {"id": "lesson-5", "kind": "lesson", "num": "5", "title": "Расстановка деталей", "part": "Часть 1. Инструмент"}, {"id": "lesson-6", "kind": "lesson", "num": "6", "title": "Трассировка: интерактивный трассировщик", "part": "Часть 1. Инструмент"}, {"id": "lesson-7", "kind": "lesson", "num": "7", "title": "Полигоны (заливка медью) и земля", "part": "Часть 1. Инструмент"}, {"id": "lesson-8", "kind": "lesson", "num": "8", "title": "DRC, шелкография и файлы для изготовителя", "part": "Часть 1. Инструмент"}, {"id": "project-1", "kind": "project", "num": "1", "title": "Мигалка на NE555 (выводные детали, 2 слоя)", "part": "Часть 1. Инструмент"}, {"id": "lesson-9", "kind": "lesson", "num": "9", "title": "Земля и обратный ток — главный урок курса", "part": "Часть 2. Инженерия"}, {"id": "lesson-10", "kind": "lesson", "num": "10", "title": "Развязка и распределение питания", "part": "Часть 2. Инженерия"}, {"id": "lesson-11", "kind": "lesson", "num": "11", "title": "SMD-детали и подготовка к сборке", "part": "Часть 2. Инженерия"}, {"id": "lesson-12", "kind": "lesson", "num": "12", "title": "Плата микроконтроллера", "part": "Часть 2. Инженерия"}, {"id": "lesson-13", "kind": "lesson", "num": "13", "title": "Правила: net-классы, свои правила DRC, классы компонентов", "part": "Часть 2. Инженерия"}, {"id": "lesson-14", "kind": "lesson", "num": "14", "title": "Импульсный источник: горячая петля", "part": "Часть 2. Инженерия"}, {"id": "project-2", "kind": "project", "num": "2", "title": "USB-C → 3.3 В (SMD, развязка, тепло)", "part": "Часть 2. Инженерия"}, {"id": "project-3", "kind": "project", "num": "3", "title": "Минимальная плата STM32 (STM32G431KB, LQFP-32)", "part": "Часть 2. Инженерия"}, {"id": "project-4", "kind": "project", "num": "4", "title": "Понижающий преобразователь 12 → 5 В, 2 А", "part": "Часть 2. Инженерия"}, {"id": "lesson-15", "kind": "lesson", "num": "15", "title": "Четыре слоя и стек платы", "part": "Часть 3. Сложные платы"}, {"id": "lesson-16", "kind": "lesson", "num": "16", "title": "Импеданс, дифференциальные пары, выравнивание длин и задержек", "part": "Часть 3. Сложные платы"}, {"id": "lesson-17", "kind": "lesson", "num": "17", "title": "Смешанные и аудиоплаты", "part": "Часть 3. Сложные платы"}, {"id": "lesson-18", "kind": "lesson", "num": "18", "title": "Силовая электроника и высокое напряжение", "part": "Часть 3. Сложные платы"}, {"id": "lesson-19", "kind": "lesson", "num": "19", "title": "ЭМС, технологичность и ревью", "part": "Часть 3. Сложные платы"}, {"id": "lesson-20", "kind": "lesson", "num": "20", "title": "Автоматизация: скрипты, автотрассировка, ИИ", "part": "Часть 3. Сложные платы"}, {"id": "project-5", "kind": "project", "num": "5", "title": "Усилитель датчика и 16-разрядный АЦП (смешанная плата)", "part": "Часть 3. Сложные платы"}, {"id": "project-6", "kind": "project", "num": "6", "title": "Полумост 24 В с датчиком тока (учебная силовая плата)", "part": "Часть 3. Сложные платы"}, {"id": "project-7", "kind": "project", "num": "7", "title": "Ревью и ИИ-помощник", "part": "Часть 3. Сложные платы"}, {"id": "lesson-21", "kind": "lesson", "num": "21", "title": "Проект в порядке: шаблоны, архивы, Git, менеджер плагинов", "part": "Часть 4. KiCad в глубину"}, {"id": "lesson-22", "kind": "lesson", "num": "22", "title": "Большая схема: листы, иерархия, шины, классы цепей", "part": "Часть 4. KiCad в глубину"}, {"id": "lesson-23", "kind": "lesson", "num": "23", "title": "Свои символы", "part": "Часть 4. KiCad в глубину"}, {"id": "lesson-24", "kind": "lesson", "num": "24", "title": "Свои футпринты и 3D-модели", "part": "Часть 4. KiCad в глубину"}, {"id": "lesson-25", "kind": "lesson", "num": "25", "title": "Моделирование SPICE", "part": "Часть 4. KiCad в глубину"}, {"id": "lesson-26", "kind": "lesson", "num": "26", "title": "Варианты сборки, BOM и поля", "part": "Часть 4. KiCad в глубину"}, {"id": "lesson-27", "kind": "lesson", "num": "27", "title": "Повторное использование: блоки, многоканальность, группы, массивы", "part": "Часть 4. KiCad в глубину"}, {"id": "lesson-28", "kind": "lesson", "num": "28", "title": "Механика: контур, 3D, STEP, обмен с конструктором", "part": "Часть 4. KiCad в глубину"}, {"id": "lesson-29", "kind": "lesson", "num": "29", "title": "Текстовые переменные и выражения, настройка KiCad под себя", "part": "Часть 4. KiCad в глубину"}, {"id": "lesson-30", "kind": "lesson", "num": "30", "title": "Наборы заданий, командная строка, скрипты и API", "part": "Часть 4. KiCad в глубину"}, {"id": "lesson-31", "kind": "lesson", "num": "31", "title": "Импорт из других САПР", "part": "Часть 4. KiCad в глубину"}, {"id": "lesson-32", "kind": "lesson", "num": "32", "title": "Форматки, чертежи, ГОСТ", "part": "Часть 4. KiCad в глубину"}, {"id": "lesson-33", "kind": "lesson", "num": "33", "title": "Производство: панель, Gerber, IPC-2581, ODB++, приёмка", "part": "Часть 5. От файлов к живой плате"}, {"id": "lesson-34", "kind": "lesson", "num": "34", "title": "Монтаж: паста, пайка, автомат, DFA", "part": "Часть 5. От файлов к живой плате"}, {"id": "lesson-35", "kind": "lesson", "num": "35", "title": "Запуск и отладка платы", "part": "Часть 5. От файлов к живой плате"}, {"id": "lesson-36", "kind": "lesson", "num": "36", "title": "ЭМС: глубже, корпус, кабели, защита", "part": "Часть 5. От файлов к живой плате"}, {"id": "lesson-37", "kind": "lesson", "num": "37", "title": "Тепловое проектирование", "part": "Часть 5. От файлов к живой плате"}, {"id": "lesson-38", "kind": "lesson", "num": "38", "title": "Основы высоких частот: линии, согласование, аттенюаторы", "part": "Часть 5. От файлов к живой плате"}, {"id": "lesson-39", "kind": "lesson", "num": "39", "title": "Ревизии, ремонт, сопровождение", "part": "Часть 5. От файлов к живой плате"}, {"id": "lesson-40", "kind": "lesson", "num": "40", "title": "Итоговый проект", "part": "Часть 5. От файлов к живой плате"}, {"id": "cheatsheet", "kind": "ref", "num": 0, "title": "Шпаргалка", "part": "Справка"}, {"id": "books", "kind": "ref", "num": 0, "title": "Лучшие книги и учебники", "part": "Справка"}, {"id": "kicad8to10", "kind": "ref", "num": 0, "title": "KiCad 8 → 10: замены к книгам", "part": "Справка"}, {"id": "sources-diff", "kind": "ref", "num": 0, "title": "Где источники расходятся", "part": "Справка"}, {"id": "sources", "kind": "ref", "num": 0, "title": "Источники", "part": "Справка"}, {"id": "coverage", "kind": "ref", "num": 0, "title": "Полнота курса", "part": "Справка"}, {"id": "m-checklist", "kind": "ref", "num": 0, "title": "Чек-лист ревью разводки", "part": "Материалы"}, {"id": "m-review", "kind": "ref", "num": 0, "title": "Проверка, когда проверяющий не эксперт", "part": "Материалы"}, {"id": "m-reviewer", "kind": "ref", "num": 0, "title": "Промпт независимого ревьюера", "part": "Материалы"}, {"id": "m-placement", "kind": "ref", "num": 0, "title": "Методика: расстановка", "part": "Материалы"}, {"id": "m-power", "kind": "ref", "num": 0, "title": "Методика: питание и земля", "part": "Материалы"}, {"id": "m-signal", "kind": "ref", "num": 0, "title": "Методика: сигнальные цепи", "part": "Материалы"}, {"id": "m-rules", "kind": "ref", "num": 0, "title": "Методика: правила и DFM", "part": "Материалы"}, {"id": "m-sources", "kind": "ref", "num": 0, "title": "Источники базы знаний", "part": "Материалы"}];
+const META=[{"id": "about", "kind": "ref", "num": 0, "title": "О курсе", "part": "Начало"}, {"id": "lesson-0-1", "kind": "lesson", "num": "0.1", "title": "Что такое плата: материалы, слои, термины", "part": "Часть 0. С азов"}, {"id": "lesson-0-2", "kind": "lesson", "num": "0.2", "title": "Компоненты и чтение даташита", "part": "Часть 0. С азов"}, {"id": "lesson-0-3", "kind": "lesson", "num": "0.3", "title": "От идеи к ТЗ: требования, блок-схема, выбор деталей", "part": "Часть 0. С азов"}, {"id": "lesson-0-4", "kind": "lesson", "num": "0.4", "title": "Первая плата за вечер", "part": "Часть 0. С азов"}, {"id": "lesson-1", "kind": "lesson", "num": "1", "title": "Как устроен KiCad и путь платы", "part": "Часть 1. Инструмент"}, {"id": "lesson-2", "kind": "lesson", "num": "2", "title": "Схема: символы, провода, метки, ERC", "part": "Часть 1. Инструмент"}, {"id": "lesson-3", "kind": "lesson", "num": "3", "title": "Футпринты и библиотеки", "part": "Часть 1. Инструмент"}, {"id": "lesson-4", "kind": "lesson", "num": "4", "title": "Новая плата: контур, слои, правила изготовителя", "part": "Часть 1. Инструмент"}, {"id": "lesson-5", "kind": "lesson", "num": "5", "title": "Расстановка деталей", "part": "Часть 1. Инструмент"}, {"id": "lesson-6", "kind": "lesson", "num": "6", "title": "Трассировка: интерактивный трассировщик", "part": "Часть 1. Инструмент"}, {"id": "lesson-7", "kind": "lesson", "num": "7", "title": "Полигоны (заливка медью) и земля", "part": "Часть 1. Инструмент"}, {"id": "lesson-8", "kind": "lesson", "num": "8", "title": "DRC, шелкография и файлы для изготовителя", "part": "Часть 1. Инструмент"}, {"id": "project-1", "kind": "project", "num": "1", "title": "Мигалка на NE555 (выводные детали, 2 слоя)", "part": "Часть 1. Инструмент"}, {"id": "lesson-9", "kind": "lesson", "num": "9", "title": "Земля и обратный ток — главный урок курса", "part": "Часть 2. Инженерия"}, {"id": "lesson-10", "kind": "lesson", "num": "10", "title": "Развязка и распределение питания", "part": "Часть 2. Инженерия"}, {"id": "lesson-11", "kind": "lesson", "num": "11", "title": "SMD-детали и подготовка к сборке", "part": "Часть 2. Инженерия"}, {"id": "lesson-12", "kind": "lesson", "num": "12", "title": "Плата микроконтроллера", "part": "Часть 2. Инженерия"}, {"id": "lesson-13", "kind": "lesson", "num": "13", "title": "Правила: net-классы, свои правила DRC, классы компонентов", "part": "Часть 2. Инженерия"}, {"id": "lesson-14", "kind": "lesson", "num": "14", "title": "Импульсный источник: горячая петля", "part": "Часть 2. Инженерия"}, {"id": "project-2", "kind": "project", "num": "2", "title": "USB-C → 3.3 В (SMD, развязка, тепло)", "part": "Часть 2. Инженерия"}, {"id": "project-3", "kind": "project", "num": "3", "title": "Минимальная плата STM32 (STM32G431KB, LQFP-32)", "part": "Часть 2. Инженерия"}, {"id": "project-4", "kind": "project", "num": "4", "title": "Понижающий преобразователь 12 → 5 В, 2 А", "part": "Часть 2. Инженерия"}, {"id": "lesson-15", "kind": "lesson", "num": "15", "title": "Четыре слоя и стек платы", "part": "Часть 3. Сложные платы"}, {"id": "lesson-16", "kind": "lesson", "num": "16", "title": "Импеданс, дифференциальные пары, выравнивание длин и задержек", "part": "Часть 3. Сложные платы"}, {"id": "lesson-17", "kind": "lesson", "num": "17", "title": "Смешанные и аудиоплаты", "part": "Часть 3. Сложные платы"}, {"id": "lesson-18", "kind": "lesson", "num": "18", "title": "Силовая электроника и высокое напряжение", "part": "Часть 3. Сложные платы"}, {"id": "lesson-19", "kind": "lesson", "num": "19", "title": "ЭМС, технологичность и ревью", "part": "Часть 3. Сложные платы"}, {"id": "lesson-20", "kind": "lesson", "num": "20", "title": "Автоматизация: скрипты, автотрассировка, ИИ", "part": "Часть 3. Сложные платы"}, {"id": "project-5", "kind": "project", "num": "5", "title": "Усилитель датчика и 16-разрядный АЦП (смешанная плата)", "part": "Часть 3. Сложные платы"}, {"id": "project-6", "kind": "project", "num": "6", "title": "Полумост 24 В с датчиком тока (учебная силовая плата)", "part": "Часть 3. Сложные платы"}, {"id": "project-7", "kind": "project", "num": "7", "title": "Ревью и ИИ-помощник", "part": "Часть 3. Сложные платы"}, {"id": "lesson-21", "kind": "lesson", "num": "21", "title": "Проект в порядке: шаблоны, архивы, Git, менеджер плагинов", "part": "Часть 4. KiCad в глубину"}, {"id": "lesson-22", "kind": "lesson", "num": "22", "title": "Большая схема: листы, иерархия, шины, классы цепей", "part": "Часть 4. KiCad в глубину"}, {"id": "lesson-23", "kind": "lesson", "num": "23", "title": "Свои символы", "part": "Часть 4. KiCad в глубину"}, {"id": "lesson-24", "kind": "lesson", "num": "24", "title": "Свои футпринты и 3D-модели", "part": "Часть 4. KiCad в глубину"}, {"id": "lesson-25", "kind": "lesson", "num": "25", "title": "Моделирование SPICE", "part": "Часть 4. KiCad в глубину"}, {"id": "lesson-26", "kind": "lesson", "num": "26", "title": "Варианты сборки, BOM и поля", "part": "Часть 4. KiCad в глубину"}, {"id": "lesson-27", "kind": "lesson", "num": "27", "title": "Повторное использование: блоки, многоканальность, группы, массивы", "part": "Часть 4. KiCad в глубину"}, {"id": "lesson-28", "kind": "lesson", "num": "28", "title": "Механика: контур, 3D, STEP, обмен с конструктором", "part": "Часть 4. KiCad в глубину"}, {"id": "lesson-29", "kind": "lesson", "num": "29", "title": "Текстовые переменные и выражения, настройка KiCad под себя", "part": "Часть 4. KiCad в глубину"}, {"id": "lesson-30", "kind": "lesson", "num": "30", "title": "Наборы заданий, командная строка, скрипты и API", "part": "Часть 4. KiCad в глубину"}, {"id": "lesson-31", "kind": "lesson", "num": "31", "title": "Импорт из других САПР", "part": "Часть 4. KiCad в глубину"}, {"id": "lesson-32", "kind": "lesson", "num": "32", "title": "Форматки, чертежи, ГОСТ", "part": "Часть 4. KiCad в глубину"}, {"id": "lesson-33", "kind": "lesson", "num": "33", "title": "Производство: панель, Gerber, IPC-2581, ODB++, приёмка", "part": "Часть 5. От файлов к живой плате"}, {"id": "lesson-34", "kind": "lesson", "num": "34", "title": "Монтаж: паста, пайка, автомат, DFA", "part": "Часть 5. От файлов к живой плате"}, {"id": "lesson-35", "kind": "lesson", "num": "35", "title": "Запуск и отладка платы", "part": "Часть 5. От файлов к живой плате"}, {"id": "lesson-36", "kind": "lesson", "num": "36", "title": "ЭМС: глубже, корпус, кабели, защита", "part": "Часть 5. От файлов к живой плате"}, {"id": "lesson-37", "kind": "lesson", "num": "37", "title": "Тепловое проектирование", "part": "Часть 5. От файлов к живой плате"}, {"id": "lesson-38", "kind": "lesson", "num": "38", "title": "Основы высоких частот: линии, согласование, аттенюаторы", "part": "Часть 5. От файлов к живой плате"}, {"id": "lesson-39", "kind": "lesson", "num": "39", "title": "Ревизии, ремонт, сопровождение", "part": "Часть 5. От файлов к живой плате"}, {"id": "lesson-40", "kind": "lesson", "num": "40", "title": "Итоговый проект", "part": "Часть 5. От файлов к живой плате"}, {"id": "cheatsheet", "kind": "ref", "num": 0, "title": "Шпаргалка", "part": "Справка"}, {"id": "books", "kind": "ref", "num": 0, "title": "Лучшие книги и учебники", "part": "Справка"}, {"id": "kicad8to10", "kind": "ref", "num": 0, "title": "KiCad 8 → 10: замены к книгам", "part": "Справка"}, {"id": "sources-diff", "kind": "ref", "num": 0, "title": "Где источники расходятся", "part": "Справка"}, {"id": "sources", "kind": "ref", "num": 0, "title": "Источники", "part": "Справка"}, {"id": "coverage", "kind": "ref", "num": 0, "title": "Полнота курса", "part": "Справка"}, {"id": "m-checklist", "kind": "ref", "num": 0, "title": "Чек-лист ревью разводки", "part": "Материалы"}, {"id": "m-review", "kind": "ref", "num": 0, "title": "Проверка, когда проверяющий не эксперт", "part": "Материалы"}, {"id": "m-reviewer", "kind": "ref", "num": 0, "title": "Промпт независимого ревьюера", "part": "Материалы"}, {"id": "m-placement", "kind": "ref", "num": 0, "title": "Методика: расстановка", "part": "Материалы"}, {"id": "m-power", "kind": "ref", "num": 0, "title": "Методика: питание и земля", "part": "Материалы"}, {"id": "m-signal", "kind": "ref", "num": 0, "title": "Методика: сигнальные цепи", "part": "Материалы"}, {"id": "m-rules", "kind": "ref", "num": 0, "title": "Методика: правила и DFM", "part": "Материалы"}, {"id": "m-sources", "kind": "ref", "num": 0, "title": "Источники базы знаний", "part": "Материалы"}, {"id": "m-spec", "kind": "ref", "num": 0, "title": "Шаблон спецификации платы (constraint_spec.yaml)", "part": "Материалы"}, {"id": "m-prompt", "kind": "ref", "num": 0, "title": "Промпт ИИ-разводки с «воротами»", "part": "Материалы"}];
 document.body.classList.remove('no-js');
 document.getElementById('nles').textContent=META.filter(m=>m.kind==='lesson').length;document.getElementById('nprj').textContent=META.filter(m=>m.kind==='project').length;
 document.getElementById('bar').hidden=false;

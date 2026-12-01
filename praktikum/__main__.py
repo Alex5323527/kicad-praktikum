@@ -3,7 +3,7 @@
   python -m praktikum check <плата.kicad_pcb> [снимок]   проверить задание → JSON + HTML-отчёт
   python -m praktikum hint  <плата.kicad_pcb> [снимок]   следующая ступень подсказки → JSON
       [снимок] — файл с содержимым платы из открытого редактора (без сохранения)
-  (для проектов уроков urok-0-4, blinky555, копии pic_programmer — проверка уроков)
+  (для проектов уроков курса — urok-0-4, blinky555 и др., см. lessons.PROJECTS — проверка уроков)
   python -m praktikum lessontask <плата>        что сделать в текущем уроке → JSON
   python -m praktikum reset <плата.kicad_pcb>   вернуть задание к началу (KiCad закрыт)
   python -m praktikum next                      следующее задание программы → JSON

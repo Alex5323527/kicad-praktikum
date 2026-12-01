@@ -34,7 +34,7 @@ if ($bin) {
   $ver = (& (Join-Path $bin "kicad-cli.exe") version 2>$null) -join " "
   Ok "KiCad 10 найден: $bin (версия $ver)"
   if ($ver -match "^10\.0\.0\b") {
-    Bad "KiCad 10.0.0: известная ошибка — кнопки IPC-плагинов не появляются на панели (kicad-python #99)" "Обновите KiCad до последней 10.0.x (https://www.kicad.org/download/). Временно: Preferences → Plugins → обновить список плагинов после каждого запуска"
+    Bad "KiCad 10.0.0: известная ошибка — кнопки IPC-плагинов не появляются на панели (kicad-python #99)" "Обновите KiCad до последней 10.0.x (https://www.kicad.org/download/). Временно: Preferences → Preferences… → PCB Editor → Plugins → Reload Plugins после каждого запуска"
   }
 } else { Bad "KiCad 10 не найден в стандартных папках" "Установите KiCad 10 (https://www.kicad.org/download/)" }
 
@@ -43,11 +43,11 @@ $common = Join-Path $env:APPDATA "kicad\10.0\kicad_common.json"
 if (Test-Path $common) {
   $j = Get-Content $common -Raw -Encoding UTF8 | ConvertFrom-Json
   if ($j.api -and $j.api.enable_server) { Ok "IPC API включён" }
-  else { Bad "IPC API выключен — без него KiCad не показывает кнопки плагинов" "KiCad → Preferences → Preferences → Plugins → «Enable IPC API Server», затем перезапустить KiCad" }
+  else { Bad "IPC API выключен — без него KiCad не показывает кнопки плагинов" "KiCad → Preferences → Preferences… → Plugins → «Enable KiCad API», затем перезапустить KiCad" }
   $ip = $j.api.interpreter_path
   if ($ip -and (Test-Path $ip)) { Ok "Python для плагинов: $ip" }
-  elseif ($ip) { Bad "Python для плагинов не существует: $ip" "Preferences → Plugins → Python interpreter: <KiCad>\bin\pythonw.exe (или install.ps1 -EnableApi при закрытом KiCad)" }
-  else { Bad "Путь к Python для плагинов пуст — KiCad не запускает Python-плагины" "Preferences → Plugins → Python interpreter: <KiCad>\bin\pythonw.exe (или install.ps1 -EnableApi при закрытом KiCad)" }
+  elseif ($ip) { Bad "Python для плагинов не существует: $ip" "Preferences → Preferences… → Plugins → Path to Python interpreter: <KiCad>\bin\pythonw.exe (или install.ps1 -EnableApi при закрытом KiCad)" }
+  else { Bad "Путь к Python для плагинов пуст — KiCad не запускает Python-плагины" "Preferences → Preferences… → Plugins → Path to Python interpreter: <KiCad>\bin\pythonw.exe (или install.ps1 -EnableApi при закрытом KiCad)" }
 } else { Bad "Нет настроек KiCad ($common)" "Запустите KiCad 10 хотя бы один раз, затем включите IPC API" }
 
 # 2б. Своя раскладка панелей: в ней может не быть группы кнопок плагинов
@@ -55,7 +55,7 @@ $tb = Join-Path $env:APPDATA "kicad\10.0\toolbars\pcbnew-toolbars.json"
 if (Test-Path $tb) {
   $t = Get-Content $tb -Raw -Encoding UTF8 | ConvertFrom-Json
   if ($t.toolbars -and @($t.toolbars).Count -gt 0) {
-    Bad "Панели редактора плат настроены вручную ($tb) — группы кнопок плагинов в раскладке может не быть" "Preferences → Toolbars: сбросить к умолчанию (или переименовать этот файл — KiCad вернёт стандартные панели)"
+    Bad "Панели редактора плат настроены вручную ($tb) — группы кнопок плагинов в раскладке может не быть" "Preferences → Preferences… → PCB Editor → Toolbars: вернуть стандартные (или переименовать этот файл — KiCad вернёт стандартные панели)"
   } else { Ok "Панели редактора плат — стандартные" }
 }
 # 2в. KiCad запущен? Настройки, изменённые снаружи, KiCad перезапишет при выходе
@@ -76,7 +76,7 @@ if (Test-Path $cfgPath) {
   else { Bad "Python KiCad из config.json не найден: $($cfg.python)" "Запустите install.ps1 заново" }
 } elseif (Test-Path $plug) { Bad "Нет config.json плагина" "Запустите install.ps1" }
 
-# 5. Окружение плагина (KiCad создаёт его сам при первом запуске, нужен интернет)
+# 5. Окружение плагина (KiCad создаёт его сам при первом запуске; kicad-python — из папки wheels плагина)
 $env1 = Join-Path $env:LOCALAPPDATA "KiCad\10.0\python-environments\ru.praktikum.kicad10"
 if (Test-Path $env1) {
   # окружение видит и свои пакеты, и пакеты Python KiCad — проверяем импортом
@@ -84,9 +84,9 @@ if (Test-Path $env1) {
   & $envPy -c "import kipy" 2>$null
   $kipyOk = ($LASTEXITCODE -eq 0)
   if ($kipyOk) { Ok "Окружение плагина создано, kicad-python доступен" }
-  else { Bad "Окружение плагина есть, но kicad-python не установлен (не было интернета или pip не сработал)" "Проверьте интернет, затем KiCad → Preferences → Plugins → «Recreate Plugin Environment», перезапустить KiCad" }
+  else { Bad "Окружение плагина есть, но kicad-python не установлен (pip не сработал)" "Запустите install.cmd заново, затем KiCad → Preferences → Preferences… → PCB Editor → Plugins → «Recreate Plugin Environment», перезапустить KiCad; текст ошибки — там же, «Show Plugin Errors»" }
 } else {
-  Bad "Окружение плагина ещё не создано ($env1)" "Откройте в KiCad любую плату и подождите 1–2 минуты (нужен интернет). Если не появилось — проверьте пункты выше и Preferences → Plugins → «Recreate Plugin Environment»"
+  Bad "Окружение плагина ещё не создано ($env1)" "Откройте в KiCad любую плату и подождите 1–2 минуты. Если не появилось — проверьте пункты выше и Preferences → Preferences… → PCB Editor → Plugins → «Recreate Plugin Environment»"
 }
 
 # 6. Интернет до PyPI — нужен, только если kicad-python не поставился из plugin\wheels
@@ -108,7 +108,7 @@ if ($bin) {
   finally { Pop-Location }
 }
 
-$sum = if ($problems -eq 0) { "Проблем не найдено. Если кнопок всё равно нет — Preferences → Toolbars/Plugins: включены ли кнопки «Практикум»." } else { "Найдено проблем: $problems. Исправляйте сверху вниз." }
+$sum = if ($problems -eq 0) { "Проблем не найдено. Если кнопок всё равно нет — Preferences → Preferences… → PCB Editor → Plugins: включена ли галочка Show Button у кнопок «Практикум»." } else { "Найдено проблем: $problems. Исправляйте сверху вниз." }
 $lines.Add(""); $lines.Add($sum)
 Write-Host ""; Write-Host $sum -ForegroundColor Cyan
 $rep = Join-Path $Core "diagnose-report.txt"

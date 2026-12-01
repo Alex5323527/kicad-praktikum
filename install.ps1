@@ -114,11 +114,11 @@ if (Test-Path $common) {
   else {
     if (-not $enabled) { Say "IPC API выключен." Yellow }
     if (-not $ipOk) { Say "Не задан Python для плагинов: нужен $(Join-Path $KiCadBin 'pythonw.exe')." Yellow }
-    Say "Включите: KiCad → Preferences → Preferences → Plugins → «Enable IPC API Server» и Python interpreter," Yellow
+    Say "Включите: KiCad → Preferences → Preferences… → Plugins → «Enable KiCad API» и «Path to Python interpreter»," Yellow
     Say "или запустите установщик с ключом -EnableApi при закрытом KiCad." Yellow
   }
 } else {
-  Say "Настройки KiCad ещё не созданы — запустите KiCad один раз, затем включите IPC API (Preferences → Plugins)." Yellow
+  Say "Настройки KiCad ещё не созданы — запустите KiCad один раз, затем включите KiCad API (Preferences → Preferences… → Plugins → Enable KiCad API)." Yellow
 }
 
 # 5. Самодиагностика
@@ -138,6 +138,6 @@ try {
   if ($first.path) { Say "Текущее задание: $($first.path)" Green }
 } catch { Say "Первое задание создастся кнопкой «Практикум: следующее задание»." Yellow } finally { Pop-Location }
 Say ""
-Say "Дальше: откройте KiCad → любой .kicad_pcb → на панели инструментов появятся пять кнопок «Практикум»." Cyan
-Say "Первое задание: кнопка «Практикум: следующее задание». Подробно — README.md." Cyan
+Say "Дальше: откройте в KiCad проект текущего задания (путь выше), затем редактор плат." Cyan
+Say "Через 1–2 минуты на панели инструментов появятся пять кнопок «Практикум». Подробно — README.md." Cyan
 Finish $good

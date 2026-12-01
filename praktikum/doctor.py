@@ -34,7 +34,7 @@ def run():
         Path.home() / ".config" / "kicad" / "10.0" / "kicad_common.json"
     try:
         api = json.loads(cfg.read_text(encoding="utf-8")).get("api", {})
-        add("IPC API включён", api.get("enable_server"), "Preferences → Plugins → Enable IPC API Server")
+        add("IPC API включён", api.get("enable_server"), "Preferences → Preferences… → Plugins → Enable KiCad API")
     except Exception as exc:
         add("IPC API включён", False, exc)
     plug = plugin_dir()
