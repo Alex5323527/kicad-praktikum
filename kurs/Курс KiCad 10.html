@@ -185,6 +185,11 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
 Двойной щелчок — он откроется в браузере. Устанавливать ничего не нужно, интернет
 нужен только для внешних ссылок. Чек-листы и методика, на которые ссылаются уроки,
 уже внутри, в разделах «Материалы».</p>
+<p><strong>Ученику курс отдают вместе с практикумом, одним архивом.</strong> Курс лежит в репозитории
+практикума (Alex5323527/kicad-praktikum), папка <code>kurs/</code>. После пересборки курса
+(<code>build_html.py</code>) у автора: <code>tools\sync_kurs.ps1</code> в папке практикума копирует страницу в
+<code>kurs\</code>, затем commit и push, а <code>tools\pack.ps1</code> собирает
+<code>&lt;Документы&gt;\kicad10-kurs-praktikum-&lt;версия&gt;.zip</code>.</p>
 <p>Чтобы перенести курс, скопируйте этот файл. Отметки «пройдено» хранятся в браузере
 и вместе с файлом не переносятся. Практикум ставится отдельно (раздел ниже).</p>
 <h2>Сколько времени</h2>
@@ -333,7 +338,7 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
 </tbody>
 </table>
 <p>Установка и описание: папка <code>kicad-praktikum</code> (приватный репозиторий
-Alex5323527/kicad-praktikum), файлы <code>README.md</code> и <code>INSTALL.md</code>; у автора курса —
+Alex5323527/kicad-praktikum, там же копия курса в <code>kurs/</code>), файлы <code>README.md</code> и <code>INSTALL.md</code>; у автора курса —
 <code>C:\Users\anazarov\.pcb-autolayout\kicad-praktikum</code>.</p>
 <h2>Как использовать Claude как наставника</h2>
 <p>В любом проекте KiCad можно сказать: «проверь мою плату по уроку 10» или
