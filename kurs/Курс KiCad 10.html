@@ -10531,87 +10531,91 @@ pic_programmer, код завершения 0):</p>
 (https://docs.kicad.org/10.0/en/pl_editor/pl_editor.html); Schematic Editor manual 10.0:
 Generating outputs; форматки <code>gost_landscape.kicad_wks</code>, <code>gost_portrait.kicad_wks</code> из комплекта
 KiCad.</p></article>
-<article id="lesson-33" class="sec" data-kind="lesson"><p class="crumb">Часть 5. От файлов к живой плате</p><h2>Урок 33. Производство: панель, Gerber, IPC-2581, ODB++, приёмка</h2><details class="abbr-box"><summary>Сокращения в этом уроке: IPC, BOM, ODB++, JLCPCB, PCB</summary><dl><dt>IPC</dt><dd>Association Connecting Electronics Industries — международная ассоциация производителей электроники (бывший Institute for Printed Circuits).</dd><dt>BOM</dt><dd>Bill of Materials — перечень элементов, спецификация.</dd><dt>ODB++</dt><dd>Open Database (++) — формат файлов для производства печатных плат.</dd><dt>JLCPCB</dt><dd>Китайский завод печатных плат.</dd><dt>PCB</dt><dd>Printed Circuit Board — печатная плата.</dd></dl><p class="abbr-more">Подробные объяснения — в <a href="#glossary">словаре терминов и сокращений</a>.</p></details><p><strong>Зачем.</strong> Завод делает ровно то, что в файлах, и так, как умеет он. Маленькие платы
-дешевле делать панелью; некоторые заводы предпочитают единый файл вместо десятка
-Gerber; готовые файлы надо проверить глазами до оплаты.</p>
-<p><strong>Что узнаете:</strong> форматы выпуска; панелизацию; просмотр Gerber; что проверить в заказе.</p>
+<article id="lesson-33" class="sec" data-kind="lesson"><p class="crumb">Часть 5. От файлов к живой плате</p><h2>Урок 33. Производство: панель, Gerber, IPC-2581, ODB++, приёмка</h2><details class="abbr-box"><summary>Сокращения в этом уроке: IPC, ODB++, JLCPCB, PCB</summary><dl><dt>IPC</dt><dd>Association Connecting Electronics Industries — международная ассоциация производителей электроники (бывший Institute for Printed Circuits).</dd><dt>ODB++</dt><dd>Open Database (++) — формат файлов для производства печатных плат.</dd><dt>JLCPCB</dt><dd>Китайский завод печатных плат.</dd><dt>PCB</dt><dd>Printed Circuit Board — печатная плата.</dd></dl><p class="abbr-more">Подробные объяснения — в <a href="#glossary">словаре терминов и сокращений</a>.</p></details><p><strong>Зачем.</strong> Завод изготавливает ровно то, что записано в файлах, и так, как умеет он. Маленькие
+платы дешевле изготавливать панелью; некоторые заводы предпочитают один файл вместо десятка
+файлов Gerber; готовые файлы нужно проверить глазами до оплаты заказа.</p>
+<p><strong>Что вы узнаете:</strong> какие бывают форматы файлов для производства; что такое панелизация; как
+просматривать файлы Gerber; что проверить в заказе.</p>
 <h3>Коротко о главном</h3>
-<p><strong>Форматы выпуска</strong> (руководство KiCad 10, File → Fabrication Outputs):</p>
+<p><strong>Форматы файлов для производства</strong> (руководство KiCad 10; <strong>Файл → Файлы для производства</strong>,
+File → Fabrication Outputs):</p>
 <table>
 <thead>
 <tr>
 <th style="text-align: left;">Формат</th>
 <th style="text-align: left;">Что внутри</th>
-<th style="text-align: left;">Когда</th>
+<th style="text-align: left;">Когда использовать</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">Gerber + сверловка (урок 8)</td>
-<td style="text-align: left;">Слои по файлу, отверстия отдельно</td>
+<td style="text-align: left;">Gerber и файлы сверловки (урок 8)</td>
+<td style="text-align: left;">Каждый слой — в отдельном файле, отверстия — отдельно</td>
 <td style="text-align: left;">Принимают все заводы</td>
 </tr>
 <tr>
-<td style="text-align: left;">Gerber job (<code>.gbrjob</code>)</td>
-<td style="text-align: left;">Описание стека и отделки</td>
-<td style="text-align: left;">Вместе с Gerber</td>
+<td style="text-align: left;">Файл задания Gerber (<code>.gbrjob</code>)</td>
+<td style="text-align: left;">Описание стека слоёв и покрытия</td>
+<td style="text-align: left;">Вместе с файлами Gerber</td>
 </tr>
 <tr>
 <td style="text-align: left;"><abbr title="Association Connecting Electronics Industries — международная ассоциация производителей электроники (бывший Institute for Printed Circuits).">IPC</abbr>-2581 (<code>.xml</code>, версии B и C)</td>
-<td style="text-align: left;">Слои, отверстия, стек, <abbr title="Bill of Materials — перечень элементов, спецификация.">BOM</abbr>, координаты в одном файле</td>
-<td style="text-align: left;">Если завод принимает: заменяет Gerber, сверловку и координаты</td>
+<td style="text-align: left;">Слои, отверстия, стек слоёв, перечень элементов и координаты — в одном файле</td>
+<td style="text-align: left;">Если завод принимает этот формат: он заменяет файлы Gerber, сверловки и координат</td>
 </tr>
 <tr>
 <td style="text-align: left;"><abbr title="Open Database (++) — формат файлов для производства печатных плат.">ODB++</abbr></td>
-<td style="text-align: left;">То же, другой стандарт (с KiCad 9)</td>
-<td style="text-align: left;">Если завод просит</td>
+<td style="text-align: left;">То же самое, но по другому стандарту (начиная с KiCad 9)</td>
+<td style="text-align: left;">Если завод просит этот формат</td>
 </tr>
 <tr>
 <td style="text-align: left;"><abbr title="Association Connecting Electronics Industries — международная ассоциация производителей электроники (бывший Institute for Printed Circuits).">IPC</abbr>-D-356</td>
-<td style="text-align: left;">Список цепей для электроконтроля голой платы</td>
+<td style="text-align: left;">Список цепей для электрического контроля платы без деталей</td>
 <td style="text-align: left;">Если завод проверяет платы на обрыв и замыкание</td>
 </tr>
 <tr>
 <td style="text-align: left;">Отчёт по посадочным местам (<code>.rpt</code>)</td>
 <td style="text-align: left;">Список всех посадочных мест</td>
-<td style="text-align: left;">Для своих проверок</td>
+<td style="text-align: left;">Для собственных проверок</td>
 </tr>
 </tbody>
 </table>
-<p>В <abbr title="Association Connecting Electronics Industries — международная ассоциация производителей электроники (бывший Institute for Printed Circuits).">IPC</abbr>-2581 можно указать, какие поля посадочного места идут в колонки перечня: номер детали
-производителя, производитель, номер у поставщика (урок 26).</p>
-<p><strong>Панель</strong> — несколько плат на одной заготовке. Требования <abbr title="Китайский завод печатных плат.">JLCPCB</abbr> (страница Capabilities,
-проверено 26.11.2026):</p>
+<p>В файле <abbr title="Association Connecting Electronics Industries — международная ассоциация производителей электроники (бывший Institute for Printed Circuits).">IPC</abbr>-2581 можно указать, какие поля посадочного места попадут в столбцы перечня
+элементов: номер детали у производителя, производитель, номер детали у поставщика (урок 26).</p>
+<p><strong>Панель</strong> — несколько плат на одной заготовке. Требования завода <abbr title="Китайский завод печатных плат.">JLCPCB</abbr> (страница
+Capabilities, данные проверены 26.11.2026):</p>
 <table>
 <thead>
 <tr>
-<th style="text-align: left;">Способ разделения</th>
+<th style="text-align: left;">Способ разделения плат</th>
 <th style="text-align: left;">Правила</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">V-cut (надрез)</td>
-<td style="text-align: left;">Медь от края — от 0.4 мм; панель от 70 × 70 до 475 × 475 мм; без зазора между платами; надрезы не ближе 2 мм друг к другу (лучше 3)</td>
+<td style="text-align: left;">V-образный надрез (V-cut)</td>
+<td style="text-align: left;">Медь — не ближе 0,4 мм к краю; размер панели — от 70 × 70 до 475 × 475 мм; платы стоят без зазора; надрезы — не ближе 2 мм друг к другу (лучше 3 мм)</td>
 </tr>
 <tr>
-<td style="text-align: left;">«Мышиные укусы» (перемычки с отверстиями)</td>
-<td style="text-align: left;">Зазор между платами 1.6 или 2 мм; отверстия 0.5–0.8 мм с шагом 0.2–0.3 мм; перемычка от 4 мм; после разлома остаются зубчики</td>
+<td style="text-align: left;">Перемычки с рядами отверстий («мышиные укусы», mouse bites)</td>
+<td style="text-align: left;">Зазор между платами 1,6 или 2 мм; отверстия диаметром 0,5–0,8 мм с промежутком 0,2–0,3 мм; ширина перемычки — от 4 мм; после разламывания на краю остаются зубчики</td>
 </tr>
 <tr>
-<td style="text-align: left;">Для монтажа на заводе</td>
-<td style="text-align: left;">Технологические поля 5 мм, отверстия 2 мм, реперы 1 мм в 3.85 мм от края панели; панель для сборки — до 250 × 250 мм</td>
+<td style="text-align: left;">Для монтажа деталей на заводе</td>
+<td style="text-align: left;">Технологические поля шириной 5 мм, отверстия диаметром 2 мм, реперные знаки диаметром 1 мм в 3,85 мм от края панели; размер панели для сборки — до 250 × 250 мм</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Панелизация в KiCad.</strong> Встроенного инструмента панелизации в руководстве KiCad 10 нет.
-Панель делают на заводе (по заказу), вручную в отдельном проекте или сторонним плагином
-(например, KiKit). Самый простой путь для начала — заказать панелизацию у завода.</p>
-<p><strong>Просмотр Gerber</strong> — GerbView в окне проекта: открывает Gerber и сверловку, показывает
-слои по отдельности. Это то, что увидит завод.</p>
+<p><strong>Панелизация в KiCad.</strong> Встроенного инструмента для составления панели в руководстве KiCad 10
+нет. Панель составляет завод (по заказу), делают вручную в отдельном проекте или с помощью
+стороннего плагина (например, KiKit). Самый простой способ для начала — заказать составление
+панели у завода.</p>
+<p><strong>Просмотр файлов Gerber</strong> — программа «Просмотр Gerber-файлов» (GerbView) в окне проекта:
+она открывает файлы Gerber и сверловки и показывает слои по отдельности. Это ровно то, что
+увидит завод.</p>
 <h3>Пример: мигалка в панели</h3>
-<p>Мигалка — 50 × 35 мм (урок 4). Отдельно её можно заказать и так. Посчитаем панель 2 × 2
-с надрезами V-cut у <abbr title="Китайский завод печатных плат.">JLCPCB</abbr>:</p>
+<p>Плата мигалки имеет размер 50 × 35 мм (урок 4). Её можно заказать и отдельно. Рассчитаем панель
+2 × 2 платы с V-образными надрезами по правилам <abbr title="Китайский завод печатных плат.">JLCPCB</abbr>:</p>
 <table>
 <thead>
 <tr>
@@ -10622,88 +10626,96 @@ Gerber; готовые файлы надо проверить глазами д�
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">Платы без зазора (V-cut)</td>
-<td style="text-align: left;">2 × 50 на 2 × 35</td>
-<td style="text-align: left;">100 × 70 мм — ровно на минимум 70 мм</td>
+<td style="text-align: left;">Платы без зазора (V-образный надрез)</td>
+<td style="text-align: left;">2 × 50 на 2 × 35 мм</td>
+<td style="text-align: left;">100 × 70 мм — ровно минимальный размер 70 мм</td>
 </tr>
 <tr>
 <td style="text-align: left;">С технологическими полями 5 мм для монтажа</td>
-<td style="text-align: left;">100 + 2·5 на 70 + 2·5</td>
+<td style="text-align: left;">100 + 2·5 на 70 + 2·5 мм</td>
 <td style="text-align: left;">110 × 80 мм</td>
 </tr>
 <tr>
-<td style="text-align: left;">Медь мигалки от края</td>
-<td style="text-align: left;">По уроку 4 — 0.3–0.5 мм</td>
-<td style="text-align: left;">Подходит под V-cut (от 0.4) только при 0.4 и больше</td>
+<td style="text-align: left;">Расстояние от меди мигалки до края</td>
+<td style="text-align: left;">По уроку 4 — 0,3–0,5 мм</td>
+<td style="text-align: left;">Подходит для V-образного надреза (не меньше 0,4 мм) только при значении 0,4 мм и больше</td>
 </tr>
 </tbody>
 </table>
-<p>Вывод: если мигалку планируют в панель с надрезом, правило «медь до края» в Constraints
-нужно ставить не меньше 0.4 мм ещё при разводке (урок 4), а не после.</p>
+<p>Вывод: если мигалку планируют выпускать в панели с надрезами, расстояние от меди до края в
+разделе «Ограничения» нужно задать не меньше 0,4 мм ещё при разводке (урок 4), а не после неё.</p>
 <h3>Практика</h3>
-<p><strong>А. Просмотр, 15 мин.</strong> Откройте Gerber и сверловку проекта 1 в GerbView. Проверьте каждый
-слой: контур замкнут, отверстия на местах, шелкография читается.</p>
-<p><strong>Готово, если</strong> по каждому из 9 слоёв и сверловке записано «ок» или замечание.</p>
-<p><strong>Б. <abbr title="Association Connecting Electronics Industries — международная ассоциация производителей электроники (бывший Institute for Printed Circuits).">IPC</abbr>-2581, 10 мин.</strong> Выгрузите <abbr title="Association Connecting Electronics Industries — международная ассоциация производителей электроники (бывший Institute for Printed Circuits).">IPC</abbr>-2581 проекта 1 (File → Fabrication Outputs) и
-загрузите на сайт завода, если он принимает этот формат.</p>
-<p><strong>Готово, если</strong> просмотр завода совпадает с Gerber.</p>
-<p><strong>В. Панель на бумаге, 15 мин.</strong> Для своей платы посчитайте панель 2 × 2 под V-cut и под
-«мышиные укусы» по таблице <abbr title="Китайский завод печатных плат.">JLCPCB</abbr>.</p>
-<p><strong>Готово, если</strong> записаны размеры обеих панелей и что пришлось бы поменять в правилах
+<p><strong>А. Просмотр файлов, 15 мин.</strong> Откройте файлы Gerber и сверловки проекта 1 в программе
+«Просмотр Gerber-файлов». Проверьте каждый слой: контур замкнут, отверстия на своих местах,
+шелкография читается.</p>
+<p><strong>Готово, если</strong> для каждого из 9 слоёв и для файла сверловки записано «в порядке» или
+замечание.</p>
+<p><strong>Б. Формат <abbr title="Association Connecting Electronics Industries — международная ассоциация производителей электроники (бывший Institute for Printed Circuits).">IPC</abbr>-2581, 10 мин.</strong> Выгрузите файл <abbr title="Association Connecting Electronics Industries — международная ассоциация производителей электроники (бывший Institute for Printed Circuits).">IPC</abbr>-2581 проекта 1 (<strong>Файл → Файлы для
+производства</strong>) и загрузите его на сайт завода, если завод принимает этот формат.</p>
+<p><strong>Готово, если</strong> изображение в просмотрщике завода совпадает с файлами Gerber.</p>
+<p><strong>В. Панель на бумаге, 15 мин.</strong> Рассчитайте для своей платы панель 2 × 2 с V-образными
+надрезами и с перемычками «мышиные укусы» по таблице <abbr title="Китайский завод печатных плат.">JLCPCB</abbr>.</p>
+<p><strong>Готово, если</strong> записаны размеры обеих панелей и то, что пришлось бы изменить в правилах
 платы.</p>
-<p><strong>Г. Заказ.</strong> Закажите 5 плат проекта 1 (по желанию). Сохраните отправленные файлы в
+<p><strong>Г. Заказ.</strong> Закажите 5 плат проекта 1 (по желанию). Сохраните отправленные файлы в папке
 <code>fab/rev_A</code> (урок 8).</p>
-<p><strong>Автопроверка</strong> (<code>blinky555</code>): файл <abbr title="Association Connecting Electronics Industries — международная ассоциация производителей электроники (бывший Institute for Printed Circuits).">IPC</abbr>-2581 в папке проекта; задание Г — папка <code>fab/rev_A</code> с отправленными Gerber или zip. Просмотр в GerbView и расчёт панели запишите сами.</p>
-<h3>Приёмы</h3>
+<p><strong>Автопроверка</strong> (<code>blinky555</code>): файл <abbr title="Association Connecting Electronics Industries — международная ассоциация производителей электроники (бывший Institute for Printed Circuits).">IPC</abbr>-2581 в папке проекта; для задания Г — папка
+<code>fab/rev_A</code> с отправленными файлами Gerber или архивом zip. Результаты просмотра файлов и
+расчёт панели запишите сами.</p>
+<h3>Полезные приёмы</h3>
 <ul>
-<li>Перед оплатой откройте просмотр на сайте завода и сравните с KiCad.</li>
-<li>Панель под V-cut — только для прямоугольных плат: надрез идёт через всю заготовку.</li>
-<li>Если надрез, медь и детали держите дальше от края: V-cut ±0.4 мм.</li>
-<li>Отправляйте Gerber вместе с Gerber job: завод увидит стек.</li>
-<li>Электроконтроль голых плат (<abbr title="Association Connecting Electronics Industries — международная ассоциация производителей электроники (бывший Institute for Printed Circuits).">IPC</abbr>-D-356) стоит недорого и ловит обрывы до монтажа.</li>
+<li>Перед оплатой откройте изображение платы на сайте завода и сравните его с KiCad.</li>
+<li>Панель с V-образными надрезами подходит только для прямоугольных плат: надрез проходит через
+  всю заготовку.</li>
+<li>Если плата будет разделяться надрезом, держите медь и детали дальше от края: точность надреза
+  ±0,4 мм.</li>
+<li>Отправляйте файлы Gerber вместе с файлом задания Gerber: так завод увидит стек слоёв.</li>
+<li>Электрический контроль плат без деталей (по файлу <abbr title="Association Connecting Electronics Industries — международная ассоциация производителей электроники (бывший Institute for Printed Circuits).">IPC</abbr>-D-356) стоит недорого и находит обрывы
+  ещё до монтажа.</li>
 </ul>
 <h3>Где источники расходятся</h3>
 <table>
 <thead>
 <tr>
 <th style="text-align: left;">Вопрос</th>
-<th style="text-align: left;">Одни</th>
-<th style="text-align: left;">Другие</th>
+<th style="text-align: left;">Одна точка зрения</th>
+<th style="text-align: left;">Другая точка зрения</th>
 <th style="text-align: left;">Как поступать</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: left;">Gerber или <abbr title="Association Connecting Electronics Industries — международная ассоциация производителей электроники (бывший Institute for Printed Circuits).">IPC</abbr>-2581</td>
-<td style="text-align: left;">Gerber понимают все</td>
-<td style="text-align: left;"><abbr title="Association Connecting Electronics Industries — международная ассоциация производителей электроники (бывший Institute for Printed Circuits).">IPC</abbr>-2581 — один файл с данными сборки</td>
+<td style="text-align: left;">Формат Gerber понимают все заводы</td>
+<td style="text-align: left;"><abbr title="Association Connecting Electronics Industries — международная ассоциация производителей электроники (бывший Institute for Printed Circuits).">IPC</abbr>-2581 — один файл с данными для сборки</td>
 <td style="text-align: left;">Gerber — всегда; <abbr title="Association Connecting Electronics Industries — международная ассоциация производителей электроники (бывший Institute for Printed Circuits).">IPC</abbr>-2581 — если завод просит</td>
 </tr>
 <tr>
-<td style="text-align: left;">Панель самому или заводу</td>
-<td style="text-align: left;">Сам — полный контроль</td>
-<td style="text-align: left;">Завод — проще и по его правилам</td>
-<td style="text-align: left;">Начинать с панели от завода</td>
+<td style="text-align: left;">Составлять панель самому или поручить заводу</td>
+<td style="text-align: left;">Самостоятельно — полный контроль</td>
+<td style="text-align: left;">Завод — проще, и по его правилам</td>
+<td style="text-align: left;">Начинать с панели, составленной заводом</td>
 </tr>
 <tr>
-<td style="text-align: left;">V-cut или «укусы»</td>
-<td style="text-align: left;">V-cut — ровный край</td>
-<td style="text-align: left;">«Укусы» — для фигурных плат</td>
-<td style="text-align: left;">Прямоугольник — V-cut, фигура — «укусы»</td>
+<td style="text-align: left;">V-образный надрез или «мышиные укусы»</td>
+<td style="text-align: left;">Надрез даёт ровный край</td>
+<td style="text-align: left;">«Мышиные укусы» подходят для плат сложной формы</td>
+<td style="text-align: left;">Прямоугольная плата — надрез, плата сложной формы — «мышиные укусы»</td>
 </tr>
 </tbody>
 </table>
 <h3>Проверьте себя</h3>
 <ol>
-<li>Что заменяет <abbr title="Association Connecting Electronics Industries — международная ассоциация производителей электроники (бывший Institute for Printed Circuits).">IPC</abbr>-2581?</li>
-<li>Какой минимальный размер панели под V-cut у <abbr title="Китайский завод печатных плат.">JLCPCB</abbr>?</li>
-<li>Почему при V-cut медь держат от 0.4 мм от края?</li>
-<li>Что делает GerbView?</li>
-<li>Есть ли в KiCad 10 встроенная панелизация?</li>
+<li>Какие файлы заменяет формат <abbr title="Association Connecting Electronics Industries — международная ассоциация производителей электроники (бывший Institute for Printed Circuits).">IPC</abbr>-2581?</li>
+<li>Каков минимальный размер панели с V-образными надрезами у <abbr title="Китайский завод печатных плат.">JLCPCB</abbr>?</li>
+<li>Почему при V-образном надрезе медь располагают не ближе 0,4 мм к краю?</li>
+<li>Что делает программа «Просмотр Gerber-файлов»?</li>
+<li>Есть ли в KiCad 10 встроенный инструмент составления панели?</li>
 </ol>
-<details class="answers"><summary>Показать ответы — сначала ответьте сами</summary><p>1 — Gerber, сверловку и файл координат, если завод его принимает. 2 — 70 × 70 мм.
-3 — допуск надреза ±0.4 мм. 4 — показывает файлы завода по слоям. 5 — в руководстве нет:
-завод, отдельный проект или сторонний плагин.</p>
+<details class="answers"><summary>Показать ответы — сначала ответьте сами</summary><p>1 — файлы Gerber, сверловки и координат, если завод принимает этот формат. 2 —
+70 × 70 мм. 3 — точность надреза ±0,4 мм. 4 — показывает файлы для завода по слоям. 5 — в
+руководстве его нет: панель составляет завод, её делают в отдельном проекте или сторонним
+плагином.</p>
 </details><h3>Если не получилось</h3>
 <table>
 <thead>
@@ -10716,65 +10728,68 @@ Gerber; готовые файлы надо проверить глазами д�
 <tbody>
 <tr>
 <td style="text-align: left;">Завод не принял панель</td>
-<td style="text-align: left;">Меньше минимума или нет полей</td>
-<td style="text-align: left;">Размеры по таблице завода</td>
+<td style="text-align: left;">Размер меньше минимального или нет технологических полей</td>
+<td style="text-align: left;">Подберите размеры по таблице завода</td>
 </tr>
 <tr>
-<td style="text-align: left;">После разлома медь порвана</td>
-<td style="text-align: left;">Медь близко к надрезу</td>
-<td style="text-align: left;">Отступ меди от края</td>
+<td style="text-align: left;">После разламывания медь повреждена</td>
+<td style="text-align: left;">Медь слишком близко к надрезу</td>
+<td style="text-align: left;">Увеличьте отступ меди от края</td>
 </tr>
 <tr>
-<td style="text-align: left;">Просмотр завода не совпадает с KiCad</td>
-<td style="text-align: left;">Не тот набор слоёв или старые файлы</td>
-<td style="text-align: left;">Выпуск заново, сверить слои</td>
+<td style="text-align: left;">Изображение на сайте завода не совпадает с KiCad</td>
+<td style="text-align: left;">Выбран не тот набор слоёв или отправлены старые файлы</td>
+<td style="text-align: left;">Выпустите файлы заново и сверьте слои</td>
 </tr>
 </tbody>
 </table>
 <p><strong>Материалы.</strong> <abbr title="Printed Circuit Board — печатная плата.">PCB</abbr> Editor manual 10.0: <abbr title="Association Connecting Electronics Industries — международная ассоциация производителей электроники (бывший Institute for Printed Circuits).">IPC</abbr>-2581, <abbr title="Open Database (++) — формат файлов для производства печатных плат.">ODB++</abbr>, <abbr title="Association Connecting Electronics Industries — международная ассоциация производителей электроники (бывший Institute for Printed Circuits).">IPC</abbr>-D-356, Footprint reports; GerbView
 manual 10.0; <abbr title="Китайский завод печатных плат.">JLCPCB</abbr> <abbr title="Printed Circuit Board — печатная плата.">PCB</abbr> Capabilities, разделы V-Cut и Mouse bites
 (https://jlcpcb.com/capabilities/pcb-capabilities).</p></article>
-<article id="lesson-34" class="sec" data-kind="lesson"><p class="crumb">Часть 5. От файлов к живой плате</p><h2>Урок 34. Монтаж: паста, пайка, автомат, DFA</h2><details class="abbr-box"><summary>Сокращения в этом уроке: UIUC, QFN, JLCPCB, BOM, KLC, CSV, SMD, DNP, DFA, SOIC, PCB</summary><dl><dt>UIUC</dt><dd>University of Illinois Urbana-Champaign — Иллинойсский университет в Урбане-Шампейне (США).</dd><dt>QFN</dt><dd>Quad Flat No-leads — плоский корпус без выводов: контакты-площадки по четырём сторонам снизу.</dd><dt>JLCPCB</dt><dd>Китайский завод печатных плат.</dd><dt>BOM</dt><dd>Bill of Materials — перечень элементов, спецификация.</dd><dt>KLC</dt><dd>KiCad Library Convention — правила оформления библиотек KiCad.</dd><dt>CSV</dt><dd>Comma-Separated Values — значения, разделённые запятыми.</dd><dt>SMD</dt><dd>Surface-Mount Device — деталь для поверхностного монтажа.</dd><dt>DNP</dt><dd>Do Not Populate — «не устанавливать».</dd><dt>DFA</dt><dd>Design for Assembly — проектирование с учётом сборки.</dd><dt>SOIC</dt><dd>Small Outline Integrated Circuit — малогабаритный корпус микросхемы с выводами по двум длинным сторонам, шаг 1,27 мм.</dd><dt>PCB</dt><dd>Printed Circuit Board — печатная плата.</dd></dl><p class="abbr-more">Подробные объяснения — в <a href="#glossary">словаре терминов и сокращений</a>.</p></details><p><strong>Зачем.</strong> Плату надо собрать — руками или на заводе. От того, как вы её развели, зависит,
-соберут ли её с первого раза. Плохая технологичность сборки — это перемычки припоя,
-«надгробия» мелких деталей и детали, которые невозможно выпаять.</p>
-<p><strong>Что узнаете:</strong> ручную и заводскую сборку; трафарет и пасту; файлы для автомата; правила
-технологичности сборки.</p>
+<article id="lesson-34" class="sec" data-kind="lesson"><p class="crumb">Часть 5. От файлов к живой плате</p><h2>Урок 34. Монтаж: паста, пайка, автомат, DFA</h2><details class="abbr-box"><summary>Сокращения в этом уроке: DFA, UIUC, QFN, JLCPCB, KLC, CSV, SMD, DNP, SOIC, PCB</summary><dl><dt>DFA</dt><dd>Design for Assembly — проектирование с учётом сборки.</dd><dt>UIUC</dt><dd>University of Illinois Urbana-Champaign — Иллинойсский университет в Урбане-Шампейне (США).</dd><dt>QFN</dt><dd>Quad Flat No-leads — плоский корпус без выводов: контакты-площадки по четырём сторонам снизу.</dd><dt>JLCPCB</dt><dd>Китайский завод печатных плат.</dd><dt>KLC</dt><dd>KiCad Library Convention — правила оформления библиотек KiCad.</dd><dt>CSV</dt><dd>Comma-Separated Values — значения, разделённые запятыми.</dd><dt>SMD</dt><dd>Surface-Mount Device — деталь для поверхностного монтажа.</dd><dt>DNP</dt><dd>Do Not Populate — «не устанавливать».</dd><dt>SOIC</dt><dd>Small Outline Integrated Circuit — малогабаритный корпус микросхемы с выводами по двум длинным сторонам, шаг 1,27 мм.</dd><dt>PCB</dt><dd>Printed Circuit Board — печатная плата.</dd></dl><p class="abbr-more">Подробные объяснения — в <a href="#glossary">словаре терминов и сокращений</a>.</p></details><p><strong>Зачем.</strong> Плату нужно собрать — вручную или на заводе. От того, как вы её развели, зависит,
+удастся ли собрать её с первого раза. Плохая технологичность сборки (<abbr title="Design for Assembly — проектирование с учётом сборки.">DFA</abbr>, Design for Assembly)
+— это перемычки припоя, мелкие детали, вставшие «надгробием» (одним концом вверх), и детали,
+которые невозможно выпаять.</p>
+<p><strong>Что вы узнаете:</strong> чем отличается ручная сборка от заводской; что такое трафарет и паяльная
+паста; какие файлы нужны сборочному автомату; каковы правила технологичности сборки.</p>
 <h3>Коротко о главном</h3>
-<p><strong>Ручная пайка или завод:</strong></p>
+<p><strong>Ручная пайка или сборка на заводе:</strong></p>
 <table>
 <thead>
 <tr>
 <th style="text-align: left;"></th>
-<th style="text-align: left;">Руками</th>
-<th style="text-align: left;">Завод</th>
+<th style="text-align: left;">Вручную</th>
+<th style="text-align: left;">На заводе</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: left;">Корпуса</td>
-<td style="text-align: left;">0805 легко, 0603 — предел для новичка (<abbr title="University of Illinois Urbana-Champaign — Иллинойсский университет в Урбане-Шампейне (США).">UIUC</abbr>), <abbr title="Quad Flat No-leads — плоский корпус без выводов: контакты-площадки по четырём сторонам снизу.">QFN</abbr> — с феном</td>
-<td style="text-align: left;">От 0402 (экономичная сборка <abbr title="Китайский завод печатных плат.">JLCPCB</abbr>), шаг выводов от 0.4 мм</td>
+<td style="text-align: left;">Размер 0805 паяется легко, 0603 — предел для начинающего (по данным Иллинойсского университета, <abbr title="University of Illinois Urbana-Champaign — Иллинойсский университет в Урбане-Шампейне (США).">UIUC</abbr>), корпус <abbr title="Quad Flat No-leads — плоский корпус без выводов: контакты-площадки по четырём сторонам снизу.">QFN</abbr> — только паяльным феном</td>
+<td style="text-align: left;">От 0402 (экономичная сборка <abbr title="Китайский завод печатных плат.">JLCPCB</abbr>), шаг выводов — от 0,4 мм</td>
 </tr>
 <tr>
-<td style="text-align: left;">Что нужно от вас</td>
+<td style="text-align: left;">Что требуется от вас</td>
 <td style="text-align: left;">Паяльник, флюс, пинцет, лупа</td>
-<td style="text-align: left;"><abbr title="Bill of Materials — перечень элементов, спецификация.">BOM</abbr>, файл координат, Gerber, слой пасты</td>
+<td style="text-align: left;">Перечень элементов, файл координат, файлы Gerber, слой пасты</td>
 </tr>
 <tr>
 <td style="text-align: left;">Двусторонняя сборка</td>
-<td style="text-align: left;">Терпимо</td>
-<td style="text-align: left;">Дороже: две стороны пасты и печи</td>
+<td style="text-align: left;">Выполнима</td>
+<td style="text-align: left;">Дороже: пасту наносят на обе стороны, и плату дважды нагревают в печи</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Трафарет и паста.</strong> Слой <code>F.Paste</code> — отверстия трафарета. Для теплоотводящих площадок
-паста окнами, 50–80 % площади (<abbr title="KiCad Library Convention — правила оформления библиотек KiCad.">KLC</abbr> F6.3, урок 11). Отступ пасты от площадки задаётся в
-Board Setup → Solder Mask/Paste или в посадочном месте. Деталям разного размера на одной плате
-<abbr title="Китайский завод печатных плат.">JLCPCB</abbr> советует ступенчатый трафарет.</p>
-<p><strong>Файлы для автомата</strong> (урок 11): <abbr title="Bill of Materials — перечень элементов, спецификация.">BOM</abbr> с номерами деталей поставщика, файл координат
-(<strong>File → Fabrication Outputs → Component Placement (.pos, .gbr)…</strong>: формат <abbr title="Comma-Separated Values — значения, разделённые запятыми.">CSV</abbr>, только <abbr title="Surface-Mount Device — деталь для поверхностного монтажа.">SMD</abbr> или все,
-единицы мм), Gerber со слоем пасты. В файл координат не попадают детали с «Exclude from
-position files» и (по выбору) <abbr title="Do Not Populate — «не устанавливать».">DNP</abbr>.</p>
+<p><strong>Трафарет и паста.</strong> Слой <code>F.Paste</code> задаёт отверстия трафарета. На теплоотводящих площадках
+пасту наносят отдельными окнами, которые покрывают 50–80 % площади (правило <abbr title="KiCad Library Convention — правила оформления библиотек KiCad.">KLC</abbr> F6.3, урок 11).
+Отступ пасты от края площадки задают в окне <strong>Параметры платы → Паяльная маска/паста</strong> или в
+посадочном месте. Если на одной плате есть детали очень разного размера, <abbr title="Китайский завод печатных плат.">JLCPCB</abbr> советует
+ступенчатый трафарет (трафарет разной толщины в разных местах).</p>
+<p><strong>Файлы для сборочного автомата</strong> (урок 11): перечень элементов с номерами деталей у
+поставщика, файл координат (<strong>Файл → Файлы для производства → Расположение компонентов (.pos,
+.gbr)</strong>: формат <abbr title="Comma-Separated Values — значения, разделённые запятыми.">CSV</abbr>, только детали <abbr title="Surface-Mount Device — деталь для поверхностного монтажа.">SMD</abbr> или все детали, единицы — миллиметры) и файлы Gerber со
+слоем пасты. В файл координат не попадают детали со свойством «Исключить из файлов размещения»
+и (если так выбрано) детали <abbr title="Do Not Populate — «не устанавливать».">DNP</abbr>.</p>
 <p><strong>Технологичность сборки (<abbr title="Design for Assembly — проектирование с учётом сборки.">DFA</abbr>):</strong></p>
 <table>
 <thead>
@@ -10785,34 +10800,34 @@ position files» и (по выбору) <abbr title="Do Not Populate — «не 
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">Мелкие пассивные детали с одинаковой медью на обеих площадках</td>
-<td style="text-align: left;">Иначе одна сторона прогреется раньше и деталь встанет «надгробием»</td>
+<td style="text-align: left;">Площадки мелких пассивных деталей подключены к одинаковому количеству меди</td>
+<td style="text-align: left;">Иначе одна площадка прогреется раньше другой, и деталь встанет «надгробием»</td>
 </tr>
 <tr>
-<td style="text-align: left;">Переходы не в <abbr title="Surface-Mount Device — деталь для поверхностного монтажа.">SMD</abbr>-площадках (или с заполнением)</td>
+<td style="text-align: left;">Переходные отверстия — не в площадках <abbr title="Surface-Mount Device — деталь для поверхностного монтажа.">SMD</abbr> (или заполненные)</td>
 <td style="text-align: left;">Припой утекает в отверстие (урок 6)</td>
 </tr>
 <tr>
 <td style="text-align: left;">Высокие детали не закрывают низкие</td>
-<td style="text-align: left;">Паяльник и щуп должны подойти</td>
+<td style="text-align: left;">Паяльник и щуп должны доставать до каждой детали</td>
 </tr>
 <tr>
-<td style="text-align: left;">Поляризованные детали — в одну сторону</td>
-<td style="text-align: left;">Проще проверить</td>
+<td style="text-align: left;">Полярные детали повёрнуты в одну сторону</td>
+<td style="text-align: left;">Так их проще проверять</td>
 </tr>
 <tr>
-<td style="text-align: left;">Реперы для автомата (урок 11)</td>
-<td style="text-align: left;">Автомат находит плату</td>
+<td style="text-align: left;">Есть реперные знаки для автомата (урок 11)</td>
+<td style="text-align: left;">По ним автомат определяет положение платы</td>
 </tr>
 <tr>
-<td style="text-align: left;">Детали не у самого края</td>
-<td style="text-align: left;">Край держат транспортёры автомата; иначе нужны технологические поля (урок 33)</td>
+<td style="text-align: left;">Детали не стоят у самого края платы</td>
+<td style="text-align: left;">За край плату держат транспортёры автомата; иначе нужны технологические поля (урок 33)</td>
 </tr>
 </tbody>
 </table>
-<h3>Пример: мигалка SMD к заводской сборке</h3>
-<p>Плата <code>blinky555-smd</code> (урок 11): все детали — 0805 и <abbr title="Small Outline Integrated Circuit — малогабаритный корпус микросхемы с выводами по двум длинным сторонам, шаг 1,27 мм.">SOIC</abbr>-8, на одной стороне. Что
-подготовить по требованиям <abbr title="Китайский завод печатных плат.">JLCPCB</abbr>:</p>
+<h3>Пример: подготовка мигалки на деталях SMD к сборке на заводе</h3>
+<p>Плата <code>blinky555-smd</code> (урок 11): все детали размером 0805 и в корпусе <abbr title="Small Outline Integrated Circuit — малогабаритный корпус микросхемы с выводами по двум длинным сторонам, шаг 1,27 мм.">SOIC</abbr>-8, на одной
+стороне. Что нужно подготовить по требованиям <abbr title="Китайский завод печатных плат.">JLCPCB</abbr>:</p>
 <table>
 <thead>
 <tr>
@@ -10823,81 +10838,89 @@ position files» и (по выбору) <abbr title="Do Not Populate — «не 
 <tbody>
 <tr>
 <td style="text-align: left;">Корпуса</td>
-<td style="text-align: left;">0805, <abbr title="Small Outline Integrated Circuit — малогабаритный корпус микросхемы с выводами по двум длинным сторонам, шаг 1,27 мм.">SOIC</abbr>-8 — с запасом над минимумом 0402 и шагом 0.4 мм</td>
+<td style="text-align: left;">0805 и <abbr title="Small Outline Integrated Circuit — малогабаритный корпус микросхемы с выводами по двум длинным сторонам, шаг 1,27 мм.">SOIC</abbr>-8 — с запасом относительно минимума (размер 0402 и шаг 0,4 мм)</td>
 </tr>
 <tr>
-<td style="text-align: left;">Реперы</td>
-<td style="text-align: left;">Для экономичной сборки не обязательны; ставим 2–3 для стандартной (урок 11)</td>
+<td style="text-align: left;">Реперные знаки</td>
+<td style="text-align: left;">Для экономичной сборки не обязательны; для стандартной ставим 2–3 (урок 11)</td>
 </tr>
 <tr>
 <td style="text-align: left;">Технологические поля</td>
-<td style="text-align: left;">Плата 30 × 25 мм — маленькая: панель с полями 5 мм (урок 33)</td>
+<td style="text-align: left;">Плата 30 × 25 мм — маленькая, поэтому нужна панель с полями 5 мм (урок 33)</td>
 </tr>
 <tr>
 <td style="text-align: left;">Файл координат</td>
-<td style="text-align: left;"><abbr title="Comma-Separated Values — значения, разделённые запятыми.">CSV</abbr>, мм, только <abbr title="Surface-Mount Device — деталь для поверхностного монтажа.">SMD</abbr></td>
+<td style="text-align: left;">Формат <abbr title="Comma-Separated Values — значения, разделённые запятыми.">CSV</abbr>, миллиметры, только детали <abbr title="Surface-Mount Device — деталь для поверхностного монтажа.">SMD</abbr></td>
 </tr>
 <tr>
-<td style="text-align: left;"><abbr title="Bill of Materials — перечень элементов, спецификация.">BOM</abbr></td>
-<td style="text-align: left;">Поле <code>LCSC</code> с номером детали у поставщика завода</td>
+<td style="text-align: left;">Перечень элементов</td>
+<td style="text-align: left;">Поле <code>LCSC</code> с номером детали у поставщика завода (LCSC)</td>
 </tr>
 <tr>
 <td style="text-align: left;">Проверка</td>
-<td style="text-align: left;">Повороты в онлайн-просмотре завода</td>
+<td style="text-align: left;">Углы поворота — в предварительном просмотре на сайте завода</td>
 </tr>
 </tbody>
 </table>
-<p>Мигалка на выводных деталях (проект 1) в файл координат «только <abbr title="Surface-Mount Device — деталь для поверхностного монтажа.">SMD</abbr>» не попадёт вовсе —
-файл будет пустым. Это не ошибка: выводные детали паяют руками или волной.</p>
+<p>Мигалка на деталях с выводами (проект 1) в файл координат «только <abbr title="Surface-Mount Device — деталь для поверхностного монтажа.">SMD</abbr>» не попадёт совсем — файл
+будет пустым. Это не ошибка: детали с выводами паяют вручную или на установке пайки волной
+припоя.</p>
 <h3>Практика</h3>
-<p><strong>А. Ручная пайка, 1–2 ч.</strong> Соберите проект 1 (или 2). Порядок: сначала низкие детали
-(резисторы, <abbr title="Surface-Mount Device — деталь для поверхностного монтажа.">SMD</abbr>), потом выше (конденсаторы, микросхемы), разъёмы — в конце.</p>
-<p><strong>Готово, если</strong> нет перемычек припоя (лупа), все детали по полярности, плата прошла
-проверку урока 35.</p>
-<p><strong>Б. Файлы сборки, 20 мин.</strong> Для <code>blinky555-smd</code> получите <abbr title="Bill of Materials — перечень элементов, спецификация.">BOM</abbr> и CPL, загрузите в
-предпросмотр сборки завода без заказа.</p>
-<p><strong>Готово, если</strong> все детали на местах и с правильными поворотами.</p>
-<p><strong>В. Надгробие на бумаге, 10 мин.</strong> Найдите на своей <abbr title="Surface-Mount Device — деталь для поверхностного монтажа.">SMD</abbr>-плате резистор 0805, у которого
-одна площадка подключена к большому полигону сплошь, а другая — к тонкой дорожке.
-Исправьте термобарьером (урок 7).</p>
-<p><strong>Г. Выпайка.</strong> Попробуйте выпаять одну деталь со своей платы: хватает ли места для жала?</p>
-<p><strong>Автопроверка</strong> (<code>blinky555-smd</code>): файл координат со всеми <abbr title="Surface-Mount Device — деталь для поверхностного монтажа.">SMD</abbr>-деталями и перечень, как в уроке 11. Пайку, повороты в предпросмотре и термобарьеры проверьте сами.</p>
-<h3>Приёмы</h3>
+<p><strong>А. Ручная пайка, 1–2 ч.</strong> Соберите проект 1 (или проект 2). Порядок: сначала низкие детали
+(резисторы, детали <abbr title="Surface-Mount Device — деталь для поверхностного монтажа.">SMD</abbr>), затем более высокие (конденсаторы, микросхемы), разъёмы — в последнюю
+очередь.</p>
+<p><strong>Готово, если</strong> нет перемычек припоя (проверьте лупой), все полярные детали стоят правильно, а
+плата прошла проверку из урока 35.</p>
+<p><strong>Б. Файлы для сборки, 20 мин.</strong> Для платы <code>blinky555-smd</code> получите перечень элементов и файл
+координат (CPL) и загрузите их в предварительный просмотр сборки на сайте завода, не оформляя
+заказ.</p>
+<p><strong>Готово, если</strong> все детали стоят на своих местах и правильно повёрнуты.</p>
+<p><strong>В. «Надгробие» на бумаге, 10 мин.</strong> Найдите на своей плате с деталями <abbr title="Surface-Mount Device — деталь для поверхностного монтажа.">SMD</abbr> резистор размера
+0805, у которого одна площадка подключена к большой зоне сплошной медью, а другая — к тонкой
+дорожке. Исправьте это термобарьером (урок 7).</p>
+<p><strong>Г. Выпаивание.</strong> Попробуйте выпаять одну деталь со своей платы: хватает ли места для жала
+паяльника?</p>
+<p><strong>Автопроверка</strong> (<code>blinky555-smd</code>): файл координат со всеми деталями <abbr title="Surface-Mount Device — деталь для поверхностного монтажа.">SMD</abbr> и перечень элементов,
+как в уроке 11. Пайку, углы поворота в предварительном просмотре и термобарьеры проверьте
+сами.</p>
+<h3>Полезные приёмы</h3>
 <ul>
-<li>Паяйте от низких деталей к высоким.</li>
-<li>Флюс и тонкое жало решают больше, чем дорогой паяльник.</li>
-<li>Для <abbr title="Quad Flat No-leads — плоский корпус без выводов: контакты-площадки по четырём сторонам снизу.">QFN</abbr> без фена — вариант с длинными площадками (<code>_HandSoldering</code>) или другой корпус.</li>
-<li>Номер детали поставщика завода — в поле символа заранее (урок 26).</li>
-<li>Поворот в предпросмотре завода проверяйте у каждой микросхемы и диода.</li>
+<li>Паяйте детали от низких к высоким.</li>
+<li>Флюс и тонкое жало значат больше, чем дорогой паяльник.</li>
+<li>Для корпуса <abbr title="Quad Flat No-leads — плоский корпус без выводов: контакты-площадки по четырём сторонам снизу.">QFN</abbr> без паяльного фена выбирайте посадочное место с длинными площадками
+  (<code>_HandSoldering</code>) или другой корпус.</li>
+<li>Записывайте номер детали у поставщика завода в поле символа заранее (урок 26).</li>
+<li>Проверяйте угол поворота в предварительном просмотре завода у каждой микросхемы и каждого
+  диода.</li>
 </ul>
 <h3>Где источники расходятся</h3>
 <table>
 <thead>
 <tr>
 <th style="text-align: left;">Вопрос</th>
-<th style="text-align: left;">Одни</th>
-<th style="text-align: left;">Другие</th>
+<th style="text-align: left;">Одна точка зрения</th>
+<th style="text-align: left;">Другая точка зрения</th>
 <th style="text-align: left;">Как поступать</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">Мельче 0603 руками</td>
+<td style="text-align: left;">Пайка вручную деталей мельче 0603</td>
 <td style="text-align: left;">«Под микроскопом можно»</td>
-<td style="text-align: left;"><abbr title="University of Illinois Urbana-Champaign — Иллинойсский университет в Урбане-Шампейне (США).">UIUC</abbr>: 0603 — предел для новичка</td>
-<td style="text-align: left;">Учиться на 0805</td>
+<td style="text-align: left;"><abbr title="University of Illinois Urbana-Champaign — Иллинойсский университет в Урбане-Шампейне (США).">UIUC</abbr>: размер 0603 — предел для начинающего</td>
+<td style="text-align: left;">Учиться на размере 0805</td>
 </tr>
 <tr>
-<td style="text-align: left;">Реперы</td>
+<td style="text-align: left;">Реперные знаки</td>
 <td style="text-align: left;">Экономичная сборка <abbr title="Китайский завод печатных плат.">JLCPCB</abbr>: не нужны</td>
-<td style="text-align: left;">Стандартная: нужны</td>
+<td style="text-align: left;">Стандартная сборка: нужны</td>
 <td style="text-align: left;">Ставить</td>
 </tr>
 <tr>
-<td style="text-align: left;">Сплошное подключение площадки к полигону</td>
-<td style="text-align: left;">Лучше для тока и тепла</td>
+<td style="text-align: left;">Сплошное подключение площадки к зоне</td>
+<td style="text-align: left;">Лучше для тока и отвода тепла</td>
 <td style="text-align: left;">Мелкие детали встают «надгробием»</td>
-<td style="text-align: left;">Мелкие — термобарьер, силовые — сплошь</td>
+<td style="text-align: left;">Мелкие детали — через термобарьер, силовые — сплошной медью</td>
 </tr>
 </tbody>
 </table>
@@ -10906,13 +10929,13 @@ position files» и (по выбору) <abbr title="Do Not Populate — «не 
 <li>Почему мелкий резистор встаёт «надгробием»?</li>
 <li>Какие детали не попадут в файл координат «только <abbr title="Surface-Mount Device — деталь для поверхностного монтажа.">SMD</abbr>»?</li>
 <li>Что такое ступенчатый трафарет и когда он нужен?</li>
-<li>В каком порядке паять детали руками?</li>
-<li>Почему детали не ставят вплотную к краю платы для заводской сборки?</li>
+<li>В каком порядке паять детали вручную?</li>
+<li>Почему при сборке на заводе детали не ставят вплотную к краю платы?</li>
 </ol>
-<details class="answers"><summary>Показать ответы — сначала ответьте сами</summary><p>1 — площадки прогреваются неравномерно (разная медь вокруг). 2 — выводные и
-исключённые из файла координат. 3 — трафарет разной толщины для деталей сильно разного
-размера. 4 — от низких к высоким. 5 — край держит транспортёр автомата; иначе нужны
-технологические поля.</p>
+<details class="answers"><summary>Показать ответы — сначала ответьте сами</summary><p>1 — его площадки прогреваются неравномерно (вокруг них разное количество меди).
+2 — детали с выводами и детали, исключённые из файла координат. 3 — трафарет разной толщины для
+деталей, сильно различающихся по размеру. 4 — от низких к высоким. 5 — за край плату держит
+транспортёр автомата; иначе нужны технологические поля.</p>
 </details><h3>Если не получилось</h3>
 <table>
 <thead>
@@ -10926,232 +10949,238 @@ position files» и (по выбору) <abbr title="Do Not Populate — «не 
 <tr>
 <td style="text-align: left;">Перемычки припоя</td>
 <td style="text-align: left;">Много пасты, нет перемычки маски</td>
-<td style="text-align: left;">Меньше пасты, проверить маску</td>
+<td style="text-align: left;">Уменьшите количество пасты, проверьте маску</td>
 </tr>
 <tr>
-<td style="text-align: left;">Деталь встала боком</td>
-<td style="text-align: left;">Неравный прогрев площадок</td>
-<td style="text-align: left;">Термобарьер к полигону</td>
+<td style="text-align: left;">Деталь встала на торец</td>
+<td style="text-align: left;">Площадки прогрелись неравномерно</td>
+<td style="text-align: left;">Подключите площадку к зоне через термобарьер</td>
 </tr>
 <tr>
 <td style="text-align: left;">Файл координат пустой</td>
-<td style="text-align: left;">Нет <abbr title="Surface-Mount Device — деталь для поверхностного монтажа.">SMD</abbr>-деталей или не тот фильтр</td>
-<td style="text-align: left;">Тип посадочных мест, настройки выгрузки</td>
+<td style="text-align: left;">Нет деталей <abbr title="Surface-Mount Device — деталь для поверхностного монтажа.">SMD</abbr>, или выбран не тот фильтр</td>
+<td style="text-align: left;">Проверьте тип посадочных мест и настройки выгрузки</td>
 </tr>
 <tr>
-<td style="text-align: left;">Деталь повёрнута у завода</td>
-<td style="text-align: left;">Разный ноль поворота</td>
-<td style="text-align: left;">Исправить в просмотре завода</td>
+<td style="text-align: left;">Завод показывает деталь повёрнутой</td>
+<td style="text-align: left;">Разный нулевой угол поворота</td>
+<td style="text-align: left;">Исправьте поворот в просмотрщике завода</td>
 </tr>
 </tbody>
 </table>
 <p><strong>Материалы.</strong> <abbr title="Printed Circuit Board — печатная плата.">PCB</abbr> Editor manual 10.0: Component placement files; <abbr title="KiCad Library Convention — правила оформления библиотек KiCad.">KLC</abbr> F6.1, F6.3; <abbr title="Китайский завод печатных плат.">JLCPCB</abbr> <abbr title="Printed Circuit Board — печатная плата.">PCB</abbr>
-Assembly Capabilities (https://jlcpcb.com/capabilities/pcb-assembly-capabilities); контрольный список
-<abbr title="University of Illinois Urbana-Champaign — Иллинойсский университет в Урбане-Шампейне (США).">UIUC</abbr> ECE445.</p></article>
-<article id="lesson-35" class="sec" data-kind="lesson"><p class="crumb">Часть 5. От файлов к живой плате</p><h2>Урок 35. Запуск и отладка платы</h2><details class="abbr-box"><summary>Сокращения в этом уроке: ТЗ, МК, UIUC, VIN, GND, VOUT</summary><dl><dt>ТЗ</dt><dd>Техническое задание.</dd><dt>МК</dt><dd>Микроконтроллер.</dd><dt>UIUC</dt><dd>University of Illinois Urbana-Champaign — Иллинойсский университет в Урбане-Шампейне (США).</dd><dt>VIN</dt><dd>Voltage Input — входное напряжение.</dd><dt>GND</dt><dd>Ground — земля, общий провод.</dd><dt>VOUT</dt><dd>Voltage Output — выходное напряжение.</dd></dl><p class="abbr-more">Подробные объяснения — в <a href="#glossary">словаре терминов и сокращений</a>.</p></details><p><strong>Зачем.</strong> Первое включение новой платы — момент, когда легко сжечь и плату, и
-лабораторный блок. Если включать по шагам, неисправность найдётся до того, как что-то
-сгорит, и будет ясно, где она.</p>
-<p><strong>Что узнаете:</strong> порядок первого включения; что мерить и чем; как искать неисправность;
-как записывать результат.</p>
+Assembly Capabilities (https://jlcpcb.com/capabilities/pcb-assembly-capabilities); контрольный
+список <abbr title="University of Illinois Urbana-Champaign — Иллинойсский университет в Урбане-Шампейне (США).">UIUC</abbr> ECE445.</p></article>
+<article id="lesson-35" class="sec" data-kind="lesson"><p class="crumb">Часть 5. От файлов к живой плате</p><h2>Урок 35. Запуск и отладка платы</h2><details class="abbr-box"><summary>Сокращения в этом уроке: ТЗ, UIUC, VIN, GND, VOUT</summary><dl><dt>ТЗ</dt><dd>Техническое задание.</dd><dt>UIUC</dt><dd>University of Illinois Urbana-Champaign — Иллинойсский университет в Урбане-Шампейне (США).</dd><dt>VIN</dt><dd>Voltage Input — входное напряжение.</dd><dt>GND</dt><dd>Ground — земля, общий провод.</dd><dt>VOUT</dt><dd>Voltage Output — выходное напряжение.</dd></dl><p class="abbr-more">Подробные объяснения — в <a href="#glossary">словаре терминов и сокращений</a>.</p></details><p><strong>Зачем.</strong> При первом включении новой платы легко сжечь и саму плату, и лабораторный блок
+питания. Если включать плату по шагам, неисправность обнаружится раньше, чем что-нибудь
+сгорит, и будет понятно, где её искать.</p>
+<p><strong>Что вы узнаете:</strong> в каком порядке включать плату впервые; что и чем измерять; как искать
+неисправность; как записывать результаты.</p>
 <h3>Коротко о главном</h3>
-<p><strong>Порядок первого включения</strong> (по <abbr title="Техническое задание.">ТЗ</abbr> и контрольным точкам — уроки 0.3, 19):</p>
+<p><strong>Порядок первого включения</strong> (по <abbr title="Техническое задание.">ТЗ</abbr> и контрольным точкам — уроки 0.3 и 19):</p>
 <table>
 <thead>
 <tr>
 <th style="text-align: left;">Шаг</th>
 <th style="text-align: left;">Что делать</th>
-<th style="text-align: left;">Что должно быть</th>
+<th style="text-align: left;">Какой должен быть результат</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: left;">1. Осмотр</td>
-<td style="text-align: left;">Лупа: перемычки припоя, полярность, повороты, непропаи</td>
-<td style="text-align: left;">Чисто</td>
+<td style="text-align: left;">Осмотреть плату через лупу: перемычки припоя, полярность и повороты деталей, непропаянные выводы</td>
+<td style="text-align: left;">Замечаний нет</td>
 </tr>
 <tr>
-<td style="text-align: left;">2. Без питания</td>
-<td style="text-align: left;">Мультиметр: сопротивление каждой шины питания на землю</td>
+<td style="text-align: left;">2. Проверка без питания</td>
+<td style="text-align: left;">Измерить мультиметром сопротивление каждой цепи питания относительно земли</td>
 <td style="text-align: left;">Не ноль (и не единицы ом)</td>
 </tr>
 <tr>
 <td style="text-align: left;">3. Питание с ограничением тока</td>
-<td style="text-align: left;">Лабораторный блок, ток ограничить чуть выше ожидаемого</td>
-<td style="text-align: left;">Ток — как в расчёте <abbr title="Техническое задание.">ТЗ</abbr></td>
+<td style="text-align: left;">Включить лабораторный блок питания, ограничив ток чуть выше ожидаемого</td>
+<td style="text-align: left;">Ток соответствует расчёту из <abbr title="Техническое задание.">ТЗ</abbr></td>
 </tr>
 <tr>
 <td style="text-align: left;">4. Напряжения</td>
-<td style="text-align: left;">Каждая шина на контрольной точке</td>
-<td style="text-align: left;">В допуске <abbr title="Техническое задание.">ТЗ</abbr></td>
+<td style="text-align: left;">Измерить напряжение каждой цепи питания на контрольной точке</td>
+<td style="text-align: left;">В пределах допуска из <abbr title="Техническое задание.">ТЗ</abbr></td>
 </tr>
 <tr>
-<td style="text-align: left;">5. По узлам</td>
-<td style="text-align: left;">Включать и проверять узел за узлом: питание → <abbr title="Микроконтроллер.">МК</abbr> → периферия → силовая часть</td>
-<td style="text-align: left;">Каждый узел по своему критерию</td>
+<td style="text-align: left;">5. Проверка по узлам</td>
+<td style="text-align: left;">Включать и проверять узлы по очереди: питание → микроконтроллер → остальные узлы → силовая часть</td>
+<td style="text-align: left;">Каждый узел соответствует своему критерию</td>
 </tr>
 <tr>
-<td style="text-align: left;">6. Функция</td>
-<td style="text-align: left;">Проверки из <abbr title="Техническое задание.">ТЗ</abbr> («как проверить»)</td>
-<td style="text-align: left;">Все пункты <abbr title="Техническое задание.">ТЗ</abbr></td>
+<td style="text-align: left;">6. Проверка работы</td>
+<td style="text-align: left;">Выполнить проверки из <abbr title="Техническое задание.">ТЗ</abbr> (столбец «как проверить»)</td>
+<td style="text-align: left;">Выполнены все пункты <abbr title="Техническое задание.">ТЗ</abbr></td>
 </tr>
 <tr>
 <td style="text-align: left;">7. Запись</td>
-<td style="text-align: left;">Протокол: что мерили, чем, что получили</td>
-<td style="text-align: left;">Протокол в папке проекта</td>
+<td style="text-align: left;">Составить протокол: что измеряли, каким прибором, что получили</td>
+<td style="text-align: left;">Протокол лежит в папке проекта</td>
 </tr>
 </tbody>
 </table>
-<p>Контрольный список <abbr title="University of Illinois Urbana-Champaign — Иллинойсский университет в Урбане-Шампейне (США).">UIUC</abbr> прямо советует предусмотреть на плате простой способ подать питание от
-лабораторного блока — ради ограничения тока при первом включении, и контрольные точки на
-ключевых узлах.</p>
-<p><strong>Ограничение тока — главный инструмент.</strong> Короткое замыкание на шине при ограничении
-50–100 мА ничего не сожжёт, а блок покажет «упор» в предел. Поднимайте предел только
-когда ток в норме.</p>
+<p>Контрольный список Иллинойсского университета (<abbr title="University of Illinois Urbana-Champaign — Иллинойсский университет в Урбане-Шампейне (США).">UIUC</abbr>) прямо советует предусмотреть на плате
+простой способ подать питание от лабораторного блока (чтобы при первом включении можно было
+ограничить ток) и контрольные точки на ключевых узлах.</p>
+<p><strong>Ограничение тока — главный инструмент.</strong> Если ток ограничен на уровне 50–100 мА, короткое
+замыкание в цепи питания ничего не сожжёт, а блок питания покажет, что ток упёрся в предел.
+Повышайте предел, только когда ток в норме.</p>
 <p><strong>Поиск неисправности:</strong></p>
 <table>
 <thead>
 <tr>
 <th style="text-align: left;">Признак</th>
-<th style="text-align: left;">Где искать</th>
+<th style="text-align: left;">Где искать причину</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">Ток упёрся в предел сразу</td>
-<td style="text-align: left;">Замыкание шины: перемычка припоя, перевёрнутый электролит или диод, неверный посадочное место</td>
+<td style="text-align: left;">Ток сразу упёрся в предел</td>
+<td style="text-align: left;">Замыкание в цепи питания: перемычка припоя, электролитический конденсатор или диод, установленный наоборот, неверное посадочное место</td>
 </tr>
 <tr>
-<td style="text-align: left;">Напряжение шины занижено</td>
-<td style="text-align: left;">Перегрузка, стабилизатор в тепловой защите (урок 37)</td>
+<td style="text-align: left;">Напряжение питания занижено</td>
+<td style="text-align: left;">Перегрузка, стабилизатор перешёл в режим тепловой защиты (урок 37)</td>
 </tr>
 <tr>
-<td style="text-align: left;">Деталь горячая</td>
-<td style="text-align: left;">Перевёрнута, замыкание выхода, не тот номинал</td>
+<td style="text-align: left;">Деталь сильно нагревается</td>
+<td style="text-align: left;">Установлена наоборот, замкнут выход, неверный номинал</td>
 </tr>
 <tr>
-<td style="text-align: left;">Узел «молчит»</td>
-<td style="text-align: left;">Нет питания у вывода, не тот вывод (символ ≠ посадочное место, уроки 3, 23)</td>
+<td style="text-align: left;">Узел не работает</td>
+<td style="text-align: left;">Нет питания на выводе, перепутаны выводы (символ не соответствует посадочному месту, уроки 3 и 23)</td>
 </tr>
 <tr>
-<td style="text-align: left;">Работает, но «странно»</td>
-<td style="text-align: left;">Земля и развязка (уроки 9, 10), такт, сброс</td>
+<td style="text-align: left;">Плата работает, но «странно»</td>
+<td style="text-align: left;">Земля и развязка (уроки 9 и 10), тактовый сигнал, сброс</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Измерения:</strong> щуп осциллографа с короткой земляной пружиной на контрольную точку и землю
-рядом — длинный провод земли щупа сам ловит помехи и показывает несуществующий звон.</p>
-<p><strong>Приборы для запуска</strong> (из паспорта стенда курса — урок 0.3 и проекты):</p>
+<p><strong>Измерения:</strong> подключайте щуп осциллографа к контрольной точке, а его земляной вывод — к
+ближайшей точке земли, используя короткую пружину. Длинный земляной провод щупа сам принимает
+помехи и показывает колебания (звон), которых на самом деле нет.</p>
+<p><strong>Приборы для запуска</strong> (из перечня оборудования, использованного в курсе — урок 0.3 и
+проекты):</p>
 <table>
 <thead>
 <tr>
 <th style="text-align: left;">Прибор</th>
-<th style="text-align: left;">Для чего на запуске</th>
+<th style="text-align: left;">Для чего нужен при запуске</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">Лабораторный блок с ограничением тока</td>
+<td style="text-align: left;">Лабораторный блок питания с ограничением тока</td>
 <td style="text-align: left;">Безопасное первое включение</td>
 </tr>
 <tr>
 <td style="text-align: left;">Мультиметр</td>
-<td style="text-align: left;">Сопротивления шин, напряжения, ток</td>
+<td style="text-align: left;">Измерение сопротивления цепей питания, напряжений и тока</td>
 </tr>
 <tr>
 <td style="text-align: left;">Осциллограф</td>
-<td style="text-align: left;">Фронты, звон, такт, узел SW</td>
+<td style="text-align: left;">Фронты сигналов, звон, тактовый сигнал, узел SW</td>
 </tr>
 <tr>
 <td style="text-align: left;">Термопара или тепловизор</td>
-<td style="text-align: left;">Нагрев деталей (урок 37)</td>
+<td style="text-align: left;">Измерение нагрева деталей (урок 37)</td>
 </tr>
 <tr>
 <td style="text-align: left;">Лупа или микроскоп</td>
-<td style="text-align: left;">Пайка, перемычки, полярность</td>
+<td style="text-align: left;">Проверка пайки, перемычек, полярности</td>
 </tr>
 </tbody>
 </table>
 <h3>Пример: протокол запуска проекта 4</h3>
-<p>Преобразователь 12 → 5 В (проект 4). Ожидаемые числа — из <abbr title="Техническое задание.">ТЗ</abbr> и технического описания:</p>
+<p>Преобразователь напряжения 12 → 5 В (проект 4). Ожидаемые значения взяты из <abbr title="Техническое задание.">ТЗ</abbr> и
+технического описания:</p>
 <table>
 <thead>
 <tr>
 <th style="text-align: left;">Шаг</th>
-<th style="text-align: left;">Ожидание</th>
+<th style="text-align: left;">Ожидаемый результат</th>
 <th style="text-align: left;">Как проверить</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: left;">Сопротивление <abbr title="Voltage Input — входное напряжение.">VIN</abbr>–<abbr title="Ground — земля, общий провод.">GND</abbr></td>
-<td style="text-align: left;">Не короткое</td>
+<td style="text-align: left;">Нет короткого замыкания</td>
 <td style="text-align: left;">Мультиметр</td>
 </tr>
 <tr>
-<td style="text-align: left;"><abbr title="Voltage Input — входное напряжение.">VIN</abbr> 12 В, ограничение 0.3 А, без нагрузки</td>
-<td style="text-align: left;">Ток — единицы мА (холостой ход)</td>
-<td style="text-align: left;">Индикатор блока</td>
+<td style="text-align: left;"><abbr title="Voltage Input — входное напряжение.">VIN</abbr> = 12 В, ограничение тока 0,3 А, без нагрузки</td>
+<td style="text-align: left;">Ток — единицы миллиампер (ток холостого хода)</td>
+<td style="text-align: left;">Индикатор блока питания</td>
 </tr>
 <tr>
 <td style="text-align: left;"><abbr title="Voltage Output — выходное напряжение.">VOUT</abbr></td>
-<td style="text-align: left;">5.02 В ± 2 % (делитель 100 к / 24.9 к, VFB = 1 В)</td>
+<td style="text-align: left;">5,02 В ± 2 % (делитель 100 кОм / 24,9 кОм, VFB = 1 В)</td>
 <td style="text-align: left;">Мультиметр на контрольной точке</td>
 </tr>
 <tr>
 <td style="text-align: left;">SW</td>
-<td style="text-align: left;">Прямоугольник около 400 кГц</td>
-<td style="text-align: left;">Осциллограф, пружина на землю</td>
+<td style="text-align: left;">Прямоугольные импульсы с частотой около 400 кГц</td>
+<td style="text-align: left;">Осциллограф, земляная пружина щупа</td>
 </tr>
 <tr>
-<td style="text-align: left;">Нагрузка 2.5 Ом (2 А), ограничение 2.5 А</td>
-<td style="text-align: left;"><abbr title="Voltage Output — выходное напряжение.">VOUT</abbr> держится, корпус тёплый</td>
+<td style="text-align: left;">Нагрузка 2,5 Ом (ток 2 А), ограничение тока 2,5 А</td>
+<td style="text-align: left;">Напряжение <abbr title="Voltage Output — выходное напряжение.">VOUT</abbr> не снижается, корпус микросхемы тёплый</td>
 <td style="text-align: left;">Мультиметр, термометр</td>
 </tr>
 </tbody>
 </table>
-<p>Если на втором шаге ток упёрся в 0.3 А — <strong>остановиться</strong>: ищем замыкание по таблице выше,
-нагрузку не подключаем.</p>
+<p>Если на втором шаге ток упёрся в 0,3 А, нужно <strong>остановиться</strong>: ищите замыкание по таблице
+выше и не подключайте нагрузку.</p>
 <h3>Практика</h3>
-<p><strong>А. Запуск проекта 1, 20 мин.</strong> По порядку из таблицы: осмотр, сопротивление, питание с
-ограничением 50 мА, напряжения, функция (частота мигания).</p>
+<p><strong>А. Запуск проекта 1, 20 мин.</strong> Выполните шаги по порядку из таблицы: осмотр, измерение
+сопротивления, подача питания с ограничением тока 50 мА, измерение напряжений, проверка работы
+(частоты мигания).</p>
 <p><strong>Готово, если</strong> протокол заполнен по каждому шагу.</p>
-<p><strong>Б. Протокол, 15 мин.</strong> Сделайте шаблон протокола запуска (<code>ZAPUSK.md</code>) и положите в
-шаблон проекта (урок 21).</p>
-<p><strong>В. Учебная неисправность, 20 мин.</strong> Попросите кого-нибудь «сломать» вашу плату (впаять
-светодиод наоборот или снять резистор) и найдите неисправность по таблице признаков.</p>
-<p><strong>Готово, если</strong> нашли по признакам, а не перебором.</p>
-<p><strong>Г. Щуп.</strong> Посмотрите фронт выхода NE555 осциллографом с длинным проводом земли щупа и с
-короткой пружиной. Сравните.</p>
-<p><strong>Автопроверка</strong> (<code>blinky555</code>): протокол <code>ZAPUSK.md</code> в папке проекта (со строками о питании и функции); задание Б — <code>ZAPUSK.md</code> в шаблоне <code>zavod-2sloya</code>.</p>
-<h3>Приёмы</h3>
+<p><strong>Б. Шаблон протокола, 15 мин.</strong> Составьте шаблон протокола запуска (файл <code>ZAPUSK.md</code>) и
+положите его в свой шаблон проекта (урок 21).</p>
+<p><strong>В. Учебная неисправность, 20 мин.</strong> Попросите кого-нибудь внести в вашу плату неисправность
+(например, впаять светодиод наоборот или снять резистор) и найдите её по таблице признаков.</p>
+<p><strong>Готово, если</strong> неисправность найдена по признакам, а не перебором всех деталей.</p>
+<p><strong>Г. Щуп.</strong> Посмотрите на фронт выходного сигнала NE555 осциллографом, подключив земляной
+вывод щупа сначала длинным проводом, а затем короткой пружиной. Сравните.</p>
+<p><strong>Автопроверка</strong> (<code>blinky555</code>): протокол <code>ZAPUSK.md</code> в папке проекта (со строками о питании и
+о проверке работы); для задания Б — файл <code>ZAPUSK.md</code> в шаблоне <code>zavod-2sloya</code>.</p>
+<h3>Полезные приёмы</h3>
 <ul>
-<li>Перед питанием — фото платы с двух сторон: если что-то сгорит, будет видно, что было.</li>
-<li>Первое включение — без нагрузки и без кабелей к другим устройствам.</li>
-<li>Один шаг — одна проверка: включили узел, проверили, записали.</li>
-<li>Держите под рукой схему с напряжениями на контрольных точках.</li>
-<li>Неисправность всегда сначала ищите в «своём» (пайка, полярность), потом в «чужом»
-  (деталь).</li>
+<li>Перед подачей питания сфотографируйте плату с обеих сторон: если что-то сгорит, будет видно,
+  как было раньше.</li>
+<li>При первом включении не подключайте нагрузку и кабели к другим устройствам.</li>
+<li>Один шаг — одна проверка: включили узел, проверили, записали результат.</li>
+<li>Держите под рукой схему с ожидаемыми напряжениями на контрольных точках.</li>
+<li>Неисправность всегда ищите сначала в собственной работе (пайка, полярность), а потом — в
+  деталях.</li>
 </ul>
 <h3>Где источники расходятся</h3>
 <table>
 <thead>
 <tr>
 <th style="text-align: left;">Вопрос</th>
-<th style="text-align: left;">Одни</th>
-<th style="text-align: left;">Другие</th>
+<th style="text-align: left;">Одна точка зрения</th>
+<th style="text-align: left;">Другая точка зрения</th>
 <th style="text-align: left;">Как поступать</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">Сразу всё или по узлам</td>
-<td style="text-align: left;">«Включу — посмотрю»</td>
-<td style="text-align: left;">Вузовские курсы: по шагам, с ограничением тока</td>
+<td style="text-align: left;">Включать всё сразу или по узлам</td>
+<td style="text-align: left;">«Включу и посмотрю»</td>
+<td style="text-align: left;">Университетские курсы: по шагам, с ограничением тока</td>
 <td style="text-align: left;">По шагам</td>
 </tr>
 <tr>
 <td style="text-align: left;">Нужны ли контрольные точки</td>
-<td style="text-align: left;">«Щупом и так подлезу»</td>
+<td style="text-align: left;">«Щупом и так дотянусь»</td>
 <td style="text-align: left;"><abbr title="University of Illinois Urbana-Champaign — Иллинойсский университет в Урбане-Шампейне (США).">UIUC</abbr>: ставить на ключевые узлы</td>
 <td style="text-align: left;">Ставить</td>
 </tr>
@@ -11166,14 +11195,14 @@ Assembly Capabilities (https://jlcpcb.com/capabilities/pcb-assembly-capabilities
 <h3>Проверьте себя</h3>
 <ol>
 <li>Зачем ограничивать ток при первом включении?</li>
-<li>Что значит, если ток упёрся в предел сразу?</li>
-<li>Почему длинный провод земли щупа портит измерение?</li>
+<li>Что означает, если ток сразу упёрся в предел?</li>
+<li>Почему длинный земляной провод щупа искажает измерение?</li>
 <li>В каком порядке проверять узлы?</li>
-<li>Где взять ожидаемые числа?</li>
+<li>Где взять ожидаемые значения?</li>
 </ol>
-<details class="answers"><summary>Показать ответы — сначала ответьте сами</summary><p>1 — замыкание ничего не сожжёт. 2 — замыкание на шине. 3 — он сам ловит помехи
-и даёт ложный звон. 4 — питание, <abbr title="Микроконтроллер.">МК</abbr>, периферия, силовая часть. 5 — из <abbr title="Техническое задание.">ТЗ</abbr>, расчётов и
-технических описаний.</p>
+<details class="answers"><summary>Показать ответы — сначала ответьте сами</summary><p>1 — чтобы короткое замыкание ничего не сожгло. 2 — замыкание в цепи питания.
+3 — он сам принимает помехи и показывает ложный звон. 4 — питание, микроконтроллер,
+остальные узлы, силовая часть. 5 — из <abbr title="Техническое задание.">ТЗ</abbr>, расчётов и технических описаний.</p>
 </details><h3>Если не получилось</h3>
 <table>
 <thead>
@@ -11185,37 +11214,41 @@ Assembly Capabilities (https://jlcpcb.com/capabilities/pcb-assembly-capabilities
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">Блок в ограничении</td>
-<td style="text-align: left;">Замыкание</td>
-<td style="text-align: left;">Отключить, искать по таблице</td>
+<td style="text-align: left;">Блок питания работает в режиме ограничения тока</td>
+<td style="text-align: left;">Короткое замыкание</td>
+<td style="text-align: left;">Отключите питание и ищите неисправность по таблице</td>
 </tr>
 <tr>
 <td style="text-align: left;">Ничего не происходит</td>
-<td style="text-align: left;">Нет питания у узла</td>
-<td style="text-align: left;">Мерить у выводов, а не только на разъёме</td>
+<td style="text-align: left;">На узел не поступает питание</td>
+<td style="text-align: left;">Измеряйте напряжение у выводов микросхем, а не только на разъёме</td>
 </tr>
 <tr>
-<td style="text-align: left;">Плата работает «через раз»</td>
-<td style="text-align: left;">Холодная пайка, развязка</td>
-<td style="text-align: left;">Пропаять, проверить развязку</td>
+<td style="text-align: left;">Плата работает не каждый раз</td>
+<td style="text-align: left;">Непропаянные выводы, плохая развязка</td>
+<td style="text-align: left;">Пропаяйте выводы, проверьте развязку</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Материалы.</strong> Контрольный список <abbr title="University of Illinois Urbana-Champaign — Иллинойсский университет в Урбане-Шампейне (США).">UIUC</abbr> ECE445; разделы «Проверка железа» проектов 1–7 курса;
-<a href="#m-review">«Проверка, когда проверяющий не эксперт»</a>, уровень L4.</p></article>
-<article id="lesson-36" class="sec" data-kind="lesson"><p class="crumb">Часть 5. От файлов к живой плате</p><h2>Урок 36. ЭМС: глубже, корпус, кабели, защита</h2><details class="abbr-box"><summary>Сокращения в этом уроке: МК, TI, ЭМС, TVS, USB, УКВ</summary><dl><dt>МК</dt><dd>Микроконтроллер.</dd><dt>TI</dt><dd>Texas Instruments — американская компания, производитель микросхем.</dd><dt>ЭМС</dt><dd>Электромагнитная совместимость.</dd><dt>TVS</dt><dd>Transient Voltage Suppressor — ограничитель импульсных перенапряжений (супрессор).</dd><dt>USB</dt><dd>Universal Serial Bus — универсальная последовательная шина.</dd><dt>УКВ</dt><dd>Ультракороткие волны — радиоволны короче 10 м, то есть частотой выше 30 МГц.</dd></dl><p class="abbr-more">Подробные объяснения — в <a href="#glossary">словаре терминов и сокращений</a>.</p></details><p><strong>Зачем.</strong> Устройство в корпусе с кабелями ведёт себя иначе, чем плата на столе: кабели
-излучают и принимают, разряд статики при касании разъёма сбрасывает <abbr title="Микроконтроллер.">МК</abbr>. Урок 19 дал
-основы, здесь — система целиком.</p>
-<p><strong>Что узнаете:</strong> пути помехи; от чего зависят гармоники; экран и корпус; кабели и
-разъёмы; разряд статики.</p>
+<p><strong>Материалы.</strong> Контрольный список <abbr title="University of Illinois Urbana-Champaign — Иллинойсский университет в Урбане-Шампейне (США).">UIUC</abbr> ECE445; разделы «Проверка собранной платы» проектов 1–7
+курса; <a href="#m-review">«Проверка, когда проверяющий не эксперт»</a>, уровень L4.</p></article>
+<article id="lesson-36" class="sec" data-kind="lesson"><p class="crumb">Часть 5. От файлов к живой плате</p><h2>Урок 36. ЭМС: глубже, корпус, кабели, защита</h2><details class="abbr-box"><summary>Сокращения в этом уроке: ЭМС, TI, TVS, USB, УКВ</summary><dl><dt>ЭМС</dt><dd>Электромагнитная совместимость.</dd><dt>TI</dt><dd>Texas Instruments — американская компания, производитель микросхем.</dd><dt>TVS</dt><dd>Transient Voltage Suppressor — ограничитель импульсных перенапряжений (супрессор).</dd><dt>USB</dt><dd>Universal Serial Bus — универсальная последовательная шина.</dd><dt>УКВ</dt><dd>Ультракороткие волны — радиоволны короче 10 м, то есть частотой выше 30 МГц.</dd></dl><p class="abbr-more">Подробные объяснения — в <a href="#glossary">словаре терминов и сокращений</a>.</p></details><p><strong>Зачем.</strong> Устройство в корпусе с подключёнными кабелями ведёт себя иначе, чем плата на столе:
+кабели излучают и принимают помехи, а разряд статического электричества при прикосновении к
+разъёму сбрасывает микроконтроллер. Урок 19 дал основы электромагнитной совместимости (<abbr title="Электромагнитная совместимость.">ЭМС</abbr>), а
+здесь рассматривается устройство целиком.</p>
+<p><strong>Что вы узнаете:</strong> какими путями распространяются помехи; от чего зависят высокочастотные
+составляющие сигнала (гармоники); как работают экран и корпус; как обращаться с кабелями и
+разъёмами; как защититься от разряда статического электричества.</p>
 <h3>Коротко о главном</h3>
-<p><strong>Модель помехи</strong> (<abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SCAA082): источник → путь связи → приёмник. Каждое устройство и
-источник, и приёмник. Пути связи: ёмкостный, индуктивный, гальванический (общий участок
-проводника) и излучение. Обычно работают несколько сразу.</p>
-<p><strong>Гармоники зависят от фронта</strong> (<abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SCAA082): чем короче фронт, тем сильнее высокие
-гармоники. Для такта 100 МГц существенны 3-я и 5-я гармоники — до 500 МГц. Значит, первый
-приём <abbr title="Электромагнитная совместимость.">ЭМС</abbr> — <strong>не делать фронты быстрее, чем нужно</strong> (<abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SZZA009).</p>
-<p><strong>Корпус и экран</strong> (<abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SZZA009, разд. 3):</p>
+<p><strong>Модель помехи</strong> (документ <abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SCAA082): источник → путь связи → приёмник. Каждое устройство
+бывает и источником, и приёмником помех. Пути связи бывают ёмкостными (через электрическое
+поле), индуктивными (через магнитное поле), гальваническими (через общий участок проводника) и
+через излучение. Обычно действуют несколько путей сразу.</p>
+<p><strong>Гармоники зависят от фронта</strong> (документ <abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SCAA082): чем короче фронт сигнала, тем сильнее
+его высокочастотные гармоники. Для тактового сигнала 100 МГц существенны 3-я и 5-я гармоники —
+до 500 МГц. Поэтому первый приём <abbr title="Электромагнитная совместимость.">ЭМС</abbr> — <strong>не делать фронты быстрее, чем нужно</strong> (документ <abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr>
+SZZA009).</p>
+<p><strong>Корпус и экран</strong> (документ <abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SZZA009, разд. 3):</p>
 <table>
 <thead>
 <tr>
@@ -11225,44 +11258,46 @@ Assembly Capabilities (https://jlcpcb.com/capabilities/pcb-assembly-capabilities
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">Сначала снизить помехи на плате, потом экранировать</td>
-<td style="text-align: left;">Экран — не замена хорошей разводки</td>
+<td style="text-align: left;">Сначала уменьшают помехи на плате, а затем экранируют</td>
+<td style="text-align: left;">Экран не заменяет хорошую разводку</td>
 </tr>
 <tr>
 <td style="text-align: left;">Помехи выходят через кабели, щели и отверстия</td>
-<td style="text-align: left;">Металл сам по себе держит поле</td>
+<td style="text-align: left;">Сплошной металл сам по себе удерживает поле</td>
 </tr>
 <tr>
-<td style="text-align: left;">Щель в корпусе — антенна; не длиннее 4 дюймов (10 см)</td>
+<td style="text-align: left;">Щель в корпусе работает как антенна; её длина — не больше 4 дюймов (10 см)</td>
 <td style="text-align: left;">Длинные щели хорошо излучают</td>
 </tr>
 <tr>
-<td style="text-align: left;">Для вентиляции — маленькие круглые отверстия, а не прорези</td>
+<td style="text-align: left;">Вентиляцию делают маленькими круглыми отверстиями, а не прорезями</td>
 <td style="text-align: left;">Прорезь — щелевая антенна</td>
 </tr>
 <tr>
-<td style="text-align: left;">Части корпуса — с надёжным контактом (выштамповки, пальцы)</td>
-<td style="text-align: left;">Шов без контакта — щель</td>
+<td style="text-align: left;">Части корпуса соединяют с надёжным контактом (выштамповками, контактными лепестками)</td>
+<td style="text-align: left;">Шов без контакта — это щель</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Кабели и разъёмы</strong> (<abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SZZA009, разд. 2.5, 3.3): на каждом проводе, выходящем из корпуса,
-— конденсатор около 470 пФ (меньше 1000 пФ) на землю корпуса у разъёма; земля этих
-конденсаторов — широкая, к корпусу двумя винтами и больше; земляных проводов в кабеле —
-по уроку 19.</p>
-<p><strong>Разряд статики (ESD)</strong> приходит через разъёмы и корпус. Его надо увести на землю
-корпуса у самого разъёма: конденсаторы (выше) и защитные диоды (<abbr title="Transient Voltage Suppressor — ограничитель импульсных перенапряжений (супрессор).">TVS</abbr>) у разъёма, короткий
-путь на землю — до того, как разряд дойдёт до микросхемы.</p>
-<p><strong>Две платы в одном корпусе</strong> (<abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SZZA009, разд. 2.5): между платами обычно один провод
-земли, и весь обратный ток высоких частот идёт по нему. Если его сопротивление на высокой
-частоте велико, часть энергии «возвращается» излучением. Решение — больше земляных
-проводов в межплатном кабеле, а лучше жёсткая металлическая стойка между платами, которая
-служит и креплением, и возвратом.</p>
-<p><strong>Синфазная и дифференциальная помеха</strong> (там же): дифференциальная — полезный сигнал и его
-возврат, её уменьшают малыми петлями и витыми парами. Синфазная — когда весь кабель
-целиком «качается» относительно земли из-за общего участка на плате; её лечат на плате
-(убрать общий участок) или ферритовым кольцом на весь кабель.</p>
-<h3>Пример: такт 100 МГц и мигалка</h3>
+<p><strong>Кабели и разъёмы</strong> (документ <abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SZZA009, разд. 2.5 и 3.3): на каждом проводе, выходящем из
+корпуса, у разъёма ставят конденсатор около 470 пФ (меньше 1000 пФ) на землю корпуса; землю этих
+конденсаторов подключают к корпусу широкой медью и двумя винтами или больше; число земляных
+проводов в кабеле — по уроку 19.</p>
+<p><strong>Разряд статического электричества</strong> (ESD, Electrostatic Discharge — электростатический
+разряд) попадает в устройство через разъёмы и корпус. Его нужно отвести на землю корпуса у
+самого разъёма: конденсаторами (см. выше) и защитными диодами (супрессорами, <abbr title="Transient Voltage Suppressor — ограничитель импульсных перенапряжений (супрессор).">TVS</abbr> — Transient
+Voltage Suppressor) у разъёма, с коротким путём на землю — до того, как разряд дойдёт до
+микросхемы.</p>
+<p><strong>Две платы в одном корпусе</strong> (документ <abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SZZA009, разд. 2.5). Между платами обычно проходит
+один провод земли, и весь высокочастотный обратный ток идёт по нему. Если сопротивление этого
+провода на высокой частоте велико, часть энергии «возвращается» излучением. Решение — больше
+земляных проводов в соединительном кабеле, а лучше жёсткая металлическая стойка между платами,
+которая служит и креплением, и путём для обратного тока.</p>
+<p><strong>Дифференциальная и синфазная помехи</strong> (там же). Дифференциальная помеха — это сам полезный
+сигнал и его обратный ток; её уменьшают малыми петлями и витыми парами. Синфазная помеха
+возникает, когда весь кабель целиком «колеблется» относительно земли из-за общего участка на
+плате; её устраняют на плате (убирают общий участок) или ферритовым кольцом на весь кабель.</p>
+<h3>Пример: тактовый сигнал 100 МГц и мигалка</h3>
 <table>
 <thead>
 <tr>
@@ -11273,55 +11308,61 @@ Assembly Capabilities (https://jlcpcb.com/capabilities/pcb-assembly-capabilities
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">Такт по <abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SCAA082</td>
+<td style="text-align: left;">Тактовый сигнал из документа <abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SCAA082</td>
 <td style="text-align: right;">100 МГц</td>
-<td style="text-align: left;">Гармоники до 500 МГц: петли и опора критичны</td>
+<td style="text-align: left;">Гармоники до 500 МГц: петли и опорный слой критически важны</td>
 </tr>
 <tr>
 <td style="text-align: left;">Выход NE555 мигалки</td>
 <td style="text-align: right;">1 Гц</td>
-<td style="text-align: left;">Частота ничтожна, но фронт выхода быстрый — помеха идёт на каждом переключении</td>
+<td style="text-align: left;">Частота очень мала, но фронт выходного сигнала быстрый — помеха возникает при каждом переключении</td>
 </tr>
 </tbody>
 </table>
-<p>Мигалка не излучает непрерывно, но каждое переключение — короткий импульс тока. Поэтому
-даже на ней развязка у выводов питания (урок 10) — не формальность.</p>
+<p>Мигалка не излучает непрерывно, но каждое переключение создаёт короткий импульс тока. Поэтому
+даже на ней развязывающий конденсатор у выводов питания (урок 10) — не формальность.</p>
 <h3>Практика</h3>
-<p><strong>А. Аудит <abbr title="Электромагнитная совместимость.">ЭМС</abbr>, 30 мин.</strong> Для проекта 3 или 6 пройдите таблицу: петли быстрых токов,
-сплошная опора, фронты, кабели, разъёмы, путь разряда.</p>
+<p><strong>А. Проверка <abbr title="Электромагнитная совместимость.">ЭМС</abbr>, 30 мин.</strong> Для проекта 3 или 6 пройдите по пунктам: петли быстрых токов,
+сплошной опорный слой, фронты сигналов, кабели, разъёмы, путь тока разряда.</p>
 <p><strong>Готово, если</strong> по каждому пункту есть решение или обоснование.</p>
 <p><strong>Б. Защита разъёма, 20 мин.</strong> Добавьте к разъёму <abbr title="Universal Serial Bus — универсальная последовательная шина.">USB</abbr> проекта 3 защитные диоды (символ из
-библиотеки KiCad для защиты <abbr title="Universal Serial Bus — универсальная последовательная шина.">USB</abbr>) и конденсаторы на землю корпуса, разведите коротко.</p>
-<p><strong>Готово, если</strong> защита стоит у самого разъёма, путь на землю короткий и широкий.</p>
-<p><strong>В. Корпус, 15 мин.</strong> Для своего прибора решите: нужен ли металлический корпус, где будут
-отверстия, как соединятся части.</p>
-<p><strong>Г. Опыт с радиоприёмником.</strong> Поднесите средневолновый или <abbr title="Ультракороткие волны — радиоволны короче 10 м, то есть частотой выше 30 МГц.">УКВ</abbr>-приёмник к работающей плате
-проекта 4 и к плате, где развязка далеко. Сравните шум.</p>
-<p><strong>Автопроверка</strong> (<code>stm32min</code>): деталь из библиотеки <code>Power_Protection</code> (например, <code>USBLC6-2SC6</code>) на обеих линиях <abbr title="Universal Serial Bus — универсальная последовательная шина.">USB</abbr> и не дальше 10 мм от разъёма. Аудит <abbr title="Электромагнитная совместимость.">ЭМС</abbr> и решение по корпусу запишите сами.</p>
-<h3>Приёмы</h3>
+библиотеки KiCad для защиты линий <abbr title="Universal Serial Bus — универсальная последовательная шина.">USB</abbr>) и конденсаторы на землю корпуса и разведите их короткими
+дорожками.</p>
+<p><strong>Готово, если</strong> защита стоит у самого разъёма, а путь на землю короткий и широкий.</p>
+<p><strong>В. Корпус, 15 мин.</strong> Решите для своего устройства, нужен ли металлический корпус, где будут
+отверстия и как будут соединены его части.</p>
+<p><strong>Г. Опыт с радиоприёмником.</strong> Поднесите радиоприёмник средних волн или ультракоротких волн
+(<abbr title="Ультракороткие волны — радиоволны короче 10 м, то есть частотой выше 30 МГц.">УКВ</abbr>) к работающей плате проекта 4 и к плате, где развязывающий конденсатор стоит далеко.
+Сравните уровень шума.</p>
+<p><strong>Автопроверка</strong> (<code>stm32min</code>): деталь из библиотеки <code>Power_Protection</code> (например,
+<code>USBLC6-2SC6</code>) подключена к обеим линиям <abbr title="Universal Serial Bus — универсальная последовательная шина.">USB</abbr> и стоит не дальше 10 мм от разъёма. Результаты
+проверки <abbr title="Электромагнитная совместимость.">ЭМС</abbr> и решение по корпусу запишите сами.</p>
+<h3>Полезные приёмы</h3>
 <ul>
 <li>Самый дешёвый приём <abbr title="Электромагнитная совместимость.">ЭМС</abbr> — медленные фронты и короткие петли.</li>
-<li>Фильтры и защиту — у разъёма, а не «где осталось место».</li>
-<li>Землю корпуса и сигнальную землю соединяют продуманно — в одной точке у ввода питания
-  (<abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SZZA009 советует одну точку для стабилизатора, <abbr title="Микроконтроллер.">МК</abbr>, минуса батареи и корпуса).</li>
-<li>Перед испытаниями на заводе проверьте сами: приёмник, ближнепольный щуп, анализатор.</li>
-<li>Каждое изменение для <abbr title="Электромагнитная совместимость.">ЭМС</abbr> проверяйте измерением, а не верой.</li>
+<li>Ставьте фильтры и защиту у разъёма, а не там, где осталось место.</li>
+<li>Соединяйте землю корпуса и землю схемы обдуманно — в одной точке у входа питания (документ <abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr>
+  SZZA009 советует соединять в одной точке стабилизатор, микроконтроллер, минус батареи и
+  корпус).</li>
+<li>Перед испытаниями в лаборатории проверьте устройство сами: радиоприёмником, щупом для
+  измерения ближнего поля, анализатором спектра.</li>
+<li>Проверяйте каждое изменение, сделанное для улучшения <abbr title="Электромагнитная совместимость.">ЭМС</abbr>, измерением, а не на слово.</li>
 </ul>
 <h3>Где источники расходятся</h3>
 <table>
 <thead>
 <tr>
 <th style="text-align: left;">Вопрос</th>
-<th style="text-align: left;">Одни</th>
-<th style="text-align: left;">Другие</th>
+<th style="text-align: left;">Одна точка зрения</th>
+<th style="text-align: left;">Другая точка зрения</th>
 <th style="text-align: left;">Как поступать</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: left;">Экран или разводка</td>
-<td style="text-align: left;">«Поставлю в металл — и всё»</td>
-<td style="text-align: left;"><abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SZZA009: сначала снизить помехи внутри</td>
+<td style="text-align: left;">«Поставлю в металлический корпус — и всё»</td>
+<td style="text-align: left;"><abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SZZA009: сначала уменьшить помехи внутри</td>
 <td style="text-align: left;">Сначала разводка</td>
 </tr>
 <tr>
@@ -11332,23 +11373,23 @@ Assembly Capabilities (https://jlcpcb.com/capabilities/pcb-assembly-capabilities
 </tr>
 <tr>
 <td style="text-align: left;">Земля корпуса</td>
-<td style="text-align: left;">Соединить с сигнальной везде</td>
+<td style="text-align: left;">Соединять с землёй схемы везде</td>
 <td style="text-align: left;">В одной точке (<abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SZZA009)</td>
-<td style="text-align: left;">По схеме системы, обычно одна точка</td>
+<td style="text-align: left;">По схеме всего устройства, обычно в одной точке</td>
 </tr>
 </tbody>
 </table>
 <h3>Проверьте себя</h3>
 <ol>
-<li>Назовите четыре пути связи помехи.</li>
-<li>От чего сильнее всего зависят высокие гармоники?</li>
+<li>Назовите четыре пути распространения помехи.</li>
+<li>От чего сильнее всего зависят высокочастотные гармоники?</li>
 <li>Почему прорезь в корпусе хуже ряда отверстий?</li>
-<li>Где ставят защиту от разряда статики?</li>
-<li>Какой конденсатор ставят на провод у входа в корпус по SZZA009?</li>
+<li>Где ставят защиту от разряда статического электричества?</li>
+<li>Какой конденсатор ставят на провод у входа в корпус, согласно документу SZZA009?</li>
 </ol>
-<details class="answers"><summary>Показать ответы — сначала ответьте сами</summary><p>1 — ёмкостный, индуктивный, гальванический, излучение. 2 — от длительности
-фронта. 3 — длинная щель работает как антенна. 4 — у самого разъёма. 5 — около 470 пФ,
-меньше 1000 пФ, на землю корпуса.</p>
+<details class="answers"><summary>Показать ответы — сначала ответьте сами</summary><p>1 — ёмкостный, индуктивный, гальванический, излучение. 2 — от длительности фронта.
+3 — длинная щель работает как антенна. 4 — у самого разъёма. 5 — около 470 пФ (меньше 1000 пФ),
+на землю корпуса.</p>
 </details><h3>Если не получилось</h3>
 <table>
 <thead>
@@ -11360,109 +11401,130 @@ Assembly Capabilities (https://jlcpcb.com/capabilities/pcb-assembly-capabilities
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><abbr title="Микроконтроллер.">МК</abbr> сбрасывается при касании разъёма</td>
-<td style="text-align: left;">Разряд идёт к микросхеме</td>
-<td style="text-align: left;"><abbr title="Transient Voltage Suppressor — ограничитель импульсных перенапряжений (супрессор).">TVS</abbr> и конденсаторы у разъёма</td>
+<td style="text-align: left;">Микроконтроллер сбрасывается при прикосновении к разъёму</td>
+<td style="text-align: left;">Ток разряда доходит до микросхемы</td>
+<td style="text-align: left;">Поставьте защитные диоды и конденсаторы у разъёма</td>
 </tr>
 <tr>
-<td style="text-align: left;">Помехи на радио</td>
-<td style="text-align: left;">Кабели без возврата, большие петли</td>
-<td style="text-align: left;">Земли в кабеле, ферриты, петли короче</td>
+<td style="text-align: left;">Помехи радиоприёму</td>
+<td style="text-align: left;">Кабели без пути для обратного тока, большие петли</td>
+<td style="text-align: left;">Добавьте земляные провода в кабель и ферритовые кольца, укоротите петли</td>
 </tr>
 <tr>
-<td style="text-align: left;">С крышкой хуже, чем без</td>
+<td style="text-align: left;">С закрытой крышкой хуже, чем без неё</td>
 <td style="text-align: left;">Щели и швы без контакта</td>
-<td style="text-align: left;">Контакт частей корпуса</td>
+<td style="text-align: left;">Обеспечьте контакт между частями корпуса</td>
 </tr>
 </tbody>
 </table>
 <p><strong>Материалы.</strong> <abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SCAA082A, разд. 1.1–1.2; <abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SZZA009, разд. 2.5, 3; урок 19.</p></article>
-<article id="lesson-37" class="sec" data-kind="lesson"><p class="crumb">Часть 5. От файлов к живой плате</p><h2>Урок 37. Тепловое проектирование</h2><details class="abbr-box"><summary>Сокращения в этом уроке: КПД, TI, JEDEC</summary><dl><dt>КПД</dt><dd>Коэффициент полезного действия.</dd><dt>TI</dt><dd>Texas Instruments — американская компания, производитель микросхем.</dd><dt>JEDEC</dt><dd>Joint Electron Device Engineering Council — организация, которая стандартизует корпуса микросхем и полупроводников.</dd></dl><p class="abbr-more">Подробные объяснения — в <a href="#glossary">словаре терминов и сокращений</a>.</p></details><p><strong>Зачем.</strong> Детали греются, и тепло надо куда-то деть. Плата — главный радиатор для
-современных корпусов: в стандартном испытании до 95 % тепла кристалла уходит через плату.
-Неверно посчитанное тепло — тепловая защита, сокращённая жизнь или сгоревшая деталь.</p>
-<p><strong>Что узнаете:</strong> как считать мощность; какие тепловые параметры технического описания для чего;
-почему RθJA обманывает; медь и тепловые переходы; как мерить.</p>
+<article id="lesson-37" class="sec" data-kind="lesson"><p class="crumb">Часть 5. От файлов к живой плате</p><h2>Урок 37. Тепловое проектирование</h2><details class="abbr-box"><summary>Сокращения в этом уроке: КПД, TI, JEDEC</summary><dl><dt>КПД</dt><dd>Коэффициент полезного действия.</dd><dt>TI</dt><dd>Texas Instruments — американская компания, производитель микросхем.</dd><dt>JEDEC</dt><dd>Joint Electron Device Engineering Council — организация, которая стандартизует корпуса микросхем и полупроводников.</dd></dl><p class="abbr-more">Подробные объяснения — в <a href="#glossary">словаре терминов и сокращений</a>.</p></details><p><strong>Зачем.</strong> Детали нагреваются, и тепло нужно куда-то отводить. Для современных корпусов
+микросхем главный радиатор — сама плата: в стандартном испытании до 95 % тепла кристалла уходит
+через неё. Неправильный тепловой расчёт приводит к срабатыванию тепловой защиты, сокращению
+срока службы или выходу детали из строя.</p>
+<p><strong>Что вы узнаете:</strong> как рассчитать мощность; для чего нужен каждый тепловой параметр из
+технического описания; почему параметр RθJA вводит в заблуждение; как отводить тепло медью и
+тепловыми переходными отверстиями; как измерять температуру.</p>
 <h3>Коротко о главном</h3>
-<p><strong>Мощность</strong> считают первой: стабилизатор — (Vвх − Vвых) · I; резистор — I² · R;
-импульсный источник — потери Pвых · (1/η − 1), где η — <abbr title="Коэффициент полезного действия.">КПД</abbr>.</p>
-<p><strong>Тепловые параметры технического описания</strong> (<abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SPRA953):</p>
+<p><strong>Мощность</strong> рассчитывают в первую очередь: для линейного стабилизатора — (Uвх − Uвых) · I; для
+резистора — I² · R; для импульсного источника потери равны Pвых · (1/η − 1), где η — <abbr title="Коэффициент полезного действия.">КПД</abbr>
+(коэффициент полезного действия).</p>
+<p><strong>Тепловые параметры в техническом описании</strong> (документ <abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SPRA953). Тепловое сопротивление
+показывает, на сколько градусов нагревается кристалл на каждый ватт мощности.</p>
 <table>
 <thead>
 <tr>
 <th style="text-align: left;">Параметр</th>
-<th style="text-align: left;">Что значит</th>
-<th style="text-align: left;">Для чего годится</th>
+<th style="text-align: left;">Что означает</th>
+<th style="text-align: left;">Для чего подходит</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: left;">RθJA</td>
-<td style="text-align: left;">Кристалл — воздух на стандартной плате <abbr title="Joint Electron Device Engineering Council — организация, которая стандартизует корпуса микросхем и полупроводников.">JEDEC</abbr></td>
-<td style="text-align: left;"><strong>Только сравнение корпусов</strong> между собой</td>
+<td style="text-align: left;">Тепловое сопротивление «кристалл — окружающий воздух» на стандартной плате <abbr title="Joint Electron Device Engineering Council — организация, которая стандартизует корпуса микросхем и полупроводников.">JEDEC</abbr></td>
+<td style="text-align: left;"><strong>Только для сравнения корпусов</strong> между собой</td>
 </tr>
 <tr>
 <td style="text-align: left;">RθJC, RθJB</td>
-<td style="text-align: left;">Кристалл — корпус, кристалл — плата</td>
-<td style="text-align: left;">Расчёт с радиатором или известной платой</td>
+<td style="text-align: left;">«Кристалл — корпус», «кристалл — плата»</td>
+<td style="text-align: left;">Для расчёта с радиатором или с известной платой</td>
 </tr>
 <tr>
-<td style="text-align: left;">ψJT</td>
-<td style="text-align: left;">Кристалл — верх корпуса (характеристический параметр)</td>
-<td style="text-align: left;">Оценка температуры кристалла по <strong>измеренной</strong> температуре корпуса</td>
+<td style="text-align: left;">ψJT (пси)</td>
+<td style="text-align: left;">«Кристалл — верх корпуса» (характеристический параметр)</td>
+<td style="text-align: left;">Для оценки температуры кристалла по <strong>измеренной</strong> температуре корпуса</td>
 </tr>
 <tr>
 <td style="text-align: left;">ψJB</td>
-<td style="text-align: left;">Кристалл — плата у вывода</td>
-<td style="text-align: left;">То же по температуре платы</td>
+<td style="text-align: left;">«Кристалл — плата у вывода»</td>
+<td style="text-align: left;">То же самое, но по температуре платы</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Почему RθJA обманывает</strong> (<abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SPRA953): расчёт TJ = TA + RθJA · P — «неправильное
-применение», потому что RθJA зависит от тестовой платы: в испытании 70–95 % тепла уходит
-через неё. На вашей плате RθJA другое. Сильнее всего на него влияет конструкция платы
-(«100 %» по таблице <abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr>), размер кристалла и площадки, высота над уровнем моря.</p>
+<p>Здесь J (junction) — кристалл, A (ambient) — окружающий воздух, C (case) — корпус, B (board) —
+плата, T (top) — верх корпуса.</p>
+<p><strong>Почему RθJA вводит в заблуждение</strong> (документ <abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SPRA953). Расчёт TJ = TA + RθJA · P (где TJ —
+температура кристалла, TA — температура воздуха, P — мощность) документ называет «неправильным
+применением» параметра. Дело в том, что RθJA зависит от испытательной платы: в испытании 70–95 %
+тепла уходит через неё. На вашей плате RθJA будет другим. Сильнее всего на него влияет
+конструкция платы (по таблице <abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> — «на 100 %»), а также размер кристалла и теплоотводящей
+площадки и высота над уровнем моря.</p>
 <p><strong>Как делать правильно:</strong></p>
 <ol>
-<li>Оценка до платы — по RθJA как по <strong>грубому</strong> ориентиру, с большим запасом.</li>
-<li>Медь под теплоотводящей площадкой и тепловые переходы на внутреннюю и нижнюю землю —
-   по техническому описанию (<abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SLVA959, LMR33620: массив переходов, медь 2 унции желательна).</li>
-<li>Термобарьеры у тепловых площадок <strong>не ставить</strong> (<abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SLVA959, урок 7).</li>
-<li>Измерить температуру корпуса (термопара, тепловизор) и посчитать TJ = Tверх + ψJT · P.</li>
+<li>До изготовления платы оцените температуру по RθJA, но только как <strong>грубый</strong> ориентир и с
+   большим запасом.</li>
+<li>Под теплоотводящей площадкой сделайте медь и тепловые переходные отверстия на внутренний и
+   нижний слой земли — по рекомендациям технического описания (документ <abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SLVA959,
+   микросхема LMR33620: массив переходных отверстий, желательна медь толщиной 2 унции).</li>
+<li>Термобарьеры у тепловых площадок <strong>не ставьте</strong> (<abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SLVA959, урок 7).</li>
+<li>Измерьте температуру корпуса (термопарой или тепловизором) и рассчитайте
+   TJ = Tверх + ψJT · P.</li>
 </ol>
-<h3>Пример: преобразователь проекта 4 — расчёт по ψJT</h3>
-<p>Техническое описание LMR33620 (корпус DDA) даёт: RθJA = 42.9 °C/Вт — и сам пишет, что это значение
-<strong>только для сравнения корпусов, не для расчёта</strong>; ψJT = <strong>4.3 °C/Вт</strong>.</p>
-<p>Пусть на плате при 5 В и 2 А микросхема рассеивает около 1 Вт (оценка: часть потерь
-приходится на катушку, точное число — по графикам <abbr title="Коэффициент полезного действия.">КПД</abbr> технического описания). Термопара на верху
-корпуса показала 70 °C. Тогда:</p>
+<h3>Пример: преобразователь проекта 4 — расчёт по параметру ψJT</h3>
+<p>Техническое описание LMR33620 (корпус DDA) указывает RθJA = 42,9 °C/Вт — и само предупреждает,
+что это значение <strong>только для сравнения корпусов, а не для расчёта</strong>. Параметр ψJT =
+<strong>4,3 °C/Вт</strong>.</p>
+<p>Пусть на плате при выходном напряжении 5 В и токе 2 А микросхема рассеивает около 1 Вт (это
+оценка: часть потерь приходится на катушку, точное значение берут по графикам <abbr title="Коэффициент полезного действия.">КПД</abbr> из
+технического описания). Термопара на верхней поверхности корпуса показала 70 °C. Тогда:</p>
 <pre><code>TJ ≈ Tверх + ψJT · P = 70 + 4.3 · 1 ≈ 74 °C
 </code></pre>
-<p>Рабочий диапазон кристалла по техническому описанию — до 125 °C (абсолютный предел — 150 °C): запас около
-50 °C. А вот «расчёт» по RθJA при
-воздухе 25 °C дал бы 25 + 42.9 · 1 ≈ 68 °C — похоже, но это совпадение, на другой плате
-цифра будет иной.</p>
-<p><strong>Назад к проекту 2.</strong> Там AP2112 оценён по RθJA = 184 °C/Вт. По <abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SPRA953 это грубый
-ориентир: на вашей плате с большой медью у выводов будет холоднее, на плате без меди — может
-быть и горячее. Поэтому в проекте 2 — запас (0.25 А вместо 0.27) и проверка измерением.</p>
+<p>Рабочий диапазон температуры кристалла по техническому описанию — до 125 °C (предельная
+температура — 150 °C), то есть запас составляет около 50 °C. А «расчёт» по RθJA при температуре
+воздуха 25 °C дал бы 25 + 42,9 · 1 ≈ 68 °C. Результат похож, но это случайное совпадение: на
+другой плате значение было бы другим.</p>
+<p><strong>Снова проект 2.</strong> Там температура стабилизатора AP2112 оценена по RθJA = 184 °C/Вт. Согласно
+документу <abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SPRA953, это грубый ориентир: на вашей плате с большой медью у выводов микросхема
+будет холоднее, а на плате без меди может оказаться и горячее. Поэтому в проекте 2 заложен
+запас (0,25 А вместо 0,27 А) и предусмотрена проверка измерением.</p>
 <h3>Практика</h3>
-<p><strong>А. Мощности, 15 мин.</strong> Посчитайте рассеиваемую мощность всех горячих деталей проекта 2 и
-4: стабилизатор, шунт, микросхема, катушка.</p>
-<p><strong>Готово, если</strong> таблица «деталь — мощность — как посчитано».</p>
-<p><strong>Б. Медь и переходы, 20 мин.</strong> Под теплоотводящей площадкой LMR33620 (проект 4) сделайте
-медь и массив тепловых переходов на нижнюю землю, соединение площадок сплошное.</p>
-<p><strong>Готово, если</strong> переходы по техническому описанию, термобарьеров на тепловой площадке нет.</p>
-<p><strong>В. Измерение, 20 мин</strong> (если есть термопара или тепловизор). Под нагрузкой измерьте верх
-корпуса и посчитайте TJ по ψJT.</p>
-<p><strong>Готово, если</strong> записали Tверх, P, TJ и запас до предела.</p>
-<p><strong>Г. Сравнение корпусов.</strong> Сравните RθJA двух стабилизаторов в разных корпусах по их
-техническим описаниям — для этого RθJA и предназначено.</p>
-<p><strong>Автопроверка</strong> (<code>buck5v</code>): не меньше четырёх тепловых переходов под площадкой LMR33620, площадка подключена к заливке сплошь (у площадки Zone connection: Solid или у заливки Pad connections: Solid). Расчёты и измерения запишите сами.</p>
-<h3>Приёмы</h3>
+<p><strong>А. Мощности, 15 мин.</strong> Рассчитайте мощность, которую рассеивают все сильно нагревающиеся
+детали проектов 2 и 4: стабилизатор, шунт, микросхема, катушка.</p>
+<p><strong>Готово, если</strong> составлена таблица «деталь — мощность — способ расчёта».</p>
+<p><strong>Б. Медь и переходные отверстия, 20 мин.</strong> Сделайте под теплоотводящей площадкой микросхемы
+LMR33620 (проект 4) медь и массив тепловых переходных отверстий на землю нижнего слоя;
+соединение площадки с зоной — сплошное.</p>
+<p><strong>Готово, если</strong> переходные отверстия сделаны по техническому описанию, и на тепловой площадке
+нет термобарьеров.</p>
+<p><strong>В. Измерение, 20 мин</strong> (если есть термопара или тепловизор). Под нагрузкой измерьте
+температуру верхней поверхности корпуса и рассчитайте TJ по параметру ψJT.</p>
+<p><strong>Готово, если</strong> записаны Tверх, P, TJ и запас до предельной температуры.</p>
+<p><strong>Г. Сравнение корпусов.</strong> Сравните значения RθJA двух стабилизаторов в разных корпусах по их
+техническим описаниям — именно для этого RθJA и предназначен.</p>
+<p><strong>Автопроверка</strong> (<code>buck5v</code>): под площадкой LMR33620 не меньше четырёх тепловых переходных
+отверстий, площадка подключена к заливке сплошной медью (у площадки задано сплошное
+подключение к зоне или у зоны — «Подкл. к конт. пл.: Сплошной», Pad connections: Solid).
+Расчёты и измерения запишите сами.</p>
+<h3>Полезные приёмы</h3>
 <ul>
-<li>Тепловые расчёты — по графикам <abbr title="Коэффициент полезного действия.">КПД</abbr> и мощности из технического описания, а не по заголовку.</li>
-<li>Медь — лучший радиатор: полигоны на обеих сторонах и переходы между ними.</li>
-<li>Горячие детали — подальше от чувствительных (опора, кварц, электролиты).</li>
-<li>Электролиты рядом с горячим живут меньше: держите их в стороне.</li>
+<li>Выполняйте тепловые расчёты по графикам <abbr title="Коэффициент полезного действия.">КПД</abbr> и мощности из технического описания, а не по
+  цифрам из заголовка.</li>
+<li>Медь — лучший радиатор: делайте зоны на обеих сторонах платы и соединяйте их переходными
+  отверстиями.</li>
+<li>Ставьте горячие детали подальше от чувствительных (источника опорного напряжения, кварцевого
+  резонатора, электролитических конденсаторов).</li>
+<li>Электролитические конденсаторы рядом с горячими деталями служат меньше: ставьте их в стороне.</li>
 <li>Последнее слово — за измерением под реальной нагрузкой и в реальном корпусе.</li>
 </ul>
 <h3>Где источники расходятся</h3>
@@ -11470,42 +11532,43 @@ Assembly Capabilities (https://jlcpcb.com/capabilities/pcb-assembly-capabilities
 <thead>
 <tr>
 <th style="text-align: left;">Вопрос</th>
-<th style="text-align: left;">Одни</th>
-<th style="text-align: left;">Другие</th>
+<th style="text-align: left;">Одна точка зрения</th>
+<th style="text-align: left;">Другая точка зрения</th>
 <th style="text-align: left;">Как поступать</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">TJ = TA + RθJA · P</td>
-<td style="text-align: left;">Учебники и форумы считают так</td>
-<td style="text-align: left;"><abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SPRA953: неправильное применение</td>
-<td style="text-align: left;">Только грубая оценка; точно — по ψJT и измерению</td>
+<td style="text-align: left;">Расчёт TJ = TA + RθJA · P</td>
+<td style="text-align: left;">Так считают в учебниках и на форумах</td>
+<td style="text-align: left;"><abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SPRA953: это неправильное применение параметра</td>
+<td style="text-align: left;">Только как грубая оценка; точно — по ψJT и измерению</td>
 </tr>
 <tr>
 <td style="text-align: left;">Термобарьер у тепловой площадки</td>
-<td style="text-align: left;">Для пайки</td>
-<td style="text-align: left;"><abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr>: не ставить, душит тепло</td>
-<td style="text-align: left;">Сплошь, паять с подогревом</td>
+<td style="text-align: left;">Ставить, чтобы было легче паять</td>
+<td style="text-align: left;"><abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr>: не ставить, он мешает отводу тепла</td>
+<td style="text-align: left;">Сплошное соединение, пайка с подогревом платы</td>
 </tr>
 <tr>
-<td style="text-align: left;">Медь 1 или 2 унции</td>
+<td style="text-align: left;">Медь толщиной 1 или 2 унции</td>
 <td style="text-align: left;">1 унция дешевле</td>
 <td style="text-align: left;">Техническое описание LMR33620: лучше 2, не меньше 1</td>
-<td style="text-align: left;">Для силовых плат — 2</td>
+<td style="text-align: left;">Для силовых плат — 2 унции</td>
 </tr>
 </tbody>
 </table>
 <h3>Проверьте себя</h3>
 <ol>
-<li>Для чего годится RθJA по <abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SPRA953?</li>
-<li>Как оценить температуру кристалла по измерению?</li>
-<li>Почему на вашей плате RθJA другое?</li>
+<li>Для чего подходит параметр RθJA, согласно документу <abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SPRA953?</li>
+<li>Как оценить температуру кристалла по результату измерения?</li>
+<li>Почему на вашей плате RθJA будет другим?</li>
 <li>Что делать с термобарьерами у тепловых площадок?</li>
-<li>Чему равна TJ, если верх корпуса 60 °C, ψJT = 4.3 °C/Вт, P = 2 Вт?</li>
+<li>Чему равна TJ, если температура верхней поверхности корпуса 60 °C, ψJT = 4,3 °C/Вт, а
+   P = 2 Вт?</li>
 </ol>
-<details class="answers"><summary>Показать ответы — сначала ответьте сами</summary><p>1 — для сравнения корпусов. 2 — TJ = Tверх + ψJT · P. 3 — оно зависит от
-платы, а измерено на стандартной плате <abbr title="Joint Electron Device Engineering Council — организация, которая стандартизует корпуса микросхем и полупроводников.">JEDEC</abbr>. 4 — не ставить. 5 — 68.6 °C.</p>
+<details class="answers"><summary>Показать ответы — сначала ответьте сами</summary><p>1 — для сравнения корпусов. 2 — TJ = Tверх + ψJT · P. 3 — он зависит от платы, а
+измерен на стандартной плате <abbr title="Joint Electron Device Engineering Council — организация, которая стандартизует корпуса микросхем и полупроводников.">JEDEC</abbr>. 4 — не ставить их. 5 — 68,6 °C.</p>
 </details><h3>Если не получилось</h3>
 <table>
 <thead>
@@ -11518,79 +11581,83 @@ Assembly Capabilities (https://jlcpcb.com/capabilities/pcb-assembly-capabilities
 <tbody>
 <tr>
 <td style="text-align: left;">Стабилизатор отключается под нагрузкой</td>
-<td style="text-align: left;">Тепловая защита</td>
-<td style="text-align: left;">Меньше разность напряжений или ток, больше меди, импульсный</td>
+<td style="text-align: left;">Сработала тепловая защита</td>
+<td style="text-align: left;">Уменьшите разность напряжений или ток, добавьте меди или замените стабилизатор импульсным</td>
 </tr>
 <tr>
 <td style="text-align: left;">Деталь горячая на ощупь</td>
-<td style="text-align: left;">Мощность выше расчёта или плохой теплоотвод</td>
-<td style="text-align: left;">Пересчитать, медь, переходы</td>
+<td style="text-align: left;">Мощность больше расчётной или плохой теплоотвод</td>
+<td style="text-align: left;">Пересчитайте мощность, добавьте медь и переходные отверстия</td>
 </tr>
 <tr>
-<td style="text-align: left;">Электролит вздулся</td>
-<td style="text-align: left;">Рядом горячая деталь или перегрузка</td>
-<td style="text-align: left;">Отнести, взять на большую температуру</td>
+<td style="text-align: left;">Электролитический конденсатор вздулся</td>
+<td style="text-align: left;">Рядом горячая деталь или конденсатор перегружен</td>
+<td style="text-align: left;">Отодвиньте его или возьмите конденсатор на более высокую температуру</td>
 </tr>
 </tbody>
 </table>
 <p><strong>Материалы.</strong> <abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SPRA953D «Semiconductor and IC Package Thermal Metrics»
-(https://www.ti.com/lit/an/spra953d/spra953d.pdf); <abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SLVA959B, разд. 2; техническое описание LMR33620,
-Thermal Information; урок 14.</p></article>
-<article id="lesson-38" class="sec" data-kind="lesson"><p class="crumb">Часть 5. От файлов к живой плате</p><h2>Урок 38. Основы высоких частот: линии, согласование, аттенюаторы</h2><details class="abbr-box"><summary>Сокращения в этом уроке: TI, FR-4, RF, SMA, PCB</summary><dl><dt>TI</dt><dd>Texas Instruments — американская компания, производитель микросхем.</dd><dt>FR-4</dt><dd>Flame Retardant, класс 4 — стеклотекстолит с огнестойким эпоксидным связующим.</dd><dt>RF</dt><dd>Radio Frequency — радиочастоты.</dd><dt>SMA</dt><dd>SubMiniature version A — малогабаритный коаксиальный высокочастотный разъём.</dd><dt>PCB</dt><dd>Printed Circuit Board — печатная плата.</dd></dl><p class="abbr-more">Подробные объяснения — в <a href="#glossary">словаре терминов и сокращений</a>.</p></details><p><strong>Зачем.</strong> Антенна модуля, вход приёмника, быстрые интерфейсы — здесь дорожка становится
-линией передачи, и важны её волновое сопротивление и согласование. Этот урок — первые
-шаги: дальше начинается отдельная большая наука.</p>
-<p><strong>Что узнаете:</strong> отражения и согласование; калькулятор линий KiCad; аттенюаторы; правила
-разводки радиочастотных линий.</p>
+(https://www.ti.com/lit/an/spra953d/spra953d.pdf); <abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SLVA959B, разд. 2; техническое описание
+LMR33620, раздел Thermal Information; урок 14.</p></article>
+<article id="lesson-38" class="sec" data-kind="lesson"><p class="crumb">Часть 5. От файлов к живой плате</p><h2>Урок 38. Основы высоких частот: линии, согласование, аттенюаторы</h2><details class="abbr-box"><summary>Сокращения в этом уроке: СВЧ, RF, TI, FR-4, SMA, PCB</summary><dl><dt>СВЧ</dt><dd>Сверхвысокие частоты — от 300 МГц до 300 ГГц.</dd><dt>RF</dt><dd>Radio Frequency — радиочастоты.</dd><dt>TI</dt><dd>Texas Instruments — американская компания, производитель микросхем.</dd><dt>FR-4</dt><dd>Flame Retardant, класс 4 — стеклотекстолит с огнестойким эпоксидным связующим.</dd><dt>SMA</dt><dd>SubMiniature version A — малогабаритный коаксиальный высокочастотный разъём.</dd><dt>PCB</dt><dd>Printed Circuit Board — печатная плата.</dd></dl><p class="abbr-more">Подробные объяснения — в <a href="#glossary">словаре терминов и сокращений</a>.</p></details><p><strong>Зачем.</strong> В цепях антенны радиомодуля, входа приёмника, быстрых интерфейсов дорожка
+становится линией передачи, и важны её волновое сопротивление и согласование. Этот урок — только
+первые шаги: дальше начинается отдельная большая область знаний (техника сверхвысоких частот,
+<abbr title="Сверхвысокие частоты — от 300 МГц до 300 ГГц.">СВЧ</abbr>).</p>
+<p><strong>Что вы узнаете:</strong> что такое отражения и согласование; как пользоваться калькулятором линий
+передачи KiCad; что такое аттенюаторы; каковы правила разводки радиочастотных (РЧ, <abbr title="Radio Frequency — радиочастоты.">RF</abbr> — Radio
+Frequency) линий.</p>
 <h3>Коротко о главном</h3>
-<p><strong>Отражение.</strong> Если линия с волновым сопротивлением Z0 нагружена на сопротивление ZL,
-часть волны отражается (<abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SCAA082). Коэффициент отражения:</p>
+<p><strong>Отражение.</strong> Если линия с волновым сопротивлением Z0 нагружена на сопротивление ZL, часть
+волны отражается обратно (документ <abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SCAA082). Долю отражённой волны показывает коэффициент
+отражения:</p>
 <pre><code>Γ = (ZL − Z0) / (ZL + Z0)
 </code></pre>
 <table>
 <thead>
 <tr>
 <th style="text-align: right;">Линия 50 Ом нагружена на</th>
-<th style="text-align: right;">Γ</th>
-<th style="text-align: left;">Смысл</th>
+<th style="text-align: right;">Γ (гамма)</th>
+<th style="text-align: left;">Что это значит</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: right;">50 Ом</td>
 <td style="text-align: right;">0</td>
-<td style="text-align: left;">Согласовано, отражения нет</td>
+<td style="text-align: left;">Линия согласована, отражения нет</td>
 </tr>
 <tr>
 <td style="text-align: right;">75 Ом</td>
-<td style="text-align: right;">0.20</td>
-<td style="text-align: left;">20 % волны назад</td>
+<td style="text-align: right;">0,20</td>
+<td style="text-align: left;">20 % волны идёт обратно</td>
 </tr>
 <tr>
 <td style="text-align: right;">100 Ом</td>
-<td style="text-align: right;">0.33</td>
-<td style="text-align: left;">Треть назад</td>
+<td style="text-align: right;">0,33</td>
+<td style="text-align: left;">Треть волны идёт обратно</td>
 </tr>
 <tr>
 <td style="text-align: right;">25 Ом</td>
-<td style="text-align: right;">−0.33</td>
-<td style="text-align: left;">Треть назад с обратным знаком</td>
+<td style="text-align: right;">−0,33</td>
+<td style="text-align: left;">Треть волны идёт обратно с противоположным знаком</td>
 </tr>
 <tr>
 <td style="text-align: right;">Короткое замыкание</td>
 <td style="text-align: right;">−1</td>
-<td style="text-align: left;">Всё назад</td>
+<td style="text-align: left;">Обратно идёт вся волна</td>
 </tr>
 </tbody>
 </table>
-<p>Отражения дают выбросы и звон на цифровых линиях (урок 16) и потерю мощности на
-радиочастотных.</p>
-<p><strong>Когда дорожка — уже линия.</strong> Длина волны на наружном слое <abbr title="Flame Retardant, класс 4 — стеклотекстолит с огнестойким эпоксидным связующим.">FR-4</abbr> (оценка при эффективной
-диэлектрической проницаемости 3.3) — λ = c / (f · √3.3):</p>
+<p>На цифровых линиях отражения вызывают выбросы и звон (урок 16), а на радиочастотных — потерю
+мощности.</p>
+<p><strong>Когда дорожка становится линией.</strong> Длина волны на наружном слое платы из <abbr title="Flame Retardant, класс 4 — стеклотекстолит с огнестойким эпоксидным связующим.">FR-4</abbr> (оценка при
+эффективной диэлектрической проницаемости 3,3) равна λ = c / (f · √3,3), где c — скорость света,
+f — частота:</p>
 <table>
 <thead>
 <tr>
 <th style="text-align: right;">Частота</th>
-<th style="text-align: right;">λ</th>
+<th style="text-align: right;">λ (лямбда)</th>
 <th style="text-align: right;">λ/10</th>
 </tr>
 </thead>
@@ -11606,94 +11673,103 @@ Thermal Information; урок 14.</p></article>
 <td style="text-align: right;">19 мм</td>
 </tr>
 <tr>
-<td style="text-align: right;">2.4 ГГц</td>
-<td style="text-align: right;">6.9 см</td>
-<td style="text-align: right;">6.9 мм</td>
+<td style="text-align: right;">2,4 ГГц</td>
+<td style="text-align: right;">6,9 см</td>
+<td style="text-align: right;">6,9 мм</td>
 </tr>
 <tr>
-<td style="text-align: right;">5.8 ГГц</td>
-<td style="text-align: right;">2.8 см</td>
-<td style="text-align: right;">2.8 мм</td>
+<td style="text-align: right;">5,8 ГГц</td>
+<td style="text-align: right;">2,8 см</td>
+<td style="text-align: right;">2,8 мм</td>
 </tr>
 </tbody>
 </table>
-<p>Дорожка длиннее примерно λ/10 — линия передачи, и её надо считать (то же правило
-«1/10» из урока 16 и <abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SZZA009). На 2.4 ГГц это уже 7 мм — почти любая дорожка к антенне.</p>
-<p><strong>Калькулятор линий</strong> (Calculator Tools → TransLine, руководство KiCad 10): микрополосок,
-копланарная линия, копланарная с землёй, полосковая линия, прямоугольный волновод,
-коаксиал, связанные микрополоски. Модели <strong>частотно-зависимые</strong> (основаны на Transcalc),
-поэтому на высоких частотах расходятся с простыми формулами. Задают материал (ε, тангенс
-потерь), размеры и частоту — получают Z0, задержку, потери, или наоборот, ширину по Z0.</p>
-<p><strong>Аттенюаторы</strong> (Calculator Tools → <abbr title="Radio Frequency — радиочастоты.">RF</abbr> Attenuators): П-образный, Т-образный, мостовой
-Т-образный, резистивный делитель. Задают ослабление в дБ и сопротивления входа и выхода —
-получают номиналы.</p>
+<p>Дорожка длиннее примерно λ/10 становится линией передачи, и её нужно рассчитывать (это то же
+правило «1/10» из урока 16 и документа <abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SZZA009). На частоте 2,4 ГГц это уже 7 мм — почти
+любая дорожка к антенне.</p>
+<p><strong>Калькулятор линий передачи</strong> (<strong>Расчёт параметров платы и компонентов → Линии передачи</strong>,
+Calculator Tools → TransLine; руководство KiCad 10) рассчитывает микрополосковую линию,
+копланарную линию, копланарную линию с землёй, полосковую линию, прямоугольный волновод,
+коаксиальный кабель и связанные микрополосковые линии. Его модели учитывают зависимость от
+частоты (они основаны на программе Transcalc), поэтому на высоких частотах их результаты
+отличаются от простых формул. Задают материал (проницаемость ε, тангенс угла потерь), размеры и
+частоту и получают волновое сопротивление Z0, задержку и потери — или, наоборот, ширину
+дорожки по заданному Z0.</p>
+<p><strong>Аттенюаторы</strong> — схемы из резисторов, которые ослабляют сигнал, сохраняя согласование
+(<strong>Расчёт параметров платы и компонентов → <abbr title="Сверхвысокие частоты — от 300 МГц до 300 ГГц.">СВЧ</abbr> аттенюатор</strong>, Calculator Tools → <abbr title="Radio Frequency — радиочастоты.">RF</abbr>
+Attenuators): П-образный, Т-образный, мостовой Т-образный, резистивный делитель. Задают
+ослабление в децибелах (дБ) и сопротивления входа и выхода и получают номиналы резисторов.</p>
 <p><strong>Правила разводки радиочастотной линии:</strong></p>
 <ul>
-<li>линия 50 Ом над сплошной землёй, ширина — по стеку завода (уроки 15, 16);</li>
-<li>копланарная линия с землёй (земля по бокам и снизу, сшитая переходами) — частый выбор
-  для коротких линий к антенне;</li>
-<li>никаких лишних отводов и переходов на линии;</li>
-<li>антенный модуль — по рекомендациям его производителя: зона без меди под антенной.</li>
+<li>линию 50 Ом прокладывают над сплошной землёй, а ширину берут по стеку завода (уроки 15, 16);</li>
+<li>для коротких линий к антенне часто выбирают копланарную линию с землёй (земля по бокам и
+  снизу, соединённая переходными отверстиями);</li>
+<li>на линии не должно быть лишних ответвлений и переходных отверстий;</li>
+<li>антенный модуль размещают по рекомендациям его производителя: под антенной должна быть
+  область без меди.</li>
 </ul>
 <h3>Пример: аттенюатор на 50 Ом</h3>
-<p>Расчёт по формулам П- и Т-образного аттенюатора (K = 10^(дБ/20), Z0 = 50 Ом); те же числа
+<p>Расчёт по формулам П- и Т-образного аттенюаторов (K = 10^(дБ/20), Z0 = 50 Ом); те же значения
 должен дать калькулятор KiCad:</p>
 <table>
 <thead>
 <tr>
 <th style="text-align: right;">Ослабление</th>
-<th style="text-align: left;">П-образный: плечи / середина</th>
-<th style="text-align: left;">Т-образный: плечи / середина</th>
+<th style="text-align: left;">П-образный: боковые / средний резистор</th>
+<th style="text-align: left;">Т-образный: боковые / средний резистор</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: right;">3 дБ</td>
-<td style="text-align: left;">292.4 / 17.6 Ом</td>
-<td style="text-align: left;">8.5 / 141.9 Ом</td>
+<td style="text-align: left;">292,4 / 17,6 Ом</td>
+<td style="text-align: left;">8,5 / 141,9 Ом</td>
 </tr>
 <tr>
 <td style="text-align: right;">6 дБ</td>
-<td style="text-align: left;">150.5 / 37.4 Ом</td>
-<td style="text-align: left;">16.6 / 66.9 Ом</td>
+<td style="text-align: left;">150,5 / 37,4 Ом</td>
+<td style="text-align: left;">16,6 / 66,9 Ом</td>
 </tr>
 <tr>
 <td style="text-align: right;">10 дБ</td>
-<td style="text-align: left;">96.2 / 71.2 Ом</td>
-<td style="text-align: left;">26.0 / 35.1 Ом</td>
+<td style="text-align: left;">96,2 / 71,2 Ом</td>
+<td style="text-align: left;">26,0 / 35,1 Ом</td>
 </tr>
 <tr>
 <td style="text-align: right;">20 дБ</td>
-<td style="text-align: left;">61.1 / 247.5 Ом</td>
-<td style="text-align: left;">40.9 / 10.1 Ом</td>
+<td style="text-align: left;">61,1 / 247,5 Ом</td>
+<td style="text-align: left;">40,9 / 10,1 Ом</td>
 </tr>
 </tbody>
 </table>
-<p>Номиналов 150.5 и 37.4 Ом нет в ряду E24 — подберите пары калькулятором E-Series (урок
-0.2) или возьмите ряд E96. Ошибка номиналов в 1–2 % на ослаблении почти не скажется, а
-согласование ухудшит слегка — это и можно проверить калькулятором.</p>
+<p>Номиналов 150,5 и 37,4 Ом в ряду E24 нет — подберите пары резисторов в калькуляторе E-Series
+(урок 0.2) или возьмите резисторы из ряда E96. Отклонение номиналов на 1–2 % почти не скажется
+на ослаблении и лишь немного ухудшит согласование — это можно проверить в калькуляторе.</p>
 <h3>Практика</h3>
-<p><strong>А. Калькулятор линий, 15 мин.</strong> TransLine, микрополосок: стек JLC04161H-7628 (урок 15),
-50 Ом на 1 ГГц. Сравните ширину с оценкой урока 15 (около 0.36 мм) и с калькулятором
-завода.</p>
-<p><strong>Готово, если</strong> записаны три ширины и объяснено расхождение.</p>
-<p><strong>Б. Аттенюатор, 15 мин.</strong> <abbr title="Radio Frequency — радиочастоты.">RF</abbr> Attenuators: П-образный 6 дБ, 50 Ом. Сравните с таблицей
-примера.</p>
+<p><strong>А. Калькулятор линий передачи, 15 мин.</strong> В калькуляторе выберите микрополосковую линию, стек
+JLC04161H-7628 (урок 15), 50 Ом на частоте 1 ГГц. Сравните полученную ширину с оценкой из урока
+15 (около 0,36 мм) и с калькулятором завода.</p>
+<p><strong>Готово, если</strong> записаны три значения ширины и объяснено, почему они различаются.</p>
+<p><strong>Б. Аттенюатор, 15 мин.</strong> В разделе «<abbr title="Сверхвысокие частоты — от 300 МГц до 300 ГГц.">СВЧ</abbr> аттенюатор» рассчитайте П-образный аттенюатор на 6 дБ
+и 50 Ом. Сравните результат с таблицей из примера.</p>
 <p><strong>Готово, если</strong> номиналы совпали.</p>
-<p><strong>В. Линия к разъёму <abbr title="SubMiniature version A — малогабаритный коаксиальный высокочастотный разъём.">SMA</abbr>, 20 мин.</strong> Разведите на 4-слойной плате копланарную линию с
-землёй от вывода до разъёма <abbr title="SubMiniature version A — малогабаритный коаксиальный высокочастотный разъём.">SMA</abbr>, сшейте землю переходами вдоль линии.</p>
-<p><strong>Готово, если</strong> линия без переходов и отводов, ширина по калькулятору, сшивка с двух
-сторон.</p>
-<p><strong>Г. Отражение.</strong> Посчитайте Γ для линии 50 Ом, нагруженной на 60 Ом, и для 50 Ом на
-40 Ом.</p>
-<p><strong>Автопроверки нет:</strong> расчёты и линия к <abbr title="SubMiniature version A — малогабаритный коаксиальный высокочастотный разъём.">SMA</abbr> делаются на своей плате, общей для всех нет.</p>
-<h3>Приёмы</h3>
+<p><strong>В. Линия к разъёму <abbr title="SubMiniature version A — малогабаритный коаксиальный высокочастотный разъём.">SMA</abbr>, 20 мин.</strong> Проложите на четырёхслойной плате копланарную линию с
+землёй от вывода микросхемы до разъёма <abbr title="SubMiniature version A — малогабаритный коаксиальный высокочастотный разъём.">SMA</abbr> (малогабаритного коаксиального разъёма) и соедините
+землю переходными отверстиями вдоль всей линии.</p>
+<p><strong>Готово, если</strong> на линии нет переходных отверстий и ответвлений, её ширина взята из
+калькулятора, а земля соединена переходными отверстиями с обеих сторон.</p>
+<p><strong>Г. Отражение.</strong> Рассчитайте коэффициент Γ для линии 50 Ом, нагруженной на 60 Ом, и для линии
+50 Ом, нагруженной на 40 Ом.</p>
+<p><strong>Автопроверки нет:</strong> расчёты и линия к разъёму <abbr title="SubMiniature version A — малогабаритный коаксиальный высокочастотный разъём.">SMA</abbr> выполняются на вашей собственной плате,
+общей платы для всех нет.</p>
+<h3>Полезные приёмы</h3>
 <ul>
-<li>Начинайте с эталонной разводки производителя радиомодуля или микросхемы.</li>
-<li>Линии делайте короткими: короткая линия прощает больше.</li>
-<li>Заказывая плату с контролем импеданса, давайте заводу цель (50 Ом), а не ширину.</li>
-<li>Под антенной модуля — без меди на всех слоях, как велит производитель.</li>
-<li>Для серьёзной радиочастотной работы нужен векторный анализатор цепей: расчёт — только
+<li>Начинайте с типовой разводки, которую предлагает производитель радиомодуля или микросхемы.</li>
+<li>Делайте линии короткими: короткая линия менее чувствительна к ошибкам.</li>
+<li>Заказывая плату с контролем волнового сопротивления, сообщайте заводу нужное значение
+  (например, 50 Ом), а не ширину дорожки.</li>
+<li>Под антенной модуля не должно быть меди ни на одном слое — так требует производитель.</li>
+<li>Для серьёзной работы с радиочастотами нужен векторный анализатор цепей: расчёт — только
   начало.</li>
 </ul>
 <h3>Где источники расходятся</h3>
@@ -11701,8 +11777,8 @@ Thermal Information; урок 14.</p></article>
 <thead>
 <tr>
 <th style="text-align: left;">Вопрос</th>
-<th style="text-align: left;">Одни</th>
-<th style="text-align: left;">Другие</th>
+<th style="text-align: left;">Одна точка зрения</th>
+<th style="text-align: left;">Другая точка зрения</th>
 <th style="text-align: left;">Как поступать</th>
 </tr>
 </thead>
@@ -11710,34 +11786,35 @@ Thermal Information; урок 14.</p></article>
 <tr>
 <td style="text-align: left;">Простые формулы или калькулятор</td>
 <td style="text-align: left;">Формулы быстрее</td>
-<td style="text-align: left;">Руководство KiCad: модели калькулятора частотно-зависимы, точнее на высоких частотах</td>
-<td style="text-align: left;">Калькулятор KiCad или завода</td>
+<td style="text-align: left;">Руководство KiCad: модели калькулятора учитывают зависимость от частоты и точнее на высоких частотах</td>
+<td style="text-align: left;">Калькулятор KiCad или калькулятор завода</td>
 </tr>
 <tr>
-<td style="text-align: left;">Микрополосок или копланарная линия</td>
-<td style="text-align: left;">Микрополосок проще</td>
-<td style="text-align: left;">Копланарная с землёй лучше защищена</td>
+<td style="text-align: left;">Микрополосковая или копланарная линия</td>
+<td style="text-align: left;">Микрополосковая проще</td>
+<td style="text-align: left;">Копланарная с землёй лучше защищена от помех</td>
 <td style="text-align: left;">Для коротких линий к антенне — копланарная с землёй</td>
 </tr>
 <tr>
 <td style="text-align: left;">Чей калькулятор</td>
 <td style="text-align: left;">KiCad</td>
-<td style="text-align: left;">Завода — знает свои материалы</td>
-<td style="text-align: left;">Для заказа — завода</td>
+<td style="text-align: left;">Завода — он знает свои материалы</td>
+<td style="text-align: left;">Для заказа — калькулятор завода</td>
 </tr>
 </tbody>
 </table>
 <h3>Проверьте себя</h3>
 <ol>
 <li>Что такое коэффициент отражения и когда он равен нулю?</li>
-<li>Какие линии умеет считать калькулятор KiCad?</li>
+<li>Какие линии умеет рассчитывать калькулятор KiCad?</li>
 <li>Почему результат калькулятора KiCad может отличаться от простой формулы?</li>
-<li>Какие номиналы П-аттенюатора 6 дБ на 50 Ом?</li>
+<li>Каковы номиналы резисторов П-образного аттенюатора на 6 дБ и 50 Ом?</li>
 <li>Что делать с медью под антенной модуля?</li>
 </ol>
-<details class="answers"><summary>Показать ответы — сначала ответьте сами</summary><p>1 — доля отражённой волны; ноль при ZL = Z0. 2 — микрополосок, копланарные,
-полосковую, волновод, коаксиал, связанные микрополоски. 3 — модели частотно-зависимые. 4 —
-плечи 150.5 Ом, середина 37.4 Ом. 5 — убрать на всех слоях по указанию производителя.</p>
+<details class="answers"><summary>Показать ответы — сначала ответьте сами</summary><p>1 — это доля отражённой волны; он равен нулю, когда ZL = Z0. 2 — микрополосковую,
+копланарные, полосковую линию, волновод, коаксиальный кабель, связанные микрополосковые линии.
+3 — его модели учитывают зависимость от частоты. 4 — боковые резисторы 150,5 Ом, средний —
+37,4 Ом. 5 — убрать её на всех слоях, как указывает производитель.</p>
 </details><h3>Если не получилось</h3>
 <table>
 <thead>
@@ -11749,66 +11826,70 @@ Thermal Information; урок 14.</p></article>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">Модуль плохо ловит</td>
-<td style="text-align: left;">Медь под антенной, близко металл</td>
-<td style="text-align: left;">Зона без меди, дальше от металла</td>
+<td style="text-align: left;">Модуль плохо принимает сигнал</td>
+<td style="text-align: left;">Под антенной медь, рядом металл</td>
+<td style="text-align: left;">Сделайте область без меди, отодвиньте антенну от металла</td>
 </tr>
 <tr>
 <td style="text-align: left;">Звон на быстрой линии</td>
-<td style="text-align: left;">Несогласованная нагрузка</td>
-<td style="text-align: left;">Согласующий резистор, урок 16</td>
+<td style="text-align: left;">Нагрузка не согласована с линией</td>
+<td style="text-align: left;">Поставьте согласующий резистор (урок 16)</td>
 </tr>
 <tr>
-<td style="text-align: left;">Номинала нет в ряду</td>
+<td style="text-align: left;">Нужного номинала нет в ряду</td>
 <td style="text-align: left;">Расчёт даёт точное значение</td>
-<td style="text-align: left;">E-Series, E96 или пара резисторов</td>
+<td style="text-align: left;">Подберите пару резисторов в калькуляторе E-Series или возьмите ряд E96</td>
 </tr>
 </tbody>
 </table>
 <p><strong>Материалы.</strong> <abbr title="Printed Circuit Board — печатная плата.">PCB</abbr> Calculator manual 10.0: TransLine, <abbr title="Radio Frequency — радиочастоты.">RF</abbr>-Attenuators; <abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SCAA082A, разд. 1.3
 (линии передачи и отражения); урок 16.</p></article>
-<article id="lesson-39" class="sec" data-kind="lesson"><p class="crumb">Часть 5. От файлов к живой плате</p><h2>Урок 39. Ревизии, ремонт, сопровождение</h2><details class="abbr-box"><summary>Сокращения в этом уроке: PCB, DNP, BOM, ТЗ, ERC, DRC</summary><dl><dt>PCB</dt><dd>Printed Circuit Board — печатная плата.</dd><dt>DNP</dt><dd>Do Not Populate — «не устанавливать».</dd><dt>BOM</dt><dd>Bill of Materials — перечень элементов, спецификация.</dd><dt>ТЗ</dt><dd>Техническое задание.</dd><dt>ERC</dt><dd>Electrical Rules Check — проверка электрических правил.</dd><dt>DRC</dt><dd>Design Rule Check — проверка правил проектирования.</dd></dl><p class="abbr-more">Подробные объяснения — в <a href="#glossary">словаре терминов и сокращений</a>.</p></details><p><strong>Зачем.</strong> Первая плата почти никогда не последняя. Нашли ошибку — нужна ревизия B. Через
-год плату чинят — нужно понять, из каких файлов она сделана. Сопровождение — это порядок
-в изменениях, а не героизм.</p>
-<p><strong>Что узнаете:</strong> как вести ревизии; правки на плате и обратная передача в схему;
-переобозначение по месту; журнал изменений и ошибок.</p>
+<article id="lesson-39" class="sec" data-kind="lesson"><p class="crumb">Часть 5. От файлов к живой плате</p><h2>Урок 39. Ревизии, ремонт, сопровождение</h2><details class="abbr-box"><summary>Сокращения в этом уроке: PCB, DNP, ТЗ, ERC, DRC</summary><dl><dt>PCB</dt><dd>Printed Circuit Board — печатная плата.</dd><dt>DNP</dt><dd>Do Not Populate — «не устанавливать».</dd><dt>ТЗ</dt><dd>Техническое задание.</dd><dt>ERC</dt><dd>Electrical Rules Check — проверка электрических правил.</dd><dt>DRC</dt><dd>Design Rule Check — проверка правил проектирования.</dd></dl><p class="abbr-more">Подробные объяснения — в <a href="#glossary">словаре терминов и сокращений</a>.</p></details><p><strong>Зачем.</strong> Первая плата почти никогда не бывает последней. Нашли ошибку — нужна редакция B.
+Через год плату ремонтируют — нужно понять, из каких файлов она сделана. Сопровождение проекта —
+это порядок в изменениях, а не подвиг.</p>
+<p><strong>Что вы узнаете:</strong> как вести редакции (ревизии) платы; как переносить изменения с платы в
+схему; как переназначить позиционные обозначения по расположению деталей; как вести журнал
+изменений и журнал ошибок.</p>
 <h3>Коротко о главном</h3>
-<p><strong>Ревизия</strong> — набор файлов, по которому сделана партия плат. Правила:</p>
+<p><strong>Редакция (ревизия)</strong> — набор файлов, по которому изготовлена партия плат. Правила:</p>
 <table>
 <thead>
 <tr>
 <th style="text-align: left;">Правило</th>
-<th style="text-align: left;">Как</th>
+<th style="text-align: left;">Как выполнить</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">Номер ревизии на плате</td>
-<td style="text-align: left;"><code>${REVISION}</code> и <code>${VCSSHORTHASH}</code> на шелкографии (урок 29)</td>
+<td style="text-align: left;">Номер редакции нанесён на плату</td>
+<td style="text-align: left;">Переменные <code>${REVISION}</code> и <code>${VCSSHORTHASH}</code> на шелкографии (урок 29)</td>
 </tr>
 <tr>
 <td style="text-align: left;">Файлы заказа сохранены</td>
-<td style="text-align: left;"><code>fab/rev_A</code> и архив проекта (уроки 8, 21)</td>
+<td style="text-align: left;">Папка <code>fab/rev_A</code> и архив проекта (уроки 8 и 21)</td>
 </tr>
 <tr>
-<td style="text-align: left;">Коммит Git с меткой</td>
-<td style="text-align: left;">Метка <code>rev_A</code> на коммите, из которого сделан заказ</td>
+<td style="text-align: left;">Коммит в Git отмечен меткой</td>
+<td style="text-align: left;">Метка (тег) <code>rev_A</code> на коммите, из которого сделан заказ</td>
 </tr>
 <tr>
-<td style="text-align: left;">Список изменений</td>
-<td style="text-align: left;"><code>CHANGELOG.md</code>: что изменилось в rev B и почему</td>
+<td style="text-align: left;">Изменения записаны</td>
+<td style="text-align: left;">Файл <code>CHANGELOG.md</code> (журнал изменений): что изменилось в редакции B и почему</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Правка на плате и обратно в схему</strong> (руководство KiCad 10): обычно изменения идут из
-схемы на плату (<code>F8</code>). Обратное направление — <strong>Tools → Update Schematic From <abbr title="Printed Circuit Board — печатная плата.">PCB</abbr></strong> —
-переносит в схему обозначения, номиналы, атрибуты (<abbr title="Do Not Populate — «не устанавливать».">DNP</abbr>, «не в <abbr title="Bill of Materials — перечень элементов, спецификация.">BOM</abbr>»), посадочные места, поля и
-имена цепей. Каждый вид изменений можно включить или выключить; схема меняется только после
-кнопки Update Schematic.</p>
-<p><strong>Переобозначение по месту</strong> (Tools → Geographical Reannotate): обозначения деталей по
-расположению на плате — слева направо, сверху вниз и т. д. Удобно сборщику и ремонтнику:
-R1, R2, R3 стоят рядом. Затем изменения уходят в схему обратной передачей.</p>
-<p><strong>Что писать в CHANGELOG</strong> на каждую ревизию:</p>
+<p><strong>Изменения на плате и перенос их в схему</strong> (руководство KiCad 10). Обычно изменения передаются
+из схемы на плату (<code>F8</code>). Обратное направление — команда <strong>Инструменты → Обновить схему из
+платы</strong> (Tools → Update Schematic From <abbr title="Printed Circuit Board — печатная плата.">PCB</abbr>) — переносит в схему позиционные обозначения,
+номиналы, атрибуты (<abbr title="Do Not Populate — «не устанавливать».">DNP</abbr>, «Исключить из перечня элементов»), посадочные места, поля и имена
+цепей. Перенос каждого вида изменений можно включить или выключить; схема изменяется только
+после нажатия кнопки <strong>«Обновить схему»</strong> (Update Schematic).</p>
+<p><strong>Обозначение в порядке размещения</strong> (<strong>Инструменты → Обозначить в порядке размещения на
+плате</strong>, Tools → Geographical Reannotate) назначает деталям позиционные обозначения по их
+расположению на плате: слева направо, сверху вниз и т. д. Это удобно сборщику и тому, кто
+будет ремонтировать плату: резисторы R1, R2, R3 стоят рядом. Затем изменения переносят в
+схему командой «Обновить схему из платы».</p>
+<p><strong>Что записывать в журнал изменений</strong> для каждой редакции:</p>
 <table>
 <thead>
 <tr>
@@ -11819,131 +11900,136 @@ R1, R2, R3 стоят рядом. Затем изменения уходят в 
 <tbody>
 <tr>
 <td style="text-align: left;">Что изменено</td>
-<td style="text-align: left;">J1 сдвинут на 3 мм от крепёжного отверстия</td>
+<td style="text-align: left;">Разъём J1 сдвинут на 3 мм от крепёжного отверстия</td>
 </tr>
 <tr>
 <td style="text-align: left;">Почему</td>
-<td style="text-align: left;">Клипса не надевалась (протокол запуска rev A, п. 2)</td>
+<td style="text-align: left;">Разъём батареи не надевался (протокол запуска редакции A, п. 2)</td>
 </tr>
 <tr>
-<td style="text-align: left;">Что проверить в новой ревизии</td>
-<td style="text-align: left;">Надевается ли клипса</td>
+<td style="text-align: left;">Что проверить в новой редакции</td>
+<td style="text-align: left;">Надевается ли разъём батареи</td>
 </tr>
 <tr>
-<td style="text-align: left;">Что сознательно не менялось</td>
-<td style="text-align: left;">Частота 1.2 Гц — в допуске <abbr title="Техническое задание.">ТЗ</abbr></td>
+<td style="text-align: left;">Что намеренно оставлено без изменений</td>
+<td style="text-align: left;">Частота 1,2 Гц — в пределах допуска <abbr title="Техническое задание.">ТЗ</abbr></td>
 </tr>
 </tbody>
 </table>
-<p><strong>Журнал ошибок</strong> — свой список «что я однажды пропустил» (урок 19). Через несколько плат
-он становится вашим личным контрольным списком, лучше любого чужого.</p>
-<h3>Пример: от ревизии A к ревизии B</h3>
-<p>Мигалка rev A пришла с завода. При запуске (урок 35) нашлось:</p>
+<p><strong>Журнал ошибок</strong> — собственный список того, что вы однажды пропустили (урок 19). Через
+несколько плат он становится вашим личным контрольным списком, который лучше любого чужого.</p>
+<h3>Пример: от редакции A к редакции B</h3>
+<p>Мигалка редакции A пришла с завода. При запуске (урок 35) обнаружилось:</p>
 <table>
 <thead>
 <tr>
 <th style="text-align: right;">№</th>
 <th style="text-align: left;">Находка</th>
 <th style="text-align: left;">Причина</th>
-<th style="text-align: left;">Исправление в rev B</th>
+<th style="text-align: left;">Исправление в редакции B</th>
 <th style="text-align: left;">Где в курсе</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: right;">1</td>
-<td style="text-align: left;">Светодиод тусклый</td>
-<td style="text-align: left;">R3 470 Ом взят из старой схемы, ток 11 мА</td>
-<td style="text-align: left;">Оставить: в <abbr title="Техническое задание.">ТЗ</abbr> 5–20 мА</td>
+<td style="text-align: left;">Светодиод светится тускло</td>
+<td style="text-align: left;">Резистор R3 470 Ом взят из старой схемы, ток 11 мА</td>
+<td style="text-align: left;">Оставить: в <abbr title="Техническое задание.">ТЗ</abbr> указано 5–20 мА</td>
 <td style="text-align: left;">урок 0.2</td>
 </tr>
 <tr>
 <td style="text-align: right;">2</td>
-<td style="text-align: left;">Клипсу трудно надеть</td>
-<td style="text-align: left;">J1 у самого крепёжного отверстия</td>
+<td style="text-align: left;">Разъём батареи трудно надеть</td>
+<td style="text-align: left;">Разъём J1 стоит вплотную к крепёжному отверстию</td>
 <td style="text-align: left;">Сдвинуть J1</td>
 <td style="text-align: left;">урок 5</td>
 </tr>
 <tr>
 <td style="text-align: right;">3</td>
-<td style="text-align: left;">Надпись ревизии нечитаема</td>
-<td style="text-align: left;">Высота 0.8 мм</td>
-<td style="text-align: left;">1 мм</td>
+<td style="text-align: left;">Надпись с номером редакции не читается</td>
+<td style="text-align: left;">Высота текста 0,8 мм</td>
+<td style="text-align: left;">Увеличить до 1 мм</td>
 <td style="text-align: left;">урок 4</td>
 </tr>
 <tr>
 <td style="text-align: right;">4</td>
-<td style="text-align: left;">Частота 1.2 Гц</td>
-<td style="text-align: left;">Допуск электролита ±20 %</td>
-<td style="text-align: left;">В допуске <abbr title="Техническое задание.">ТЗ</abbr> — не менять</td>
+<td style="text-align: left;">Частота мигания 1,2 Гц</td>
+<td style="text-align: left;">Допуск электролитического конденсатора ±20 %</td>
+<td style="text-align: left;">В пределах допуска <abbr title="Техническое задание.">ТЗ</abbr> — не менять</td>
 <td style="text-align: left;">урок 0.2</td>
 </tr>
 </tbody>
 </table>
-<p>Не каждая находка — ошибка: пункты 1 и 4 укладываются в <abbr title="Техническое задание.">ТЗ</abbr>. Правят только то, что нарушает
-<abbr title="Техническое задание.">ТЗ</abbr> или мешает. В <code>CHANGELOG.md</code> записываются все четыре — с решением по каждому.</p>
+<p>Не каждая находка — ошибка: пункты 1 и 4 укладываются в требования <abbr title="Техническое задание.">ТЗ</abbr>. Исправляют только то,
+что нарушает <abbr title="Техническое задание.">ТЗ</abbr> или мешает работе. В журнал изменений <code>CHANGELOG.md</code> записывают все четыре
+находки — с решением по каждой.</p>
 <h3>Практика</h3>
-<p><strong>А. Метка ревизии, 10 мин.</strong> В Git проекта 1 поставьте метку <code>rev_A</code> на коммит заказа.</p>
+<p><strong>А. Метка редакции, 10 мин.</strong> Поставьте в Git проекта 1 метку <code>rev_A</code> на коммит, из которого
+сделан заказ.</p>
 <p><strong>Готово, если</strong> по метке можно восстановить файлы заказа.</p>
-<p><strong>Б. Обратная передача, 15 мин.</strong> На плате поменяйте номинал резистора и посадочное место одного
-конденсатора, затем Tools → Update Schematic From <abbr title="Printed Circuit Board — печатная плата.">PCB</abbr>.</p>
-<p><strong>Готово, если</strong> схема получила оба изменения, <abbr title="Electrical Rules Check — проверка электрических правил.">ERC</abbr> и <abbr title="Design Rule Check — проверка правил проектирования.">DRC</abbr> 0.</p>
-<p><strong>В. Переобозначение, 15 мин.</strong> Geographical Reannotate слева направо, сверху вниз; затем
-обратная передача в схему.</p>
-<p><strong>Готово, если</strong> обозначения идут по плате по порядку, схема совпадает.</p>
-<p><strong>Г. CHANGELOG.</strong> Заведите <code>CHANGELOG.md</code> для проекта 1 с разделами rev A и rev B.</p>
-<p><strong>Автопроверка</strong> (<code>blinky555</code>): метка <code>rev_A</code> в Git (папка <code>.git</code>, программа git не нужна) и <code>CHANGELOG.md</code> с разделами rev A и rev B. Обратную передачу и переобозначение проверьте сами.</p>
-<h3>Приёмы</h3>
+<p><strong>Б. Перенос изменений в схему, 15 мин.</strong> На плате измените номинал резистора и посадочное место
+одного конденсатора, затем выполните «Инструменты → Обновить схему из платы».</p>
+<p><strong>Готово, если</strong> оба изменения перенесены в схему, а проверки <abbr title="Electrical Rules Check — проверка электрических правил.">ERC</abbr> и <abbr title="Design Rule Check — проверка правил проектирования.">DRC</abbr> показывают 0 ошибок.</p>
+<p><strong>В. Обозначение по размещению, 15 мин.</strong> Выполните «Обозначить в порядке размещения на
+плате» слева направо и сверху вниз, затем перенесите изменения в схему.</p>
+<p><strong>Готово, если</strong> позиционные обозначения на плате идут по порядку, а схема совпадает с платой.</p>
+<p><strong>Г. Журнал изменений.</strong> Создайте файл <code>CHANGELOG.md</code> для проекта 1 с разделами rev A и rev B.</p>
+<p><strong>Автопроверка</strong> (<code>blinky555</code>): метка <code>rev_A</code> в Git (проверяется по папке <code>.git</code>, программа
+git не нужна) и файл <code>CHANGELOG.md</code> с разделами rev A и rev B. Перенос изменений в схему и
+обозначение по размещению проверьте сами.</p>
+<h3>Полезные приёмы</h3>
 <ul>
-<li>Одна ревизия — одна метка в Git и одна папка файлов заказа.</li>
-<li>Правьте в схеме, а не на плате, если можно: схема — источник истины (урок 1).</li>
-<li>После обратной передачи — <abbr title="Electrical Rules Check — проверка электрических правил.">ERC</abbr> и <abbr title="Design Rule Check — проверка правил проектирования.">DRC</abbr> с паритетом.</li>
-<li>Новая ревизия начинается с пометки «rev B» в Page Settings, а не с правок.</li>
-<li>Сохраняйте фото собранных плат каждой ревизии: пригодится при ремонте.</li>
+<li>Одной редакции соответствуют одна метка в Git и одна папка с файлами заказа.</li>
+<li>По возможности вносите изменения в схему, а не на плату: схема — главный документ (урок 1).</li>
+<li>После переноса изменений с платы в схему запускайте <abbr title="Electrical Rules Check — проверка электрических правил.">ERC</abbr> и <abbr title="Design Rule Check — проверка правил проектирования.">DRC</abbr> с проверкой соответствия схеме.</li>
+<li>Работу над новой редакцией начинайте с записи «rev B» в окне «Настройки листа», а не с
+  изменений.</li>
+<li>Сохраняйте фотографии собранных плат каждой редакции: они пригодятся при ремонте.</li>
 </ul>
 <h3>Где источники расходятся</h3>
 <table>
 <thead>
 <tr>
 <th style="text-align: left;">Вопрос</th>
-<th style="text-align: left;">Одни</th>
-<th style="text-align: left;">Другие</th>
+<th style="text-align: left;">Одна точка зрения</th>
+<th style="text-align: left;">Другая точка зрения</th>
 <th style="text-align: left;">Как поступать</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">Правки на плате</td>
-<td style="text-align: left;">«Быстрее прямо на плате»</td>
-<td style="text-align: left;">Схема — источник истины</td>
-<td style="text-align: left;">Правка в схеме; на плате — только то, что относится к плате, и сразу обратная передача</td>
+<td style="text-align: left;">Изменения на плате</td>
+<td style="text-align: left;">«Быстрее изменить прямо на плате»</td>
+<td style="text-align: left;">Схема — главный документ</td>
+<td style="text-align: left;">Изменения — в схеме; на плате — только то, что относится к плате, и сразу перенос в схему</td>
 </tr>
 <tr>
-<td style="text-align: left;">Переобозначение</td>
+<td style="text-align: left;">Переназначение обозначений</td>
 <td style="text-align: left;">«Порядок номеров не важен»</td>
-<td style="text-align: left;">Сборщику и ремонтнику важен</td>
-<td style="text-align: left;">Переобозначить перед выпуском</td>
+<td style="text-align: left;">Сборщику и ремонтнику он важен</td>
+<td style="text-align: left;">Переназначить обозначения перед выпуском</td>
 </tr>
 <tr>
 <td style="text-align: left;">Журнал изменений</td>
-<td style="text-align: left;">«Git и так помнит»</td>
-<td style="text-align: left;">Git помнит что, но не почему</td>
-<td style="text-align: left;">Git + CHANGELOG</td>
+<td style="text-align: left;">«Git и так всё помнит»</td>
+<td style="text-align: left;">Git помнит, что изменилось, но не почему</td>
+<td style="text-align: left;">Git и журнал изменений вместе</td>
 </tr>
 </tbody>
 </table>
 <h3>Проверьте себя</h3>
 <ol>
-<li>Как по плате через год узнать, из каких файлов она сделана?</li>
-<li>Что переносит Update Schematic From <abbr title="Printed Circuit Board — печатная плата.">PCB</abbr>?</li>
-<li>Зачем переобозначение по месту?</li>
-<li>Каждая ли находка запуска требует изменения в rev B?</li>
-<li>Чем CHANGELOG дополняет Git?</li>
+<li>Как через год узнать по самой плате, из каких файлов она сделана?</li>
+<li>Что переносит команда «Обновить схему из платы»?</li>
+<li>Зачем назначать обозначения в порядке размещения на плате?</li>
+<li>Каждая ли находка при запуске требует изменения в редакции B?</li>
+<li>Чем журнал изменений дополняет Git?</li>
 </ol>
-<details class="answers"><summary>Показать ответы — сначала ответьте сами</summary><p>1 — ревизия и номер коммита на шелкографии, метка в Git, папка файлов заказа.
-2 — обозначения, номиналы, атрибуты, посадочные места, поля, имена цепей. 3 — детали с соседними
-номерами стоят рядом: удобно собирать и чинить. 4 — нет, только то, что нарушает <abbr title="Техническое задание.">ТЗ</abbr> или
-мешает. 5 — объясняет, почему сделано изменение.</p>
+<details class="answers"><summary>Показать ответы — сначала ответьте сами</summary><p>1 — по номеру редакции и номеру коммита на шелкографии, по метке в Git и по папке с
+файлами заказа. 2 — позиционные обозначения, номиналы, атрибуты, посадочные места, поля, имена
+цепей. 3 — детали с соседними номерами стоят рядом: так удобнее собирать и ремонтировать плату.
+4 — нет, только то, что нарушает <abbr title="Техническое задание.">ТЗ</abbr> или мешает работе. 5 — объясняет, почему сделано изменение.</p>
 </details><h3>Если не получилось</h3>
 <table>
 <thead>
@@ -11955,40 +12041,41 @@ R1, R2, R3 стоят рядом. Затем изменения уходят в 
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">Схема и плата разошлись</td>
-<td style="text-align: left;">Правка на плате без обратной передачи</td>
-<td style="text-align: left;">Update Schematic From <abbr title="Printed Circuit Board — печатная плата.">PCB</abbr>, <abbr title="Design Rule Check — проверка правил проектирования.">DRC</abbr> с паритетом</td>
+<td style="text-align: left;">Схема и плата не совпадают</td>
+<td style="text-align: left;">Плату изменили без переноса изменений в схему</td>
+<td style="text-align: left;">Выполните «Обновить схему из платы» и <abbr title="Design Rule Check — проверка правил проектирования.">DRC</abbr> с проверкой соответствия схеме</td>
 </tr>
 <tr>
-<td style="text-align: left;">Непонятно, из чего сделана плата</td>
-<td style="text-align: left;">Нет метки и номера на плате</td>
-<td style="text-align: left;">Метки Git, <code>${VCSSHORTHASH}</code></td>
+<td style="text-align: left;">Непонятно, из каких файлов сделана плата</td>
+<td style="text-align: left;">Нет метки в Git и номера на плате</td>
+<td style="text-align: left;">Ставьте метки в Git и переменную <code>${VCSSHORTHASH}</code> на плату</td>
 </tr>
 <tr>
-<td style="text-align: left;">После переобозначения <abbr title="Electrical Rules Check — проверка электрических правил.">ERC</abbr> ругается</td>
-<td style="text-align: left;">Обратная передача не выполнена</td>
-<td style="text-align: left;">Update Schematic From <abbr title="Printed Circuit Board — печатная плата.">PCB</abbr></td>
+<td style="text-align: left;">После переназначения обозначений <abbr title="Electrical Rules Check — проверка электрических правил.">ERC</abbr> выдаёт ошибки</td>
+<td style="text-align: left;">Изменения не перенесены в схему</td>
+<td style="text-align: left;">Выполните «Обновить схему из платы»</td>
 </tr>
 </tbody>
 </table>
 <p><strong>Материалы.</strong> <abbr title="Printed Circuit Board — печатная плата.">PCB</abbr> Editor manual 10.0: Update Schematic from <abbr title="Printed Circuit Board — печатная плата.">PCB</abbr>, Geographical
 re-annotation; KiCad 10 Reference Manual: Git integration; уроки 21, 29.</p></article>
-<article id="lesson-40" class="sec" data-kind="lesson"><p class="crumb">Часть 5. От файлов к живой плате</p><h2>Урок 40. Итоговый проект</h2><details class="abbr-box"><summary>Сокращения в этом уроке: ТЗ, USB, SWD, АЦП, ИС, ERC, DRC, ИИ, BOM, STEP, PDF, TI, МК, VREF, ОУ</summary><dl><dt>ТЗ</dt><dd>Техническое задание.</dd><dt>USB</dt><dd>Universal Serial Bus — универсальная последовательная шина.</dd><dt>SWD</dt><dd>Serial Wire Debug — двухпроводной интерфейс отладки и прошивки микроконтроллеров ARM.</dd><dt>АЦП</dt><dd>Аналого-цифровой преобразователь.</dd><dt>ИС</dt><dd>Интегральная схема (микросхема).</dd><dt>ERC</dt><dd>Electrical Rules Check — проверка электрических правил.</dd><dt>DRC</dt><dd>Design Rule Check — проверка правил проектирования.</dd><dt>ИИ</dt><dd>Искусственный интеллект.</dd><dt>BOM</dt><dd>Bill of Materials — перечень элементов, спецификация.</dd><dt>STEP</dt><dd>Standard for the Exchange of Product model data — стандарт обмена данными о модели изделия (ISO 10303).</dd><dt>PDF</dt><dd>Portable Document Format — формат электронных документов.</dd><dt>TI</dt><dd>Texas Instruments — американская компания, производитель микросхем.</dd><dt>МК</dt><dd>Микроконтроллер.</dd><dt>VREF</dt><dd>Voltage Reference — опорное напряжение.</dd><dt>ОУ</dt><dd>Операционный усилитель.</dd></dl><p class="abbr-more">Подробные объяснения — в <a href="#glossary">словаре терминов и сокращений</a>.</p></details><p><strong>Зачем.</strong> Собрать всё вместе: от <abbr title="Техническое задание.">ТЗ</abbr> до собранной и проверенной платы, которую не стыдно
-показать опытному инженеру. Итоговый проект — это не ещё одно упражнение, а ваша первая
-«настоящая» плата.</p>
-<p><strong>Что узнаете:</strong> как спланировать проект целиком; какие проверки пройти на каждом этапе;
+<article id="lesson-40" class="sec" data-kind="lesson"><p class="crumb">Часть 5. От файлов к живой плате</p><h2>Урок 40. Итоговый проект</h2><details class="abbr-box"><summary>Сокращения в этом уроке: ТЗ, USB, SWD, АЦП, ERC, DRC, ИИ, STEP, PDF, TI, VREF</summary><dl><dt>ТЗ</dt><dd>Техническое задание.</dd><dt>USB</dt><dd>Universal Serial Bus — универсальная последовательная шина.</dd><dt>SWD</dt><dd>Serial Wire Debug — двухпроводной интерфейс отладки и прошивки микроконтроллеров ARM.</dd><dt>АЦП</dt><dd>Аналого-цифровой преобразователь.</dd><dt>ERC</dt><dd>Electrical Rules Check — проверка электрических правил.</dd><dt>DRC</dt><dd>Design Rule Check — проверка правил проектирования.</dd><dt>ИИ</dt><dd>Искусственный интеллект.</dd><dt>STEP</dt><dd>Standard for the Exchange of Product model data — стандарт обмена данными о модели изделия (ISO 10303).</dd><dt>PDF</dt><dd>Portable Document Format — формат электронных документов.</dd><dt>TI</dt><dd>Texas Instruments — американская компания, производитель микросхем.</dd><dt>VREF</dt><dd>Voltage Reference — опорное напряжение.</dd></dl><p class="abbr-more">Подробные объяснения — в <a href="#glossary">словаре терминов и сокращений</a>.</p></details><p><strong>Зачем.</strong> Применить вместе всё изученное: пройти путь от <abbr title="Техническое задание.">ТЗ</abbr> до собранной и проверенной платы,
+которую не стыдно показать опытному инженеру. Итоговый проект — это не ещё одно упражнение, а
+ваша первая «настоящая» плата.</p>
+<p><strong>Что вы узнаете:</strong> как спланировать проект целиком; какие проверки выполнить на каждом этапе;
 как оценить результат.</p>
 <h3>Коротко о главном</h3>
-<p><strong>Задание (базовое):</strong> плата сбора данных на STM32 — питание 12 В через понижающий
-преобразователь, 3.3 В через стабилизатор, микроконтроллер с <abbr title="Universal Serial Bus — универсальная последовательная шина.">USB</abbr> и <abbr title="Serial Wire Debug — двухпроводной интерфейс отладки и прошивки микроконтроллеров ARM.">SWD</abbr>, аналоговый вход с
-усилителем и 16-разрядным <abbr title="Аналого-цифровой преобразователь.">АЦП</abbr>, светодиоды и кнопка. Это проекты 2–5 вместе. Можно
-выбрать своё устройство той же сложности.</p>
+<p><strong>Задание (базовое):</strong> плата сбора данных на микроконтроллере STM32. Питание 12 В через
+понижающий преобразователь, 3,3 В через стабилизатор, микроконтроллер с разъёмами <abbr title="Universal Serial Bus — универсальная последовательная шина.">USB</abbr> и <abbr title="Serial Wire Debug — двухпроводной интерфейс отладки и прошивки микроконтроллеров ARM.">SWD</abbr>,
+аналоговый вход с усилителем и 16-разрядным аналого-цифровым преобразователем (<abbr title="Аналого-цифровой преобразователь.">АЦП</abbr>),
+светодиоды и кнопка. Это проекты 2–5, объединённые вместе. Можно выбрать и собственное
+устройство такой же сложности.</p>
 <p><strong>Этапы и проверки:</strong></p>
 <table>
 <thead>
 <tr>
 <th style="text-align: left;">Этап</th>
-<th style="text-align: left;">Что сдать</th>
+<th style="text-align: left;">Что подготовить</th>
 <th style="text-align: left;">Проверка</th>
 <th style="text-align: left;">Уроки</th>
 </tr>
@@ -11996,68 +12083,68 @@ re-annotation; KiCad 10 Reference Manual: Git integration; уроки 21, 29.</p
 <tbody>
 <tr>
 <td style="text-align: left;">1. <abbr title="Техническое задание.">ТЗ</abbr></td>
-<td style="text-align: left;"><code>TZ.md</code>: числа, открытые вопросы, как проверить</td>
-<td style="text-align: left;">Каждое требование проверяемо</td>
+<td style="text-align: left;">Файл <code>TZ.md</code>: числа, открытые вопросы, способы проверки</td>
+<td style="text-align: left;">Каждое требование можно проверить</td>
 <td style="text-align: left;">0.3</td>
 </tr>
 <tr>
 <td style="text-align: left;">2. Детали</td>
-<td style="text-align: left;">Таблица: техническое описание, наличие, корпус, поле поставщика</td>
-<td style="text-align: left;">Шесть мест технического описания по каждой <abbr title="Интегральная схема (микросхема).">ИС</abbr></td>
+<td style="text-align: left;">Таблица: техническое описание, наличие в продаже, корпус, поле с номером у поставщика</td>
+<td style="text-align: left;">Шесть разделов технического описания изучены для каждой микросхемы</td>
 <td style="text-align: left;">0.2, 26</td>
 </tr>
 <tr>
 <td style="text-align: left;">3. Схема</td>
 <td style="text-align: left;">Листы по узлам</td>
-<td style="text-align: left;"><abbr title="Electrical Rules Check — проверка электрических правил.">ERC</abbr> 0; символы сверены с техническими описаниями</td>
+<td style="text-align: left;"><abbr title="Electrical Rules Check — проверка электрических правил.">ERC</abbr>: 0 ошибок; символы сверены с техническими описаниями</td>
 <td style="text-align: left;">2, 22, 23</td>
 </tr>
 <tr>
 <td style="text-align: left;">4. Правила</td>
-<td style="text-align: left;">Стек, Constraints завода, классы, свои правила</td>
+<td style="text-align: left;">Стек слоёв, «Ограничения» завода, классы цепей, собственные правила</td>
 <td style="text-align: left;">Каждое число подтверждено</td>
 <td style="text-align: left;">4, 13, 15</td>
 </tr>
 <tr>
 <td style="text-align: left;">5. Расстановка</td>
-<td style="text-align: left;">Механика, узлы, развязка, тепло</td>
-<td style="text-align: left;">Пауза: показать расстановку наставнику или ревьюеру</td>
+<td style="text-align: left;">Механика, узлы, развязка, отвод тепла</td>
+<td style="text-align: left;">Пауза: показать расстановку наставнику или проверяющему</td>
 <td style="text-align: left;">5, 10, 14, 37</td>
 </tr>
 <tr>
 <td style="text-align: left;">6. Разводка</td>
-<td style="text-align: left;">Питание, пара <abbr title="Universal Serial Bus — универсальная последовательная шина.">USB</abbr>, аналог, остальное</td>
-<td style="text-align: left;"><abbr title="Design Rule Check — проверка правил проектирования.">DRC</abbr> 0 с паритетом и своими правилами</td>
+<td style="text-align: left;">Питание, пара линий <abbr title="Universal Serial Bus — универсальная последовательная шина.">USB</abbr>, аналоговая часть, остальное</td>
+<td style="text-align: left;"><abbr title="Design Rule Check — проверка правил проектирования.">DRC</abbr> с проверкой соответствия схеме и собственными правилами: 0 ошибок</td>
 <td style="text-align: left;">6, 9, 16, 17</td>
 </tr>
 <tr>
 <td style="text-align: left;">7. Ревью</td>
-<td style="text-align: left;">Контрольный список, <abbr title="Искусственный интеллект.">ИИ</abbr>-ревьюер, человек</td>
+<td style="text-align: left;">Контрольный список, <abbr title="Искусственный интеллект.">ИИ</abbr>-проверяющий, человек</td>
 <td style="text-align: left;">Все замечания разобраны</td>
 <td style="text-align: left;">19, проект 7</td>
 </tr>
 <tr>
 <td style="text-align: left;">8. Выпуск</td>
-<td style="text-align: left;">Набор заданий: файлы, <abbr title="Bill of Materials — перечень элементов, спецификация.">BOM</abbr>, координаты, <abbr title="Standard for the Exchange of Product model data — стандарт обмена данными о модели изделия (ISO 10303).">STEP</abbr>, <abbr title="Portable Document Format — формат электронных документов.">PDF</abbr></td>
-<td style="text-align: left;">Просмотр у завода совпал</td>
+<td style="text-align: left;">Список заданий: файлы для завода, перечень элементов, координаты, модель <abbr title="Standard for the Exchange of Product model data — стандарт обмена данными о модели изделия (ISO 10303).">STEP</abbr>, <abbr title="Portable Document Format — формат электронных документов.">PDF</abbr></td>
+<td style="text-align: left;">Изображение на сайте завода совпадает с платой</td>
 <td style="text-align: left;">8, 30, 33</td>
 </tr>
 <tr>
 <td style="text-align: left;">9. Сборка и запуск</td>
 <td style="text-align: left;">Протокол запуска</td>
-<td style="text-align: left;">Все пункты <abbr title="Техническое задание.">ТЗ</abbr> проверены</td>
+<td style="text-align: left;">Проверены все пункты <abbr title="Техническое задание.">ТЗ</abbr></td>
 <td style="text-align: left;">34, 35</td>
 </tr>
 <tr>
 <td style="text-align: left;">10. Итоги</td>
-<td style="text-align: left;">CHANGELOG, журнал ошибок, план rev B</td>
-<td style="text-align: left;">Решение по каждой находке</td>
+<td style="text-align: left;">Журнал изменений, журнал ошибок, план редакции B</td>
+<td style="text-align: left;">По каждой находке принято решение</td>
 <td style="text-align: left;">39</td>
 </tr>
 </tbody>
 </table>
 <p><strong>Критерий успеха</strong> — не «плата работает», а «каждое требование <abbr title="Техническое задание.">ТЗ</abbr> проверено и записано».</p>
-<p><strong>Что сдать в конце</strong> — одной папкой проекта (лучше в Git с меткой ревизии):</p>
+<p><strong>Что сдать в конце</strong> — одну папку проекта (лучше хранить её в Git с меткой редакции):</p>
 <table>
 <thead>
 <tr>
@@ -12068,7 +12155,7 @@ re-annotation; KiCad 10 Reference Manual: Git integration; уроки 21, 29.</p
 <tbody>
 <tr>
 <td style="text-align: left;"><code>TZ.md</code></td>
-<td style="text-align: left;">Требования, открытые вопросы и их решения</td>
+<td style="text-align: left;">Требования, открытые вопросы и решения по ним</td>
 </tr>
 <tr>
 <td style="text-align: left;">Проект KiCad</td>
@@ -12076,7 +12163,7 @@ re-annotation; KiCad 10 Reference Manual: Git integration; уроки 21, 29.</p
 </tr>
 <tr>
 <td style="text-align: left;"><code>REVIEW_&lt;дата&gt;.md</code></td>
-<td style="text-align: left;">Контрольный список, замечания ревьюеров и решения</td>
+<td style="text-align: left;">Контрольный список, замечания проверяющих и решения по ним</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>fab/rev_A</code></td>
@@ -12088,93 +12175,100 @@ re-annotation; KiCad 10 Reference Manual: Git integration; уроки 21, 29.</p
 </tr>
 <tr>
 <td style="text-align: left;"><code>CHANGELOG.md</code></td>
-<td style="text-align: left;">Находки и план следующей ревизии</td>
+<td style="text-align: left;">Находки и план следующей редакции</td>
 </tr>
 </tbody>
 </table>
-<h3>Пример: из чего собирается базовая плата</h3>
+<h3>Пример: из каких узлов собирается базовая плата</h3>
 <table>
 <thead>
 <tr>
 <th style="text-align: left;">Узел</th>
 <th style="text-align: left;">Откуда взять</th>
-<th style="text-align: left;">Ключевое из курса</th>
+<th style="text-align: left;">Главное из курса</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: left;">12 → 5 В</td>
-<td style="text-align: left;">Проект 4, LMR33620</td>
-<td style="text-align: left;">Горячая петля, шаги <abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SLYT614, тепло по ψJT</td>
+<td style="text-align: left;">Проект 4, микросхема LMR33620</td>
+<td style="text-align: left;">Горячая петля, пять шагов из документа <abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> SLYT614, расчёт нагрева по ψJT</td>
 </tr>
 <tr>
-<td style="text-align: left;">5 → 3.3 В</td>
-<td style="text-align: left;">Проект 2, AP2112</td>
-<td style="text-align: left;">Ток не больше 0.25 А без меди; лучше — по измерению</td>
+<td style="text-align: left;">5 → 3,3 В</td>
+<td style="text-align: left;">Проект 2, стабилизатор AP2112</td>
+<td style="text-align: left;">Ток не больше 0,25 А без дополнительной меди; лучше проверить измерением</td>
 </tr>
 <tr>
-<td style="text-align: left;"><abbr title="Микроконтроллер.">МК</abbr> с <abbr title="Universal Serial Bus — универсальная последовательная шина.">USB</abbr> и <abbr title="Serial Wire Debug — двухпроводной интерфейс отладки и прошивки микроконтроллеров ARM.">SWD</abbr></td>
+<td style="text-align: left;">Микроконтроллер с <abbr title="Universal Serial Bus — универсальная последовательная шина.">USB</abbr> и <abbr title="Serial Wire Debug — двухпроводной интерфейс отладки и прошивки микроконтроллеров ARM.">SWD</abbr></td>
 <td style="text-align: left;">Проект 3, STM32G431KB</td>
-<td style="text-align: left;">Пять узлов <abbr title="Микроконтроллер.">МК</abbr>, <abbr title="Universal Serial Bus — универсальная последовательная шина.">USB</abbr> без кварца, пара 90 Ом на 4 слоях</td>
+<td style="text-align: left;">Пять обязательных узлов микроконтроллера, <abbr title="Universal Serial Bus — универсальная последовательная шина.">USB</abbr> без кварцевого резонатора, пара линий 90 Ом на четырёх слоях</td>
 </tr>
 <tr>
-<td style="text-align: left;">Аналог и <abbr title="Аналого-цифровой преобразователь.">АЦП</abbr></td>
-<td style="text-align: left;">Проект 5, TLV9062 + ADS1115</td>
-<td style="text-align: left;">Зоны, <abbr title="Voltage Reference — опорное напряжение.">VREF</abbr>, синфазный диапазон <abbr title="Операционный усилитель.">ОУ</abbr></td>
+<td style="text-align: left;">Аналоговая часть и <abbr title="Аналого-цифровой преобразователь.">АЦП</abbr></td>
+<td style="text-align: left;">Проект 5, TLV9062 и ADS1115</td>
+<td style="text-align: left;">Разделение на зоны, опорное напряжение <abbr title="Voltage Reference — опорное напряжение.">VREF</abbr>, синфазный диапазон операционного усилителя</td>
 </tr>
 <tr>
-<td style="text-align: left;">Стек</td>
-<td style="text-align: left;">Урок 15, JLC04161H-7628</td>
-<td style="text-align: left;">Сигналы над землёй L2</td>
+<td style="text-align: left;">Стек слоёв</td>
+<td style="text-align: left;">Урок 15, стек JLC04161H-7628</td>
+<td style="text-align: left;">Сигнальные дорожки над слоем земли L2</td>
 </tr>
 </tbody>
 </table>
-<p>Каждый узел уже разобран в курсе. Итоговая работа учит главному — <strong>соединять</strong> узлы: зоны
-на плате, общая земля, тепло соседей, разъёмы и корпус.</p>
+<p>Каждый узел уже разобран в курсе. Итоговая работа учит главному — <strong>соединять</strong> узлы между
+собой: разделять плату на зоны, делать общую землю, учитывать нагрев соседних деталей, разъёмы
+и корпус.</p>
 <h3>Практика</h3>
-<p><strong>А. План, 1 вечер.</strong> Этапы 1–2: <abbr title="Техническое задание.">ТЗ</abbr> и таблица деталей.</p>
-<p><strong>Готово, если</strong> <abbr title="Техническое задание.">ТЗ</abbr> по уроку 0.3 и таблица деталей с техническими описаниями и наличием.</p>
-<p><strong>Б. Проектирование, 3–6 вечеров.</strong> Этапы 3–7 с паузой после расстановки.</p>
-<p><strong>Готово, если</strong> <abbr title="Design Rule Check — проверка правил проектирования.">DRC</abbr> 0 с паритетом и все замечания ревью разобраны.</p>
-<p><strong>В. Заказ и запуск.</strong> Этапы 8–9.</p>
-<p><strong>Готово, если</strong> протокол запуска закрывает все пункты <abbr title="Техническое задание.">ТЗ</abbr>.</p>
-<p><strong>Г. Итоги.</strong> Этап 10 и короткий отчёт: что получилось, что нет, что сделаете иначе.</p>
-<p><strong>Автопроверки нет:</strong> итоговый проект у каждого свой. Для него есть всё остальное: <abbr title="Electrical Rules Check — проверка электрических правил.">ERC</abbr> и <abbr title="Design Rule Check — проверка правил проектирования.">DRC</abbr> с паритетом в окне KiCad, контрольный список урока 19 и ревьюер из проекта 7.</p>
-<h3>Приёмы</h3>
+<p><strong>А. План, 1 вечер.</strong> Выполните этапы 1–2: <abbr title="Техническое задание.">ТЗ</abbr> и таблица деталей.</p>
+<p><strong>Готово, если</strong> <abbr title="Техническое задание.">ТЗ</abbr> составлено по уроку 0.3, а в таблице деталей указаны технические описания и
+наличие в продаже.</p>
+<p><strong>Б. Проектирование, 3–6 вечеров.</strong> Выполните этапы 3–7 с паузой после расстановки.</p>
+<p><strong>Готово, если</strong> <abbr title="Design Rule Check — проверка правил проектирования.">DRC</abbr> с проверкой соответствия схеме показывает 0 ошибок, а все замечания ревью
+разобраны.</p>
+<p><strong>В. Заказ и запуск.</strong> Выполните этапы 8–9.</p>
+<p><strong>Готово, если</strong> протокол запуска охватывает все пункты <abbr title="Техническое задание.">ТЗ</abbr>.</p>
+<p><strong>Г. Итоги.</strong> Выполните этап 10 и напишите краткий отчёт: что получилось, что не получилось,
+что вы сделаете иначе в следующий раз.</p>
+<p><strong>Автопроверки нет:</strong> итоговый проект у каждого свой. Для него есть всё остальное: проверки <abbr title="Electrical Rules Check — проверка электрических правил.">ERC</abbr> и
+<abbr title="Design Rule Check — проверка правил проектирования.">DRC</abbr> с проверкой соответствия схеме в окне KiCad, контрольный список из урока 19 и проверяющий
+из проекта 7.</p>
+<h3>Полезные приёмы</h3>
 <ul>
-<li>Делайте этапы по порядку: прыжок к разводке без <abbr title="Техническое задание.">ТЗ</abbr> — потерянные вечера.</li>
-<li>Пауза после расстановки обязательна: расстановку дешевле всего менять.</li>
-<li>Каждое число в правилах — со ссылкой: техническое описание, завод, расчёт.</li>
-<li>Записывайте всё: <abbr title="Техническое задание.">ТЗ</abbr>, протоколы, решения. Через год это ваша база знаний.</li>
-<li>Покажите плату людям: ревью опытного инженера даёт больше любого урока.</li>
+<li>Выполняйте этапы по порядку: переход к разводке без <abbr title="Техническое задание.">ТЗ</abbr> — это потерянные вечера.</li>
+<li>Пауза после расстановки обязательна: расстановку дешевле всего менять именно на этом этапе.</li>
+<li>Каждое число в правилах подкрепляйте ссылкой: техническое описание, требования завода,
+  расчёт.</li>
+<li>Записывайте всё: <abbr title="Техническое задание.">ТЗ</abbr>, протоколы, решения. Через год это станет вашей базой знаний.</li>
+<li>Показывайте плату людям: ревью опытного инженера даёт больше, чем любой урок.</li>
 </ul>
 <h3>Где источники расходятся</h3>
 <table>
 <thead>
 <tr>
 <th style="text-align: left;">Вопрос</th>
-<th style="text-align: left;">Одни</th>
-<th style="text-align: left;">Другие</th>
+<th style="text-align: left;">Одна точка зрения</th>
+<th style="text-align: left;">Другая точка зрения</th>
 <th style="text-align: left;">Как поступать</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">Итоговый проект — свой или по заданию</td>
-<td style="text-align: left;">Своё устройство мотивирует</td>
+<td style="text-align: left;">Итоговый проект — собственный или по заданию</td>
+<td style="text-align: left;">Своё устройство лучше мотивирует</td>
 <td style="text-align: left;">По заданию проще проверить</td>
-<td style="text-align: left;">Своё — если той же сложности и с теми же этапами</td>
+<td style="text-align: left;">Собственный — если он такой же сложности и выполняется по тем же этапам</td>
 </tr>
 <tr>
-<td style="text-align: left;">Ревью <abbr title="Искусственный интеллект.">ИИ</abbr></td>
+<td style="text-align: left;">Достаточно ли ревью с помощью <abbr title="Искусственный интеллект.">ИИ</abbr></td>
 <td style="text-align: left;">«Достаточно»</td>
-<td style="text-align: left;">Методика курса: <abbr title="Искусственный интеллект.">ИИ</abbr> — уровень L2, нужен и человек</td>
-<td style="text-align: left;">L1 + L2 + L3</td>
+<td style="text-align: left;">Методика курса: <abbr title="Искусственный интеллект.">ИИ</abbr> — это уровень L2, нужен ещё и человек</td>
+<td style="text-align: left;">Уровни L1, L2 и L3</td>
 </tr>
 <tr>
-<td style="text-align: left;">Заказывать ли</td>
-<td style="text-align: left;">«Достаточно <abbr title="Design Rule Check — проверка правил проектирования.">DRC</abbr>»</td>
-<td style="text-align: left;">Плата в руках учит больше</td>
+<td style="text-align: left;">Заказывать ли плату</td>
+<td style="text-align: left;">«Достаточно проверки <abbr title="Design Rule Check — проверка правил проектирования.">DRC</abbr>»</td>
+<td style="text-align: left;">Плата в руках учит большему</td>
 <td style="text-align: left;">Заказывать</td>
 </tr>
 </tbody>
@@ -12184,12 +12278,13 @@ re-annotation; KiCad 10 Reference Manual: Git integration; уроки 21, 29.</p
 <li>Что важнее: «плата работает» или «каждое требование <abbr title="Техническое задание.">ТЗ</abbr> проверено»?</li>
 <li>После какого этапа обязательна пауза и почему?</li>
 <li>Какие уровни ревью нужны для итоговой платы?</li>
-<li>Что сдаётся на этапе выпуска?</li>
+<li>Что подготавливают на этапе выпуска?</li>
 <li>Чем заканчивается проект?</li>
 </ol>
-<details class="answers"><summary>Показать ответы — сначала ответьте сами</summary><p>1 — второе. 2 — после расстановки: её дешевле всего менять. 3 — L1, L2, L3, а
-после сборки — L4. 4 — набор заданий: файлы завода, <abbr title="Bill of Materials — перечень элементов, спецификация.">BOM</abbr>, координаты, <abbr title="Standard for the Exchange of Product model data — стандарт обмена данными о модели изделия (ISO 10303).">STEP</abbr>, <abbr title="Portable Document Format — формат электронных документов.">PDF</abbr>. 5 — итогами:
-CHANGELOG, журнал ошибок, план следующей ревизии.</p>
+<details class="answers"><summary>Показать ответы — сначала ответьте сами</summary><p>1 — второе. 2 — после расстановки: её дешевле всего изменить. 3 — L1, L2 и L3, а
+после сборки — L4. 4 — список заданий, который выпускает файлы для завода, перечень элементов,
+файл координат, модель <abbr title="Standard for the Exchange of Product model data — стандарт обмена данными о модели изделия (ISO 10303).">STEP</abbr> и <abbr title="Portable Document Format — формат электронных документов.">PDF</abbr>. 5 — подведением итогов: журнал изменений, журнал ошибок,
+план следующей редакции.</p>
 </details><h3>Если не получилось</h3>
 <table>
 <thead>
@@ -12201,24 +12296,24 @@ CHANGELOG, журнал ошибок, план следующей ревизии
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">Застряли на разводке</td>
-<td style="text-align: left;">Плохая расстановка</td>
-<td style="text-align: left;">Вернуться к этапу 5</td>
+<td style="text-align: left;">Разводка не получается</td>
+<td style="text-align: left;">Неудачная расстановка</td>
+<td style="text-align: left;">Вернитесь к этапу 5</td>
 </tr>
 <tr>
-<td style="text-align: left;">Ревьюер нашёл много</td>
+<td style="text-align: left;">Проверяющий нашёл много замечаний</td>
 <td style="text-align: left;">Это нормально</td>
-<td style="text-align: left;">Разобрать каждое, обновить журнал ошибок</td>
+<td style="text-align: left;">Разберите каждое замечание, дополните журнал ошибок</td>
 </tr>
 <tr>
 <td style="text-align: left;">Плата не заработала</td>
-<td style="text-align: left;">Ошибка в узле</td>
-<td style="text-align: left;">Урок 35: по узлам, с ограничением тока</td>
+<td style="text-align: left;">Ошибка в одном из узлов</td>
+<td style="text-align: left;">Урок 35: проверяйте по узлам, с ограничением тока</td>
 </tr>
 </tbody>
 </table>
 <p><strong>Материалы.</strong> Весь курс; проекты 1–7; <a href="#m-checklist">контрольный список</a>;
-<a href="#m-reviewer">промпт ревьюера</a>.</p></article>
+<a href="#m-reviewer">промпт проверяющего</a>.</p></article>
 <article id="cheatsheet" class="sec" data-kind="ref"><p class="crumb">Справка</p><h2>Шпаргалка</h2><blockquote>
 <p>Клавиши по умолчанию. Точный список вашей версии: <strong>Help → List Hotkeys</strong>
 (<code>Ctrl+F1</code>); переназначить: Preferences → Hotkeys.</p>
@@ -13464,49 +13559,49 @@ embedded-systems-design: https://embedded-systems-design.github.io/pcb-design-ch
 </tr>
 <tr>
 <td style="text-align: left;">33. Производство: панель, Gerber, <abbr title="Association Connecting Electronics Industries — международная ассоциация производителей электроники (бывший Institute for Printed Circuits).">IPC</abbr>-2581, <abbr title="Open Database (++) — формат файлов для производства печатных плат.">ODB++</abbr>, приёмка</td>
-<td style="text-align: left;">готов, 1001 слов</td>
+<td style="text-align: left;">готов, 1186 слов</td>
 <td style="text-align: left;">—</td>
 <td style="text-align: right;">17</td>
 </tr>
 <tr>
 <td style="text-align: left;">34. Монтаж: паста, пайка, автомат, <abbr title="Design for Assembly — проектирование с учётом сборки.">DFA</abbr></td>
-<td style="text-align: left;">готов, 932 слов</td>
+<td style="text-align: left;">готов, 1116 слов</td>
 <td style="text-align: left;">—</td>
 <td style="text-align: right;">1</td>
 </tr>
 <tr>
 <td style="text-align: left;">35. Запуск и отладка платы</td>
-<td style="text-align: left;">готов, 994 слов</td>
+<td style="text-align: left;">готов, 1140 слов</td>
 <td style="text-align: left;">—</td>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
 <td style="text-align: left;">36. <abbr title="Электромагнитная совместимость.">ЭМС</abbr>: глубже, корпус, кабели, защита</td>
-<td style="text-align: left;">готов, 951 слов</td>
+<td style="text-align: left;">готов, 1096 слов</td>
 <td style="text-align: left;">—</td>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
 <td style="text-align: left;">37. Тепловое проектирование</td>
-<td style="text-align: left;">готов, 981 слов</td>
+<td style="text-align: left;">готов, 1196 слов</td>
 <td style="text-align: left;">—</td>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
 <td style="text-align: left;">38. Основы высоких частот: линии, согласование, аттенюаторы</td>
-<td style="text-align: left;">готов, 1006 слов</td>
+<td style="text-align: left;">готов, 1215 слов</td>
 <td style="text-align: left;">—</td>
 <td style="text-align: right;">1</td>
 </tr>
 <tr>
 <td style="text-align: left;">39. Ревизии, ремонт, сопровождение</td>
-<td style="text-align: left;">готов, 950 слов</td>
+<td style="text-align: left;">готов, 1130 слов</td>
 <td style="text-align: left;">—</td>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
 <td style="text-align: left;">40. Итоговый проект</td>
-<td style="text-align: left;">готов, 953 слов</td>
+<td style="text-align: left;">готов, 1079 слов</td>
 <td style="text-align: left;">—</td>
 <td style="text-align: right;">3</td>
 </tr>
