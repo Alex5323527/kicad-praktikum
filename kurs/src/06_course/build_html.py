@@ -81,8 +81,37 @@ def loosen_lists(text):
     return "\n".join(out)
 
 
+IMG_DIR = os.path.join(HERE, "img")
+IMG_RE = re.compile(r'<p><img alt="([^"]*)" src="img/([\w.-]+)"\s*/?></p>')
+FOLD_RE = re.compile(r"<p>\[\[свернуть:\s*(.+?)\]\]</p>(.*?)<p>\[\[/свернуть\]\]</p>", re.S)
+
+
+def embed_images(h):
+    """Абзац ![подпись](img/файл.jpg) -> рисунок с подписью. Картинка встраивается в страницу
+    (data URI), чтобы курс оставался одним файлом; щелчок по ней открывает её крупно (скрипт
+    в site_template.html). Откуда взяты снимки — img/README.md."""
+    import base64
+
+    def repl(m):
+        alt, name = m.group(1), m.group(2)
+        path = os.path.join(IMG_DIR, name)
+        if not os.path.isfile(path):
+            raise SystemExit(f"нет картинки {path}")
+        mime = "image/png" if name.endswith(".png") else "image/jpeg"
+        data = base64.b64encode(open(path, "rb").read()).decode("ascii")
+        return (f'<figure class="shot"><img src="data:{mime};base64,{data}" alt="{alt}" '
+                f'title="Щёлкните, чтобы увеличить"><figcaption>{alt}</figcaption></figure>')
+    return IMG_RE.sub(repl, h)
+
+
+def fold_blocks(h):
+    """Абзацы [[свернуть: Заголовок]] … [[/свернуть]] -> сворачиваемый блок."""
+    return FOLD_RE.sub(lambda m: f'<details class="fold"><summary>{m.group(1)}</summary>{m.group(2)}</details>', h)
+
+
 def md_to_html(text):
-    return markdown.markdown(loosen_lists(text), extensions=["tables", "fenced_code", "sane_lists"])
+    h = markdown.markdown(loosen_lists(text), extensions=["tables", "fenced_code", "sane_lists"])
+    return fold_blocks(embed_images(h))
 
 
 def fix_links(h, src="06_course"):
