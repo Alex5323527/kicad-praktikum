@@ -4,7 +4,7 @@
   blinky555      — уроки 9 (В) и 10 (А): своя мигалка;
   blinky555-smd  — урок 11 (мигалка на SMD);
   pic_programmer — копия демо: уроки 9 (Б), 10 (Б), 13 (А);
-  usb3v3         — проект 2 (USB-C → 3.3 В);
+  usb3v3         — проект 2 (USB-C → 3,3 В);
   stm32min       — урок 12, урок 13 (Б), проект 3 (STM32G431KB);
   buck5v         — урок 14, проект 4 (понижающий 12 → 5 В).
 
@@ -74,7 +74,7 @@ def c_rule_text(rule, *needles):
     def f(prj):
         text = _dru(prj)
         if not text:
-            return False, f"нет файла {prj.name}.kicad_dru: Board Setup → Custom Rules, затем OK"
+            return False, f"нет файла {prj.name}.kicad_dru: Файл → Параметры платы → Особые правила (File → Board Setup → Custom Rules), затем OK"
         if f'"{rule}"' not in text:
             return False, f"в {prj.name}.kicad_dru нет правила \"{rule}\""
         miss = [n for n in needles if n not in text]
@@ -285,7 +285,7 @@ def c_pos_file(prj):
     smd = sorted(f["ref"] for f in prj.board().fps if f["pads"] and all(p["type"] == "smd" for p in f["pads"]))
     files = [f for f in _files(prj, ["*.pos", "*pos*.csv", "*cpl*.csv", "*CPL*.csv"])]
     if not files:
-        return False, "файла координат нет (File → Fabrication Outputs → Component Placement, CSV)"
+        return False, "файла координат нет (Файл → Файлы для производства → Расположение компонентов; File → Fabrication Outputs → Component Placement, CSV)"
     words = _words(files[0])
     miss = [r for r in smd if r not in words]
     if miss:
@@ -309,7 +309,7 @@ def c_bom_file(prj):
             if miss:
                 return False, f"в {f.name} нет: {', '.join(miss)}"
             return True, f"{f.name}: все {len(refs)} деталей"
-    return False, "перечня (BOM: CSV со столбцом Refs, Reference или Designator) нет: схема → Tools → Generate BOM"
+    return False, "перечня (BOM: CSV со столбцом Refs, Reference или Designator) нет: схема → Инструменты → Сформировать перечень элементов (BOM) (Tools → Generate Bill of Materials)"
 
 
 # --- урок 12 и проект 3: STM32G431KB --------------------------------------------------------
@@ -510,7 +510,7 @@ def _p3_tp(prj):
     return {"3V3": n["1"], "GND": n["16"], "NRST": n["4"]}
 
 
-# --- проект 2: USB-C → 3.3 В ---------------------------------------------------------------
+# --- проект 2: USB-C → 3,3 В ---------------------------------------------------------------
 
 P2_TABLE = {"USB_C_Receptacle_USB2.0_16P": "Connector_USB:USB_C_Receptacle_GCT_USB4085",
             "AP2112K-3.3": "Package_TO_SOT_SMD:SOT-23-5", "C": "Capacitor_SMD:C_0805_2012Metric",
@@ -744,10 +744,10 @@ def _power_rule(prj):
 
 # --- описание уроков ------------------------------------------------------------------------
 
-DRC0 = C("DRC: 0 ошибок", c_drc_errors(), "Inspect → Design Rules Checker, оба флажка.")
-UNR0 = C("Неразведённых соединений: 0", c_unrouted(), "Счётчик Unrouted внизу слева = 0.")
-PAR = C("Плата совпадает со схемой", c_parity, "Сохраните схему, на плате F8 → Update PCB.")
-ERC0 = C("ERC: 0 ошибок", c_erc(False), "Схема → Inspect → ERC; PWR_FLAG на питании и земле.")
+DRC0 = C("DRC: 0 ошибок", c_drc_errors(), "Проверка → Проверка правил проектирования (Inspect → Design Rules Checker), оба флажка.")
+UNR0 = C("Неразведённых соединений: 0", c_unrouted(), "Счётчик «Не разведено» (Unrouted) внизу слева = 0.")
+PAR = C("Плата совпадает со схемой", c_parity, "Сохраните схему, на плате F8 → «Обновить плату» (Update PCB).")
+ERC0 = C("ERC: 0 ошибок", c_erc(False), "Схема → Проверка → Проверка электрических правил (Inspect → Electrical Rules Checker); PWR_FLAG на питании и земле.")
 
 PART2 = [
     # мигалка: уроки 9 и 10
@@ -772,16 +772,16 @@ PART2 = [
     {"project": "blinky555-smd", "lesson": "11", "title": "SMD-детали и подготовка к сборке", "tasks": [
         {"key": "А", "title": "Мигалка на SMD", "required": True, "checks": [
             C("Посадочные места SMD: 0805 и SOIC-8", c_footprints(SMD_TABLE, alt=SMD_ALT),
-              "Assign Footprints: R и C — 0805, NE555 — SOIC-8, светодиод — LED_0805."),
+              "«Назначить посад. места» (Assign Footprints): R и C — 0805, NE555 — SOIC-8, светодиод — LED_0805."),
             C("Плата меньше 50 × 35 мм", c_smaller(50 * 35, "50 × 35 мм (площадью)"),
               "Сдвиньте детали плотнее и уменьшите контур Edge.Cuts."),
             DRC0, PAR,
         ]},
         {"key": "В", "title": "Файлы для сборки", "required": True, "checks": [
             C("Файл координат со всеми SMD-деталями", c_pos_file,
-              "File → Fabrication Outputs → Component Placement: CSV, мм, в папку проекта."),
+              "Файл → Файлы для производства → Расположение компонентов (File → Fabrication Outputs → Component Placement): CSV, мм, в папку проекта."),
             C("Перечень деталей (BOM)", c_bom_file,
-              "Схема → Tools → Generate Bill of Materials → Export (CSV) в папку проекта."),
+              "Схема → Инструменты → Сформировать перечень элементов (BOM) → Экспорт (Tools → Generate Bill of Materials → Export) (CSV) в папку проекта."),
         ]}],
      "manual": ["А. Метка первого вывода SOIC-8 и светодиода видна на шелкографии после пайки.",
                 "Б. Доля пасты на площадке QFN — 50–80 % (KLC F6.3).",
@@ -809,21 +809,21 @@ PART2 = [
          {"key": "А", "title": "Правило ширины", "required": True, "checks": [
              C("Правило vcc_pic_min_0.5 в файле правил",
                c_rule_text("vcc_pic_min_0.5", "track_width", "/pic_sockets/VCC_PIC"),
-               "Board Setup → Custom Rules: текст правила из урока, Check Rule Syntax, OK."),
+               "Файл → Параметры платы → Особые правила (File → Board Setup → Custom Rules): текст правила из урока, «Проверить синтаксис правил» (Check Rule Syntax), OK."),
              C("DRC находит узкие куски VCC_PIC", _vcc_pic,
-               "Если нарушений 0 — в правиле ошибка (kicad-cli молча пропускает правила с ошибкой): Check Rule Syntax."),
+               "Если нарушений 0 — в правиле ошибка (kicad-cli молча пропускает правила с ошибкой): «Проверить синтаксис правил» (Check Rule Syntax)."),
          ]},
          {"key": "В", "title": "Зазор для POWER", "required": False, "checks": [
              C("Правило зазора для класса POWER", _power_rule,
-               "Graphical Rules: зазор между POWER и остальными ≥ 0.5 мм; посмотрите текст."),
+               "Графический редактор правил (Graphical Rules): зазор между POWER и остальными ≥ 0.5 мм; посмотрите текст."),
          ]}],
      "manual": ["Г. Удалите скобку → DRC в окне отказывается работать; верните."]},
     # проект 2
-    {"project": "usb3v3", "lesson": "П2", "title": "Проект 2. USB-C → 3.3 В", "tasks": [
+    {"project": "usb3v3", "lesson": "П2", "title": "Проект 2. USB-C → 3,3 В", "tasks": [
         {"key": "1", "title": "Схема", "required": True, "checks": [
             C("Схема как в проекте 2", p2_topology,
               "Сверьте с рисунком: свой 5.1 кОм на CC1 и на CC2, EN на VIN, 10 мкФ на входе и выходе."),
-            C("Посадочные места по таблице", c_footprints(P2_TABLE, alt=P2_ALT), "Assign Footprints по таблице «Детали»."),
+            C("Посадочные места по таблице", c_footprints(P2_TABLE, alt=P2_ALT), "«Назначить посад. места» (Assign Footprints) по таблице «Детали»."),
             ERC0,
         ]},
         {"key": "2", "title": "Плата", "required": True, "checks": [
@@ -833,10 +833,10 @@ PART2 = [
             C("Не меньше 4 переходов земли у U1", c_gnd_vias_near(lambda p: _p2(p)[1], 4, 5.0),
               "Ctrl+Shift+X или переходы GND вокруг U1 (в пределах 5 мм)."),
             C("На шелкографии «3V3 max 0.25 A»", c_silk(r"0[.,]25\s*A", "«max 0.25 A»"),
-              "Текст на F.Silkscreen: 3V3 max 0.25 A."),
+              "Текст на слое F.Silkscreen: «3V3 max 0,25 A»."),
             DRC0, UNR0, PAR,
         ]}],
-     "manual": ["Перемычка маски между выводами USB-C не меньше минимума завода (DRC → Solder mask).",
+     "manual": ["Перемычка маски между выводами USB-C не меньше минимума завода (в DRC — раздел «Паяльная маска», Solder mask).",
                 "Полярность LED1 видна на шелкографии.", "В ТЗ записано: ток до 0.25 А и почему."]},
     # урок 12, 13, проект 3
     {"project": "stm32min", "lesson": "12", "title": "Плата микроконтроллера", "tasks": [
@@ -865,7 +865,7 @@ PART2 = [
             C("Область правил XTAL_KEEPOUT вокруг кварца", s_xtal_area,
               "Ctrl+Shift+K вокруг кварца, имя области XTAL_KEEPOUT."),
             C("Правило no_via_under_xtal", c_rule_text("no_via_under_xtal", "disallow via", "XTAL_KEEPOUT"),
-              "Board Setup → Custom Rules: правило из урока, Check Rule Syntax, OK."),
+              "Файл → Параметры платы → Особые правила (File → Board Setup → Custom Rules): правило из урока, «Проверить синтаксис правил» (Check Rule Syntax), OK."),
             C("Переходов под кварцем нет", c_rule_quiet("no_via_under_xtal"),
               "Уберите переход из области — DRC должен перестать жаловаться."),
         ]}],
@@ -894,7 +894,7 @@ PART2 = [
         ]},
         {"key": "Б", "title": "Ширина", "required": True, "checks": [
             C("VIN, VOUT, GND в классе шириной от 0.8 мм", c_power_class(_p4_power, 0.8),
-              "Net Classes: POWER 0.8 мм (2 А, +10 °C, калькулятор), шаблоны цепей → POWER."),
+              "Классы цепей (Net Classes): POWER 0.8 мм (2 А, +10 °C, калькулятор), шаблоны цепей → POWER."),
         ]}],
      "manual": ["А. Шаги SLYT614 шли по порядку; медь SW не больше, чем нужно для катушки.",
                 "В. Площади горячей петли хорошего и плохого вариантов записаны."]},

@@ -29,7 +29,7 @@ def l15_stackup(prj):
     setup = sexpr.kid(prj.board().root, "setup")
     st = sexpr.kid(setup, "stackup") if setup else None
     if st is None:
-        return False, "стек не задан: Board Setup → Board Stackup → Physical Stackup, 4 слоя"
+        return False, "стек не задан: Файл → Параметры платы → Структура платы → Структура платы (File → Board Setup → Board Stackup → Physical Stackup), 4 слоя"
     layers = sexpr.kids(st, "layer")
     cu = [x for x in layers if str(sexpr.val(x, "type", "")) == "copper"]
     diel = [float(sexpr.val(x, "thickness", 0)) for x in layers
@@ -39,7 +39,7 @@ def l15_stackup(prj):
     if len(cu) != 4:
         bad.append(f"медных слоёв {len(cu)}, нужно 4")
     if not 1.5 <= total <= 1.7:
-        bad.append(f"итог {total:.3f} мм, нужно 1.6 ± 0.1")
+        bad.append(f"итог {total:.3f} мм, нужно 1.6 ± 0.1 мм")
     if diel and all(abs(d - KICAD_DEFAULT_DIEL) < 1e-4 for d in diel):
         bad.append("толщины диэлектриков — по умолчанию KiCad, а не по стеку завода")
     info = f"4 слоя, итог {total:.3f} мм, диэлектрики " + " / ".join(f"{d:g}" for d in diel)
@@ -492,7 +492,7 @@ def l20_check_cmd(prj):
 def l20_jobset(prj):
     files = _files(prj, ["*.kicad_jobset"], depth=1)
     if not files:
-        return False, "нет набора заданий (*.kicad_jobset): File → New Jobset в окне проекта"
+        return False, "нет набора заданий (*.kicad_jobset): Файл → Новый файл списка заданий (File → New Jobset File) в окне проекта"
     text = files[0].read_text(encoding="utf-8", errors="replace")
     need = {"Gerber": "pcb_export_gerbers", "сверловка": "pcb_export_drill", "BOM": "sch_export_bom",
             "PDF схемы": "sch_export_plot_pdf"}
@@ -507,7 +507,7 @@ PART3 = [
     {"project": "stm32min-4l", "lesson": "15", "title": "Четыре слоя и стек платы", "tasks": [
         {"key": "А", "title": "Стек в KiCad", "required": True, "checks": [
             C("Стек: 4 слоя по заводу, итог 1.6 ± 0.1 мм", l15_stackup,
-              "Board Setup → Physical Stackup: 4 слоя, толщины JLC04161H-7628 (препрег 0.2104, сердцевина 1.065)."),
+              "Файл → Параметры платы → Структура платы (File → Board Setup → Physical Stackup): 4 слоя, толщины JLC04161H-7628 (препрег 0.2104 мм, сердцевина 1.065)."),
         ]},
         {"key": "Б", "title": "Перевести проект 3 на 4 слоя", "required": True, "checks": [
             C("L2 — земля, L3 — питание, снизу заливки нет", l15_planes,
@@ -522,14 +522,14 @@ PART3 = [
     {"project": "stm32min-4l", "lesson": "16", "title": "Импеданс и дифференциальные пары", "tasks": [
         {"key": "А", "title": "Пара", "required": True, "checks": [
             C("Цепи USB_D+/USB_D- в классе USB", l16_names_class,
-              "Метки USB_D+ и USB_D- в схеме, F8; Net Classes: класс USB, шаблон USB_D*."),
+              "Метки USB_D+ и USB_D- в схеме, F8; Классы цепей (Net Classes): класс USB, шаблон USB_D*."),
             C("Пара на F.Cu над землёй L2", l16_over_l2, "Ведите пару клавишей 6 по верхнему слою."),
         ]},
         {"key": "В", "title": "Перекос", "required": True, "checks": [
-            C("Без переходов, разница длин ≤ 1 мм", s_usb_pair, "Net Inspector; подгонка клавишей 9."),
+            C("Без переходов, разница длин ≤ 1 мм", s_usb_pair, "Панель «Инспектор цепей» (Вид → Панели → Инспектор цепей; View → Panels → Net Inspector); подгонка клавишей 9."),
         ]},
         {"key": "Г", "title": "Правило длины", "required": False, "checks": [
-            C("Своё правило перекоса", l16_skew_rule, "Custom Rules: (constraint skew (max 1mm)) для пары."),
+            C("Своё правило перекоса", l16_skew_rule, "Особые правила (Custom Rules): (constraint skew (max 1mm)) для пары."),
         ]}],
      "manual": ["Б. Записаны ширина по KiCad (профиль USB_90) и по калькулятору JLCPCB и разница."]},
     {"project": "adc16", "lesson": "17", "title": "Смешанные платы", "tasks": [
@@ -569,11 +569,11 @@ PART3 = [
         ]},
         {"key": "В", "title": "Правила высокого напряжения", "required": True, "checks": [
             C("Классы HV_FLOAT, правила зазора и creepage", p6_hv_classes(True),
-              "Net Classes: HV_FLOAT для SW, VB, HO; Custom Rules: clearance и creepage для HV."),
+              "Классы цепей (Net Classes): HV_FLOAT для SW, VB, HO; особые правила (Custom Rules): clearance и creepage для HV."),
         ]}],
      "manual": ["А. Площади петли «C_HF — Qh — Ql» хорошего и плохого вариантов записаны.",
                 "В. DRC подсветил путь утечки, когда цепи нарочно сблизили.",
-                "Г. Зазоры для 24 В и 325 В из Electrical Spacing записаны."]},
+                "Г. Зазоры для 24 В и 325 В из калькулятора «Электрический зазор» (Electrical Spacing) записаны."]},
     {"project": "halfbridge", "lesson": "П6", "title": "Проект 6. Полумост 24 В с датчиком тока", "tasks": [
         {"key": "1", "title": "Схема", "required": True, "checks": [
             C("Схема проекта 6", p6_topology, "Сверьте с блок-схемой: HO → Qh, LO → Ql, бутстреп, шунт, INA181."),
@@ -587,7 +587,7 @@ PART3 = [
                                                        lambda p: [_p6(p)[5]], 15.0), "Урок 18 Б."),
             C("Отводы Кельвина равной длины", p6_kelvin, "Урок 18 Б."),
             C("Силовые дорожки от 0.8 мм", p6_power_tracks, "Класс POWER 0.8 мм (2 А, урок 14)."),
-            C("+24 В и SW в классе шириной от 0.8 мм", c_power_class(_p6_power, 0.8), "Net Classes: POWER."),
+            C("+24 В и SW в классе шириной от 0.8 мм", c_power_class(_p6_power, 0.8), "Классы цепей (Net Classes): POWER."),
             C("Класс HV_FLOAT", p6_hv_classes(False), "SW, VB, HO — в HV_FLOAT (для тренировки правил)."),
             C("Контрольные точки SW, GATE_H, GATE_L, ISEN, GND", c_testpoints(_p6_tp, "SW, GATE_H, GATE_L, ISEN, GND"),
               "Connector:TestPoint на эти цепи."),
@@ -624,7 +624,7 @@ PART3 = [
               "kicad-cli sch erc … и kicad-cli pcb drc --schematic-parity --refill-zones --exit-code-violations."),
         ]},
         {"key": "Б", "title": "Набор заданий", "required": True, "checks": [
-            C("Jobset: Gerber, сверловка, BOM, PDF схемы", l20_jobset, "Окно проекта → File → New Jobset."),
+            C("Список заданий (jobset): Gerber, сверловка, BOM, PDF схемы", l20_jobset, "Окно проекта → Файл → Новый файл списка заданий (File → New Jobset File)."),
         ]}],
      "manual": ["А. На сломанной плате код возврата не 0.", "Б. Все файлы появились одним запуском.",
                 "В. Записано, что автотрассировщик сделал хуже (на копии проекта 3)."]},

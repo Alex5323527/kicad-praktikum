@@ -22,6 +22,7 @@ from pathlib import Path
 
 from . import sexpr
 from .paths import demos_dir, kicad_cli
+from .rutext import ru, ru_lessons
 
 NO_COPY = {"gerber", "gerbers", "plots", "3dshapes", "3d_shapes", "решения"}
 
@@ -632,7 +633,7 @@ def c_netclass(name, track=None, clearance=None):
     def f(prj):
         c = netclasses(prj.pro()).get(name)
         if c is None:
-            return False, f"класса цепей {name} нет (Board Setup → Net Classes)"
+            return False, f"класса цепей {name} нет (Файл → Параметры платы → Классы цепей; File → Board Setup → Net Classes)"
         bad = []
         if track is not None and abs(float(c.get("track_width", 0)) - track) > 1e-6:
             bad.append(f"ширина {c.get('track_width')} (нужно {track:g})")
@@ -658,7 +659,7 @@ def c_constraints(prj):
     rules = ((prj.pro().get("board") or {}).get("design_settings") or {}).get("rules") or {}
     changed = [k for k, v in DEFAULT_RULES.items() if k in rules and abs(float(rules[k]) - v) > 1e-6]
     if not changed:
-        return False, "Constraints не менялись — внесите числа завода (Board Setup → Constraints)"
+        return False, "«Ограничения» (Constraints) не менялись — внесите числа завода (Файл → Параметры платы → Ограничения; File → Board Setup → Constraints)"
     if float(rules.get("min_clearance", 0)) <= 0:
         return False, "минимальный зазор 0 — впишите зазор завода"
     return True, "Constraints изменены: " + ", ".join(f"{k} = {rules[k]}" for k in changed) + \
@@ -688,30 +689,30 @@ U04 = {
     "tasks": [
         {"key": "А", "title": "Сделайте это сами", "required": True, "checks": [
             C("ERC: 0 ошибок", c_erc(False),
-              "Схема → Inspect → ERC. «Input Power pin not driven» лечится символом PWR_FLAG на VCC и GND (шаг 4)."),
+              "Схема → Проверка → Проверка электрических правил (Inspect → Electrical Rules Checker). «Вход питания не подключён ни к одному выходу питания» (Input Power pin not driven) лечится символом PWR_FLAG на VCC и GND (шаг 4)."),
             C("В схеме батарейка, резистор, светодиод", c_parts({"Battery_Cell": 1, "R": 1, "LED": 1}),
               "Символы Device:Battery_Cell, Device:R, Device:LED (шаг 2)."),
             C("Посадочные места по таблице шага 3", c_footprints({
                 "Battery_Cell": "Battery:BatteryHolder_Keystone_1058_1x2032", "LED": "LED_THT:LED_D5.0mm",
                 "R": "Resistor_THT:R_Axial_DIN0309_L9.0mm_D3.2mm_P12.70mm_Horizontal"}),
-              "Assign Footprints в схеме, затем F8 на плате (шаг 3)."),
+              "«Назначить посад. места» (Assign Footprints) в схеме, затем F8 на плате (шаг 3)."),
             C("Контур 40 × 35 мм", c_outline(40, 35), "Слой Edge.Cuts, прямоугольник, сетка 1 мм (шаг 6)."),
             C("Держатель батарейки снизу, R и LED сверху", c_side({"BT1": "B", "R1": "F", "D1": "F"}),
               "Выделите держатель, M, затем F — он уйдёт на нижнюю сторону (шаг 7)."),
             C("Дорожки не тоньше 0.4 мм", c_track_min(0.4),
-              "Board Setup → Net Classes: Default 0.4 мм (шаг 5). Готовую дорожку: E → ширина."),
+              "Файл → Параметры платы → Классы цепей (File → Board Setup → Net Classes): Default 0.4 мм (шаг 5). Готовую дорожку: E → ширина."),
             C("Полигон GND на B.Cu залит", c_zone("GND", "B.Cu"),
               "Слой B.Cu, Ctrl+Shift+Z, цепь GND, обвести плату, B (шаг 9)."),
-            C("DRC: 0 ошибок", c_drc_errors(), "Inspect → Design Rules Checker, оба флажка (шаг 10)."),
-            C("Неразведённых соединений: 0", c_unrouted(), "Счётчик Unrouted внизу слева должен стать 0 (шаг 8)."),
+            C("DRC: 0 ошибок", c_drc_errors(), "Проверка → Проверка правил проектирования (Inspect → Design Rules Checker), оба флажка (шаг 10)."),
+            C("Неразведённых соединений: 0", c_unrouted(), "Счётчик «Не разведено» (Unrouted) внизу слева должен стать 0 (шаг 8)."),
             C("Плата совпадает со схемой (паритет)", c_parity,
-              "Сохраните схему, на плате F8 → Update PCB (раздел «Две главные проверки»)."),
+              "Сохраните схему, на плате F8 → «Обновить плату» (Update PCB) (раздел «Две главные проверки»)."),
             C("Файлы Gerber и сверловки в папке gerber", c_gerbers(),
-              "File → Plot: папка gerber, Plot, затем Generate Drill Files (шаг 12)."),
+              "Файл → Чертить (File → Plot): папка gerber, «Чертить» (Plot), затем «Сформировать файлы сверловки» (Generate Drill Files) (шаг 12)."),
         ]},
         {"key": "В", "title": "Изменение", "required": False, "checks": [
             C("R1 = 470 Ом в схеме", c_value("R1", 470, "R1"), "В схеме E на R1 → 470."),
-            C("R1 = 470 Ом на плате", c_board_value("R1", 470, "R1"), "На плате F8 → Update PCB."),
+            C("R1 = 470 Ом на плате", c_board_value("R1", 470, "R1"), "На плате F8 → «Обновить плату» (Update PCB)."),
             C("Два крепёжных отверстия", c_holes(2),
               "В схему — Mechanical:MountingHole ×2 с посадочным местом MountingHole:MountingHole_3.2mm_M3, затем F8."),
             C("DRC: 0 ошибок", c_drc_errors(), "Переразместите детали и снова DRC."),
@@ -867,12 +868,12 @@ def b_keepout(prj):
     good = [z for z in ks if z["keepout"].get("tracks") == "not_allowed" and
             z["keepout"].get("copperpour") == "not_allowed"]
     if not good:
-        return False, "нет Rule Area с запретом дорожек и заливки" if not ks else \
-            "Rule Area есть, но в ней не запрещены дорожки и заливка"
+        return False, "нет области запрета (Rule Area) с запретом дорожек и заливки" if not ks else \
+            "область запрета есть, но в ней не запрещены дорожки и заливка"
     hs = holes(prj.board())
     near = [h for h in hs for z in good if z["pts"] and _inside(h["pos"], z["pts"])]
-    return (True, "Rule Area вокруг крепёжного отверстия") if near else \
-        (False, "Rule Area есть, но ни одно крепёжное отверстие не внутри неё")
+    return (True, "область запрета вокруг крепёжного отверстия") if near else \
+        (False, "область запрета есть, но ни одно крепёжное отверстие не внутри неё")
 
 
 def _inside(p, poly):
@@ -893,51 +894,51 @@ BLINKY = [
             C("Соединения как в схеме проекта 1", b_topology,
               "Сверьте с рисунком проекта 1; метки L: OUT на выводе 3, THR на выводах 2 и 6."),
             C("У всех R и C номиналы", b_values, "E на детали → Value: 1k, 15k, 470, 47u, 10n, 100n."),
-            C("Нет обозначений с «?»", c_annotated, "Tools → Annotate Schematic."),
-            C("ERC: 0 ошибок и 0 предупреждений", c_erc(True), "Inspect → ERC; PWR_FLAG на +9V и GND."),
+            C("Нет обозначений с «?»", c_annotated, "Инструменты → Обозначить компоненты (Tools → Annotate Schematic)."),
+            C("ERC: 0 ошибок и 0 предупреждений", c_erc(True), "Проверка → Проверка электрических правил (Inspect → Electrical Rules Checker); PWR_FLAG на +9V и GND."),
         ]}],
      "manual": ["Б. Запишите три сообщения ERC и их причины.", "В. Назовите путь и все детали на нём."]},
     {"project": "blinky555", "lesson": "3", "title": "Посадочные места и библиотеки", "tasks": [
         {"key": "А", "title": "Назначить и проверить", "required": True, "checks": [
             C("Посадочные места по таблице проекта 1", c_footprints(B_TABLE, alt={"Conn_01x02": "blinky:*"}),
-              "Assign Footprints; сверьте шаг выводов с техническим описанием."),
+              "«Назначить посад. места» (Assign Footprints); сверьте шаг выводов с техническим описанием."),
         ]},
         {"key": "В", "title": "Своя библиотека", "required": False, "checks": [
             C("J1 — посадочное место из проектной библиотеки blinky", lambda p: _own_lib(p),
-              "Footprint Editor → File → New Library → Project, имя blinky; сохраните посадочное место и назначьте J1."),
+              "Редактор посадочных мест → Файл → Создать библиотеку → Проект (Footprint Editor → File → New Library → Project), имя blinky; сохраните посадочное место и назначьте J1."),
         ]}],
      "manual": ["А. Шаг выводов сверен с техническим описанием, 3D полный (Alt+3).",
                 "Б. Расшифруйте четыре имени посадочных мест."]},
     {"project": "blinky555", "lesson": "4", "title": "Новая плата: контур, слои, правила изготовителя", "tasks": [
         {"key": "А", "title": "Правила под свой завод", "required": True, "checks": [
-            C("Constraints изменены под завод", c_constraints, "Board Setup → Constraints: числа с сайта завода."),
-            C("Default: 0.3 мм, зазор 0.2", c_netclass("Default", 0.3, 0.2), "Board Setup → Net Classes."),
-            C("Класс POWER: 0.8 мм", c_netclass("POWER", 0.8), "Net Classes: + → POWER, ширина 0.8."),
+            C("«Ограничения» (Constraints) изменены под завод", c_constraints, "Файл → Параметры платы → Ограничения (File → Board Setup → Constraints): числа с сайта завода."),
+            C("Default: 0.3 мм, зазор 0.2 мм", c_netclass("Default", 0.3, 0.2), "Файл → Параметры платы → Классы цепей (File → Board Setup → Net Classes)."),
+            C("Класс POWER: 0.8 мм", c_netclass("POWER", 0.8), "Классы цепей (Net Classes): + → POWER, ширина 0.8 мм."),
             C("+9V и GND в классе POWER", c_class_nets("POWER", ["+9V", "GND"]),
-              "Внизу Net Classes: шаблоны +9V и GND → POWER."),
-            C("Pre-defined Sizes: 0.3, 0.5, 0.8; переход 0.6/0.3", c_sizes([0.3, 0.5, 0.8], [(0.6, 0.3)]),
-              "Board Setup → Pre-defined Sizes."),
+              "Внизу окна «Классы цепей» (Net Classes): шаблоны +9V и GND → POWER."),
+            C("Предустановленные размеры (Pre-defined Sizes): дорожки 0,3; 0,5; 0,8 мм; переход 0,6/0,3 мм", c_sizes([0.3, 0.5, 0.8], [(0.6, 0.3)]),
+              "Файл → Параметры платы → Предустановленные размеры (File → Board Setup → Pre-defined Sizes)."),
         ]},
         {"key": "Б", "title": "Контур и крепёж", "required": True, "checks": [
             C("Контур 50 × 35 мм, замкнут", c_outline(50, 35), "Edge.Cuts, прямоугольник 50 × 35 мм."),
             C("Два отверстия M3 не ближе 1 мм к краю", c_holes(2, 1.0),
               "В схему Mechanical:MountingHole ×2, посадочное место MountingHole_3.2mm_M3, F8; на плате — в 4 мм от краёв."),
         ]}],
-     "manual": ["А. Каждое число в Constraints подтверждено строкой с сайта завода."]},
+     "manual": ["А. Каждое число в окне «Ограничения» (Constraints) подтверждено строкой с сайта завода."]},
     {"project": "blinky555", "lesson": "5", "title": "Расстановка деталей", "tasks": [
         {"key": "А", "title": "Мигалка", "required": True, "checks": [
-            C("Зоны деталей (Courtyard) не перекрываются", c_drc_no({"courtyards_overlap"}, "перекрытий Courtyard"),
-              "Раздвиньте детали; DRC без Courtyards overlap."),
+            C("Дворы деталей (courtyard) не перекрываются", c_drc_no({"courtyards_overlap"}, "перекрытий дворов деталей"),
+              "Раздвиньте детали; в DRC не должно быть сообщений «Перекрытие областей установки посад. мест» (Courtyards overlap)."),
             C("C3 (100 нФ) не дальше 5 мм от выводов 8 и 1", b_decoupling(5.0),
               "Поставьте C3 вплотную к выводам 8 и 1 NE555; измерьте Ctrl+Shift+M."),
         ]}],
      "manual": ["А. Резинки почти не пересекаются; электролит не упирается в разъём (3D)."]},
     {"project": "blinky555", "lesson": "6", "title": "Трассировка (проект 1, шаг 6)", "tasks": [
         {"key": "А", "title": "Дорожки мигалки", "required": True, "checks": [
-            C("Неразведённых соединений: 0", c_unrouted(), "Разведите всё: счётчик Unrouted = 0."),
+            C("Неразведённых соединений: 0", c_unrouted(), "Разведите всё: счётчик «Не разведено» (Unrouted) = 0."),
             C("Дорожки +9V и GND не тоньше 0.8 мм", b_power_tracks,
               "Класс POWER (урок 4): ширина берётся из класса, готовую дорожку — E → ширина."),
-            C("DRC: 0 ошибок", c_drc_errors(), "Inspect → Design Rules Checker."),
+            C("DRC: 0 ошибок", c_drc_errors(), "Проверка → Проверка правил проектирования (Inspect → Design Rules Checker)."),
         ]}],
      "manual": []},
     {"project": "blinky555", "lesson": "7", "title": "Полигоны и земля", "tasks": [
@@ -951,21 +952,21 @@ BLINKY = [
               "Отодвиньте мешающую дорожку от площадки или увеличьте ширину спиц."),
         ]},
         {"key": "В", "title": "Запретная область", "required": False, "checks": [
-            C("Rule Area вокруг крепёжного отверстия", b_keepout,
-              "Place → Rule Area; запретите дорожки и заливку; B."),
+            C("Область запрета (Rule Area) вокруг крепёжного отверстия", b_keepout,
+              "Разместить → Область запрета (Place → Rule Area); запретите дорожки и заливку; B."),
             C("DRC: 0 ошибок", c_drc_errors(), "DRC после B."),
         ]}],
      "manual": ["Б. Объясните, почему после B ошибки исчезли."]},
     {"project": "blinky555", "lesson": "8", "title": "DRC, шелкография и файлы для изготовителя", "tasks": [
         {"key": "А", "title": "Довести мигалку", "required": True, "checks": [
             C("DRC: 0 ошибок и 0 предупреждений", c_drc_errors(warnings_too=True), "DRC с обоими флажками."),
-            C("Неразведённых: 0", c_unrouted(), "Счётчик Unrouted = 0."),
-            C("Расхождений со схемой: 0", c_parity, "Сохраните схему, F8 → Update PCB."),
+            C("Неразведённых: 0", c_unrouted(), "Счётчик «Не разведено» (Unrouted) = 0."),
+            C("Расхождений со схемой: 0", c_parity, "Сохраните схему, F8 → «Обновить плату» (Update PCB)."),
             C("Шелкография: blinky555, ревизия, дата, высота от 1 мм", b_silk,
               "Текст на F.Silkscreen: blinky555, rev A (или ${REVISION}), дата (или ${ISSUE_DATE})."),
             C("9 Gerber и 2 файла сверловки в папке gerber",
               c_gerbers(need=("F_Cu", "B_Cu", "F_Mask", "B_Mask", "Edge_Cuts"), n_min=9, drills=2),
-              "File → Plot: 9 слоёв, папка gerber; Generate Drill Files."),
+              "Файл → Чертить (File → Plot): 9 слоёв, папка gerber; затем «Сформировать файлы сверловки» (Generate Drill Files)."),
             C("Архив zip для завода", c_zip(), "Упакуйте содержимое папки gerber в zip."),
         ]}],
      "manual": ["А. На сайте завода плата выглядит как в KiCad, размеры совпали.",
@@ -1039,18 +1040,18 @@ PIC = [
      "tasks": [{"key": "В", "title": "Исправить чужое", "required": True, "checks": [
          C("Новый конденсатор у вывода 14 U2 (≤ 5 мм), в схеме и на плате", pic_new_cap,
            "Сначала в схему Device:C 100 нФ между питанием U2 и GND, затем F8, поставьте у вывода 14."),
-         C("Плата совпадает со схемой", c_parity, "Сохраните схему, F8 → Update PCB."),
+         C("Плата совпадает со схемой", c_parity, "Сохраните схему, F8 → «Обновить плату» (Update PCB)."),
      ]}],
      "manual": ["Б. Резинки узла U4 не длиннее авторских; объясните два решения."]},
     {"project": "pic_programmer", "lesson": "6", "title": "Трассировка: разминка (копия pic_programmer)",
      "tasks": [{"key": "А", "title": "Разминка", "required": True, "checks": [
-         C("Цепь /CLOCK-RB6 разведена", c_unrouted("/CLOCK-RB6"), "Разведите цепь заново (X), счётчик Unrouted."),
-         C("Неразведённых соединений: 0", c_unrouted(), "Счётчик Unrouted внизу слева = 0."),
+         C("Цепь /CLOCK-RB6 разведена", c_unrouted("/CLOCK-RB6"), "Разведите цепь заново (X), счётчик «Не разведено» (Unrouted)."),
+         C("Неразведённых соединений: 0", c_unrouted(), "Счётчик «Не разведено» (Unrouted) внизу слева = 0."),
          C("Переходов на /CLOCK-RB6 не больше 4", pic_vias("/CLOCK-RB6", 4),
-           "Меньше смен слоя: попробуйте Shove и Walk Around."),
-         C("DRC: 0 ошибок", c_drc_errors(), "Inspect → Design Rules Checker."),
+           "Меньше смен слоя: попробуйте режимы «Расталкивать» (Shove) и «Обходить препятствия» (Walk Around)."),
+         C("DRC: 0 ошибок", c_drc_errors(), "Проверка → Проверка правил проектирования (Inspect → Design Rules Checker)."),
      ]}],
-     "manual": ["А. Сравните Shove и Walk Around; запишите число переходов."]},
+     "manual": ["А. Сравните режимы «Расталкивать» (Shove) и «Обходить препятствия» (Walk Around); запишите число переходов."]},
 ]
 
 from .lessons_part2 import PART2  # noqa: E402  (уроки 9–14, проекты 2–4; берёт помощников выше)
@@ -1058,6 +1059,7 @@ from .lessons_part3 import PART3  # noqa: E402  (уроки 15–20, проек�
 from .lessons_part4 import PART4  # noqa: E402  (уроки 21–39)
 
 LESSONS = [U04] + BLINKY + PIC + PART2 + PART3 + PART4
+ru_lessons(LESSONS)  # числа в текстах — с десятичной запятой, как в курсе (rutext.py)
 PROJECTS = list(dict.fromkeys(L["project"] for L in LESSONS if L["project"] != "pic_programmer"))
 
 
@@ -1110,7 +1112,7 @@ def check(board_path, snapshot=None, record=True):
                 res = []
                 for c in t["checks"]:
                     ok, detail = run_check(c["fn"], prj)
-                    res.append({"text": c["text"], "ok": ok, "detail": detail, "how": c["how"]})
+                    res.append({"text": c["text"], "ok": ok, "detail": ru(detail), "how": c["how"]})
                 tasks.append({"key": t["key"], "title": t["title"], "required": t["required"],
                               "passed": all(r["ok"] for r in res), "checks": res})
             passed = all(t["passed"] for t in tasks if t["required"])

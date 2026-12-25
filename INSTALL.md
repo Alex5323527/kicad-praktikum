@@ -35,10 +35,10 @@
 сохраняет резервную копию настроек). Вручную — так:
 
 1. Запустите KiCad 10 хотя бы один раз (он создаст свои настройки).
-2. В окне проекта KiCad: **Preferences → Preferences…**, слева страница **Plugins**:
-   - флажок **Enable KiCad API**;
-   - **Path to Python interpreter** — `<папка KiCad>\bin\pythonw.exe` (или кнопка
-     **Detect Automatically**);
+2. В окне проекта KiCad: **Настройки → Настройки…** (Preferences → Preferences…), слева страница **«Плагины»** (Plugins):
+   - флажок **«Включить API KiCad»** (Enable KiCad API);
+   - поле **«Путь к интерпретатор Python»** (так в интерфейсе KiCad; Path to Python interpreter) —
+     `<папка KiCad>\bin\pythonw.exe` (или кнопка **«Определить автоматически»**, Detect Automatically);
    - **OK**.
 3. Закройте KiCad полностью: настройки записываются на диск при выходе.
 
@@ -68,7 +68,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 ## Шаг 4. Первый запуск в KiCad
 
 1. Откройте проект первого задания (путь показал установщик; файлы лежат в
-   `<Документы>\KiCad-Praktikum\exercises\001-…`): KiCad → **File → Open Project…** →
+   `<Документы>\KiCad-Praktikum\exercises\001-…`): KiCad → **Файл → Открыть проект…** (File → Open Project…) →
    файл `.kicad_pro` из папки задания.
 2. Откройте редактор плат. Подождите 1–2 минуты: при первом запуске KiCad создаёт
    окружение плагина и ставит в него `kicad-python` из папки `wheels` плагина (интернет
@@ -92,9 +92,9 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 
 | Признак | Причина | Что делать |
 | :--- | :--- | :--- |
-| Кнопок нет на панели | Выключен KiCad API | Preferences → Preferences… → **Plugins** → **Enable KiCad API**, перезапустить KiCad |
-| Кнопок нет, API включён | Окружение плагина не создалось (ошибка pip) | Preferences → Preferences… → **PCB Editor → Plugins** → **Recreate Plugin Environment**, затем **Show Plugin Errors** — текст ошибки |
-| Кнопок нет, всё выше в порядке | Кнопки выключены в настройках | Preferences → Preferences… → **PCB Editor → Plugins**: у пяти строк «Практикум» установить флажок **Show Button**. Если меняли панели вручную — **PCB Editor → Toolbars**, вернуть стандартные. На KiCad 10.0.0 кнопки не появляются (kicad-python, issue #99) — обновите KiCad |
+| Кнопок нет на панели | Выключен KiCad API | **Настройки → Настройки… → Плагины → «Включить API KiCad»** (Preferences → Preferences… → Plugins → Enable KiCad API), перезапустить KiCad |
+| Кнопок нет, API включён | Окружение плагина не создалось (ошибка pip) | **Настройки → Настройки… → Редактор печатных плат → Плагины → «Пересоздать среду плагинов»** (Preferences → Preferences… → PCB Editor → Plugins → Recreate Plugin Environment), затем **«Показать ошибки плагинов»** (Show Plugin Errors) — текст ошибки |
+| Кнопок нет, всё выше в порядке | Кнопки выключены в настройках | **Настройки → Настройки… → Редактор печатных плат → Плагины** (Preferences → Preferences… → PCB Editor → Plugins): у пяти строк «Практикум» установить флажок **«Показать кнопку»** (Show Button). Если меняли панели вручную — **Редактор печатных плат → Панели инструментов** (PCB Editor → Toolbars), вернуть стандартные. На KiCad 10.0.0 кнопки не появляются (kicad-python, issue #99) — обновите KiCad |
 | Окно «открыто два KiCad» | Связь с плагинами есть только у KiCad, запущенного первым | Нажать «Открыть заново» или закрыть все окна KiCad и открыть задание снова |
 | Нажатие ничего не делает | Ядро не найдено (папку перенесли) | Запустить `install.cmd` снова из новой папки |
 | В сообщениях «Это не задание практикума» | Открыта обычная плата, а не задание | Открыть плату из `<Документы>\KiCad-Praktikum\exercises\…` или нажать **Практикум: следующее задание** |
@@ -122,7 +122,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 | № | Что | Где (Windows) | Как должно быть | Кто создаёт |
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | KiCad 10 | `%LOCALAPPDATA%\Programs\KiCad\10.0\bin` или `C:\Program Files\KiCad\10.0\bin` | есть `kicad-cli.exe`, `python.exe`, `pythonw.exe`; лучше версия ≥ 10.0.1 | установщик KiCad |
-| 2 | KiCad API | `%APPDATA%\kicad\10.0\kicad_common.json`, раздел `"api"` | `"enable_server": true` | вы (Preferences → Preferences… → Plugins → Enable KiCad API) или `install.ps1 -EnableApi` |
+| 2 | KiCad API | `%APPDATA%\kicad\10.0\kicad_common.json`, раздел `"api"` | `"enable_server": true` | вы (Настройки → Настройки… → Плагины → «Включить API KiCad»; Preferences → Preferences… → Plugins → Enable KiCad API) или `install.ps1 -EnableApi` |
 | 3 | Python для плагинов | там же: `"api"` → `"interpreter_path"` | путь к `<KiCad>\bin\pythonw.exe`, файл существует | вы (там же, Path to Python interpreter) или `install.ps1 -EnableApi` |
 | 4 | Панели редактора плат | `%APPDATA%\kicad\10.0\toolbars\pcbnew-toolbars.json` | `"toolbars": []` (стандартные). Если панели настраивали вручную, в раскладке может не быть группы плагинов | KiCad |
 | 5 | Плагин | `<Документы>\KiCad\10.0\plugins\praktikum\` | `plugin.json`, `praktikum_*.py`, `icons\`, `wheels\`, `requirements.txt`, `config.json` | `install.ps1` |
@@ -168,7 +168,8 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 -Uninstall
 2. Скопируйте содержимое `plugin/` в папку плагинов KiCad 10, в подпапку `praktikum`
    (обычно `~/.local/share/kicad/10.0/plugins/praktikum` на Linux и
    `~/Documents/KiCad/10.0/plugins/praktikum` на macOS; точное место открывает кнопка
-   Preferences → Preferences… → PCB Editor → Plugins → **Open Plugin Directory**).
+   **Настройки → Настройки… → Редактор печатных плат → Плагины → «Открыть каталог плагинов»**
+   (Preferences → Preferences… → PCB Editor → Plugins → Open Plugin Directory)).
    Пакеты в `plugin/wheels` собраны под Windows: на Linux и macOS KiCad скачает
    `kicad-python` из интернета при создании окружения плагина.
 3. Создайте `config.json` рядом с `plugin.json`:

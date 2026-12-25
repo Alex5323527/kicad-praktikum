@@ -14,6 +14,7 @@ from . import curriculum
 from .boardio import drc, load, save, unconnected
 from .defects import REGISTRY
 from .paths import demos_dir, workspace
+from .rutext import ru
 
 EX_FILE = ".praktikum"  # описание задания рядом с платой (base64, чтобы не подсматривать случайно)
 SKIP_COPY = {"3d_shapes", "3dshapes", "packages3d", "plots", "gerbers"}
@@ -156,7 +157,7 @@ def fmt(text, rec):
     vals = {k: _val(k, v) for k, v in rec.items()}
     vals.setdefault("pos", "?")
     try:
-        return text.format(**vals)
+        return ru(text.format(**vals))
     except (KeyError, IndexError):
         return text
 

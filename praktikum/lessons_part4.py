@@ -138,13 +138,13 @@ def l21_archive(prj):
             continue
         if {f"{prj.base}.kicad_pro", f"{prj.base}.kicad_pcb", f"{prj.base}.kicad_sch"} <= names:
             return True, f"архив проекта {z.name}"
-    return False, "архива проекта нет (окно проекта → File → Archive Project, zip рядом с проектом)"
+    return False, "архива проекта нет (окно проекта → Файл → Архивировать проект; File → Archive Project, zip рядом с проектом)"
 
 
 def l21_git(prj):
     g = _git_dir(prj.folder)
     if g is None:
-        return False, "проект не под Git (окно проекта → Git → Initialize)"
+        return False, "проект не под Git (окно проекта → Git → создать новый репозиторий; Git → Initialize)"
     n = _git_commits(g)
     return (n >= 2), f"коммитов в журнале: {n}" + ("" if n >= 2 else " (нужно от 2)")
 
@@ -278,7 +278,7 @@ def l24_fp(prj):
             bad.append("между центрами рядов не 5.8 мм (вывод 1 — слева)")
     attr = sexpr.kid(root, "attr")
     if not attr or "smd" not in [str(a) for a in attr[1:]]:
-        bad.append("тип посадочного места не SMD (Footprint Properties → Type)")
+        bad.append("тип посадочного места не SMD (Свойства посадочного места → Тип; Footprint Properties → Type)")
     layers = {str(sexpr.val(g, "layer", "")) for k in ("fp_line", "fp_rect", "fp_poly", "fp_circle", "fp_arc")
               for g in sexpr.kids(root, k)}
     for ly in ("F.CrtYd", "F.Fab", "F.SilkS"):
@@ -287,7 +287,7 @@ def l24_fp(prj):
     table = prj.folder / "fp-lib-table"
     if not table.exists() or "my_footprints" not in table.read_text(encoding="utf-8"):
         bad.append("my_footprints нет в таблице библиотек проекта (fp-lib-table)")
-    return (False, "; ".join(bad)) if bad else (True, f"{FP24}: 14 площадок 1.5 × 0.45, шаг 0.65, ряды 5.8, двор, метки")
+    return (False, "; ".join(bad)) if bad else (True, f"{FP24}: 14 площадок 1.5 × 0.45 мм, шаг 0.65 мм, ряды через 5.8 мм, двор, метки")
 
 
 def l24_model(prj):
@@ -460,7 +460,7 @@ def l27_repeat(prj):
 def l28_step(prj):
     files = _files(prj, ["*.step", "*.stp", "*.STEP"], depth=1)
     if not files:
-        return False, "нет STEP-файла платы (File → Export → STEP) в папке проекта"
+        return False, "нет STEP-файла платы (Файл → Экспорт → STEP; File → Export → STEP) в папке проекта"
     head = files[0].read_text(encoding="utf-8", errors="replace")[:200]
     return ("ISO-10303" in head), f"{files[0].name}" + ("" if "ISO-10303" in head else ": это не STEP")
 
@@ -480,7 +480,7 @@ def l29_vars(prj):
     v = _vars(prj)
     bad = []
     if "VERSION" not in v:
-        bad.append("нет переменной VERSION (Board Setup → Text Variables)")
+        bad.append("нет переменной VERSION (Файл → Параметры платы → Текстовые переменные; File → Board Setup → Text Variables)")
     if not any("${VERSION}" in t for t in _texts(prj)):
         bad.append("на шелкографии нет ${VERSION}")
     if "${VERSION}" not in _sch_text(prj):
@@ -517,7 +517,7 @@ def l30_archive(prj):
     if "pcb_drc" not in types:
         bad.append("нет задания DRC (иначе выпуск не провалится на сломанной плате)")
     if "archive" not in outs:
-        bad.append("назначение не архив (Outputs → Archive)")
+        bad.append("назначение не архив (место назначения «Архив», Archive)")
     if not {"pcb_export_gerbers", "pcb_export_drill"} <= types:
         bad.append("нет Gerber или сверловки")
     return (False, f"{name}: " + "; ".join(bad)) if bad else (True, f"{name}: DRC, Gerber, сверловка → архив")
@@ -541,7 +541,7 @@ def l32_gost(prj):
     wks = _sheet_file(prj, "schematic")
     root = sexpr.load(prj.sch_path)
     if "gost" not in wks.lower():
-        bad.append("у схемы не ГОСТ-форматка (Page Settings → gost_landscape.kicad_wks)")
+        bad.append("у схемы не ГОСТ-форматка (Файл → Параметры листа → gost_landscape.kicad_wks; File → Page Settings)")
     tb = sexpr.kid(root, "title_block") or ["title_block"]
     if not str(sexpr.val(tb, "title", "")).strip():
         bad.append("пустое название")
@@ -572,7 +572,7 @@ def l33_ipc(prj):
     for f in _files(prj, ["*.xml", "*.cvg"], depth=2):
         if "IPC-2581" in f.read_text(encoding="utf-8", errors="replace")[:4000]:
             return True, f"{f.name}"
-    return False, "нет файла IPC-2581 (File → Fabrication Outputs → IPC-2581)"
+    return False, "нет файла IPC-2581 (Файл → Файлы для производства → IPC-2581; File → Fabrication Outputs → IPC-2581)"
 
 
 def l33_fab(prj):
@@ -611,12 +611,12 @@ def l37_solid(prj):
         raise Need(f"{u} ещё нет на плате")
     pad = next((p for p in sexpr.kids(fp["node"], "pad") if str(p[1]) == "9" and str(p[2]) == "smd"), None)
     if pad is not None and str(sexpr.val(pad, "zone_connect", "")) == "2":
-        return True, "площадка 9 подключена к заливке сплошь (Pad → Zone connection: Solid)"
+        return True, "площадка 9 подключена к заливке сплошь (соединение с зоной — сплошное, Zone connection: Solid)"
     zones = [z for z in sexpr.kids(prj.board().root, "zone") if _gnd(str((sexpr.kid(z, "net") or ["", ""])[-1]))]
     solid = [z for z in zones if (sexpr.kid(z, "connect_pads") or ["", ""])[1:2] == ["yes"]]
     if solid:
         return True, "заливка GND подключает площадки сплошь"
-    return False, "площадка 9 подключена через термобарьер: Pad Properties → Zone connection → Solid"
+    return False, "площадка 9 подключена через термобарьер: Свойства контактной площадки → Соединение с зоной: сплошное (Pad Properties → Zone connection → Solid)"
 
 
 def l39_tag(prj):
@@ -632,20 +632,20 @@ PART4 = [
     {"project": "blinky555", "lesson": "21", "title": "Проект в порядке: шаблоны, архивы, Git", "tasks": [
         {"key": "А", "title": "Свой шаблон", "required": True, "checks": [
             C("Шаблон zavod-2sloya с правилами завода", l21_template,
-              "Окно проекта → File → Save As в KICAD_USER_TEMPLATE_DIR\\zavod-2sloya; meta/info.html, .gitignore."),
+              "Окно проекта → Файл → Сохранить как (File → Save As) в KICAD_USER_TEMPLATE_DIR\\zavod-2sloya; meta/info.html, .gitignore."),
         ]},
         {"key": "Б", "title": "Архив", "required": True, "checks": [
-            C("Архив проекта", l21_archive, "Окно проекта → File → Archive Project."),
+            C("Архив проекта", l21_archive, "Окно проекта → Файл → Архивировать проект (File → Archive Project)."),
         ]},
         {"key": "В", "title": "Git", "required": False, "checks": [
-            C("Под Git, не меньше двух коммитов", l21_git, "Окно проекта → Git: Initialize, Commit дважды."),
+            C("Под Git, не меньше двух коммитов", l21_git, "Окно проекта → Git: создать репозиторий (Initialize), затем дважды «Закоммитить» (Commit)."),
         ]}],
      "manual": ["А. Новый проект из шаблона создаётся, правила завода на месте.",
                 "Б. Распакованный архив открывается, net-классы на месте.", "Г. Тема из PCM включена."]},
     {"project": "stm32min", "lesson": "22", "title": "Большая схема: листы, иерархия, шины", "tasks": [
         {"key": "А", "title": "Разбить на листы", "required": True, "checks": [
-            C("Листы POWER, MCU, USB", l22_sheets, "Place → Hierarchical Sheet; связи иерархическими метками."),
-            C("ERC: 0 ошибок", c_erc(False), "Sync Sheet Pins, ERC."), PAR,
+            C("Листы POWER, MCU, USB", l22_sheets, "Разместить → Иерархический лист (Place → Hierarchical Sheet); связи иерархическими метками."),
+            C("ERC: 0 ошибок", c_erc(False), "«Синхронизировать выводы листа и иерархические метки» (Sync Sheet Pins), затем ERC."), PAR,
         ]},
         {"key": "Б", "title": "Повторить лист", "required": True, "checks": [
             C("Один лист вставлен трижды", l22_repeat, "Три листа с одним файлом (Sheetfile)."),
@@ -653,27 +653,27 @@ PART4 = [
         {"key": "В", "title": "Шина", "required": True, "checks": [
             C("Шина PA[0..7] — 8 цепей", l22_bus, "Метка шины PA[0..7], входы шины к выводам 5–12."),
         ]}],
-     "manual": ["Г. Область правил с меткой класса POWER — класс цепей виден в Board Setup после F8."]},
+     "manual": ["Г. Область правил с меткой класса POWER — класс цепей виден в окне «Параметры платы» (Board Setup) после F8."]},
     {"project": "pcm1808", "lesson": "23", "title": "Свои символы", "tasks": [
         {"key": "А", "title": "Символ PCM1808", "required": True, "checks": [
             C("PCM1808: выводы, типы, поля", l23_symbol,
               "Проектная библиотека my_symbols; типы выводов по таблице урока; поля Footprint и Datasheet."),
         ]},
         {"key": "В", "title": "Производный символ", "required": True, "checks": [
-            C("PCM1808-Q1 производный", l23_derived, "Symbol Editor → Derive Symbol из PCM1808."),
+            C("PCM1808-Q1 производный", l23_derived, "Редактор символов → Наследовать от существующего символа (Symbol Editor → Derive from Existing Symbol), образец — PCM1808."),
         ]},
         {"key": "Г", "title": "Составной символ", "required": False, "checks": [
-            C("Символ из трёх частей", l23_multi, "Новый символ, Units = 3: два ОУ и питание."),
+            C("Символ из трёх частей", l23_multi, "Новый символ, «Кол-во частей» (Number of units) = 3: два ОУ и питание."),
         ]}],
      "manual": ["А. Проверка символа (Symbol Checker) без замечаний.",
                 "Б. ERC жаловался на неподключённые входы, а не на питание."]},
     {"project": "pcm1808", "lesson": "24", "title": "Свои посадочные места и 3D-модели", "tasks": [
         {"key": "А", "title": "TSSOP-14 по техническому описанию", "required": True, "checks": [
             C("Посадочное место TI_PW-14_PCM1808 по размерам", l24_fp,
-              "Площадки 1.5 × 0.45 roundrect, шаг 0.65, ряды 5.8, двор, метки вывода 1, тип SMD."),
+              "Площадки 1.5 × 0.45 мм со скруглёнными углами (roundrect), шаг 0.65 мм, расстояние между рядами 5.8 мм, двор, метки вывода 1, тип SMD."),
         ]},
         {"key": "Б", "title": "3D-модель", "required": True, "checks": [
-            C("STEP-модель TSSOP-14", l24_model, "Footprint Properties → 3D Models: TSSOP-14_4.4x5mm_P0.65mm.step."),
+            C("STEP-модель TSSOP-14", l24_model, "Свойства посадочного места → 3D-модели (Footprint Properties → 3D Models): TSSOP-14_4.4x5mm_P0.65mm.step."),
         ]},
         {"key": "Г", "title": "Привязать", "required": True, "checks": [
             C("PCM1808 на плате со своим посадочным местом", l24_board, "Назначьте my_footprints:TI_PW-14_PCM1808, F8."),
@@ -690,7 +690,7 @@ PART4 = [
     {"project": "blinky555", "lesson": "25", "title": "Моделирование SPICE: мигалка", "tasks": [
         {"key": "В", "title": "Мигалка", "required": True, "checks": [
             C("Модель NE555 из файла и анализ .tran", l25_ne555,
-              "Simulation Model → из файла (модель производителя в папке проекта), директива .tran 5 с."),
+              "«Модель симуляции» (Simulation Model) → из файла (модель производителя в папке проекта), директива .tran 5 с."),
         ]}],
      "manual": ["В. Частота модели около 1 Гц, как в расчёте урока 0.2."]},
     {"project": "stm32min", "lesson": "26", "title": "Варианты сборки, BOM и поля", "tasks": [
@@ -699,28 +699,28 @@ PART4 = [
         ]},
         {"key": "Б", "title": "Перечень", "required": True, "checks": [
             C("Перечень CSV: Refs, Value, Footprint, MPN, Qty", l26_bom,
-              "Generate BOM: группировка по Value и Footprint, колонки по уроку."),
+              "«Сформировать перечень элементов» (Generate Bill of Materials): группировка по Value и Footprint, колонки по уроку."),
         ]},
         {"key": "В", "title": "Варианты", "required": True, "checks": [
             C("Перечни full и no_usb", l26_variants, "Варианты full и no_usb; имя файла bom_${VARIANT}.csv."),
         ]}],
      "manual": ["А. Номиналы записаны одинаково (100n, а не 0.1u).", "Г. Перечень с --exclude-dnp и без сравнён."]},
-    {"project": "multichannel_mixer-unrouted", "lesson": "27", "title": "Повторное использование: Repeat Layout",
-     "tasks": [{"key": "А", "title": "Repeat Layout", "required": True, "checks": [
-         C("Четыре канала расставлены одинаково", l27_repeat, "Образец CH1 → Repeat Layout на CH2–CH4."),
+    {"project": "multichannel_mixer-unrouted", "lesson": "27", "title": "Повторное использование: «Повторить разводку»",
+     "tasks": [{"key": "А", "title": "«Повторить разводку» (Repeat Layout)", "required": True, "checks": [
+         C("Четыре канала расставлены одинаково", l27_repeat, "Образец — канал CH1, затем «Повторить разводку» (Repeat Layout) на CH2–CH4."),
          DRC0, UNR0, PAR,
      ]}],
      "manual": ["Б. Изменение образца появилось во всех каналах.", "В. Массив из 8 светодиодов с шагом 5 мм.",
                 "Г. Блок питания проекта 2 вставляется со схемой и разводкой."]},
     {"project": "blinky555", "lesson": "28", "title": "Механика: STEP", "tasks": [
         {"key": "А", "title": "STEP проекта 1", "required": True, "checks": [
-            C("STEP платы в папке проекта", l28_step, "File → Export → STEP."),
+            C("STEP платы в папке проекта", l28_step, "Файл → Экспорт → STEP (File → Export → STEP)."),
         ]}],
      "manual": ["А. Все детали на месте в просмотрщике STEP.", "Б. Контур по чертежу корпуса.",
                 "В. Запас по высоте записан."]},
     {"project": "blinky555", "lesson": "29", "title": "Текстовые переменные", "tasks": [
         {"key": "А", "title": "Переменные", "required": True, "checks": [
-            C("VERSION на плате и в схеме", l29_vars, "Board Setup → Text Variables: VERSION; ${VERSION} на шелкографии и в схеме."),
+            C("VERSION на плате и в схеме", l29_vars, "Файл → Параметры платы → Текстовые переменные (File → Board Setup → Text Variables): VERSION; ${VERSION} на шелкографии и в схеме."),
         ]},
         {"key": "Б", "title": "Надпись ревизии", "required": True, "checks": [
             C("Все переменные на шелкографии подставятся", l29_resolved, "Строка ревизии из урока."),
@@ -728,23 +728,23 @@ PART4 = [
      "manual": ["В. ${DRC_ERROR …} дал нарушение в DRC и исчез вместе с текстом.", "Г. Своя клавиша назначена."]},
     {"project": "blinky555", "lesson": "30", "title": "Наборы заданий и командная строка", "tasks": [
         {"key": "А", "title": "Набор заданий", "required": True, "checks": [
-            C("DRC, Gerber, сверловка → архив", l30_archive, "Jobset: задания DRC, Gerber, Drill; Outputs → Archive."),
+            C("DRC, Gerber, сверловка → архив", l30_archive, "Список заданий (jobset): задания DRC, Gerber, сверловка; место назначения — «Архив» (Archive)."),
         ]},
         {"key": "В", "title": "Своя команда", "required": False, "checks": [
-            C("Задание Execute Command", l30_execute, "Add Job → Execute Command."),
+            C("Задание «Особое: Выполнить команду» (Execute Command)", l30_execute, "«Добавить новое задание» → «Особое: Выполнить команду» (Add New Job → Special: Execute Command)."),
         ]}],
      "manual": ["А. При сломанном DRC выпуск проваливается.", "Б. kicad-cli jobset run --stop-on-error даёт то же."]},
     {"project": "blinky555", "lesson": "32", "title": "Форматки и чертежи", "tasks": [
         {"key": "А", "title": "ГОСТ-рамка", "required": True, "checks": [
-            C("ГОСТ-форматка, поля, PDF", l32_gost, "Page Settings: gost_landscape.kicad_wks, поля основной надписи, Plot → PDF."),
+            C("ГОСТ-форматка, поля, PDF", l32_gost, "Файл → Параметры листа (Page Settings): gost_landscape.kicad_wks, поля основной надписи; Файл → Чертить → PDF (File → Plot → PDF)."),
         ]},
         {"key": "Б", "title": "Своя форматка", "required": True, "checks": [
-            C("Своя .kicad_wks с ${REVISION}, подключена", l32_own, "Drawing Sheet Editor; Page Settings → файл форматки."),
+            C("Своя .kicad_wks с ${REVISION}, подключена", l32_own, "Редактор форматных рамок (Drawing Sheet Editor); Файл → Параметры листа (File → Page Settings) → файл форматки."),
         ]}],
      "manual": ["В. На сборочном чертеже видны контур, детали и размеры."]},
     {"project": "blinky555", "lesson": "33", "title": "Производство: IPC-2581, файлы заказа", "tasks": [
         {"key": "Б", "title": "IPC-2581", "required": True, "checks": [
-            C("Файл IPC-2581", l33_ipc, "File → Fabrication Outputs → IPC-2581."),
+            C("Файл IPC-2581", l33_ipc, "Файл → Файлы для производства → IPC-2581 (File → Fabrication Outputs → IPC-2581)."),
         ]},
         {"key": "Г", "title": "Файлы заказа", "required": False, "checks": [
             C("Отправленные файлы в fab/rev_A", l33_fab, "Скопируйте zip, отправленный заводу, в fab/rev_A."),
@@ -752,8 +752,8 @@ PART4 = [
      "manual": ["А. Каждый слой в GerbView: «ок» или замечание.", "В. Размеры панелей 2 × 2 записаны."]},
     {"project": "blinky555-smd", "lesson": "34", "title": "Монтаж: файлы сборки", "tasks": [
         {"key": "Б", "title": "Файлы сборки", "required": True, "checks": [
-            C("Файл координат со всеми SMD-деталями", c_pos_file, "Fabrication Outputs → Component Placement."),
-            C("Перечень деталей (BOM)", c_bom_file, "Tools → Generate Bill of Materials."),
+            C("Файл координат со всеми SMD-деталями", c_pos_file, "Файл → Файлы для производства → Расположение компонентов (File → Fabrication Outputs → Component Placement)."),
+            C("Перечень деталей (BOM)", c_bom_file, "Инструменты → Сформировать перечень элементов (BOM) (Tools → Generate Bill of Materials)."),
         ]}],
      "manual": ["А. Плата собрана без перемычек припоя, по полярности.", "Б. В предпросмотре завода повороты верные.",
                 "В. Площадка у большого полигона — с термобарьером."]},
@@ -777,7 +777,7 @@ PART4 = [
     {"project": "buck5v", "lesson": "37", "title": "Тепловое проектирование", "tasks": [
         {"key": "Б", "title": "Медь и переходы", "required": True, "checks": [
             C("Тепловые переходы под площадкой", p4_thermal, "Посадочное место …_ThermalVias или переходы на площадке 9."),
-            C("Площадка подключена сплошь", l37_solid, "Pad Properties → Zone connection: Solid."),
+            C("Площадка подключена сплошь", l37_solid, "Свойства контактной площадки → Соединение с зоной: сплошное (Pad Properties → Zone connection: Solid)."),
         ]}],
      "manual": ["А. Таблица «деталь — мощность — как посчитано».", "В. Tверх, P, TJ и запас записаны."]},
     {"project": "blinky555", "lesson": "39", "title": "Ревизии и сопровождение", "tasks": [
@@ -789,5 +789,5 @@ PART4 = [
                                                          depth=0, must=[r"rev[ _]?A", r"rev[ _]?B"]),
               "Разделы rev A и rev B."),
         ]}],
-     "manual": ["Б. Update Schematic From PCB перенёс номинал и посадочное место.", "В. Обозначения идут по плате по порядку."]},
+     "manual": ["Б. «Обновить схему из платы» (Update Schematic from PCB) перенесла номинал и посадочное место.", "В. Обозначения идут по плате по порядку."]},
 ]
