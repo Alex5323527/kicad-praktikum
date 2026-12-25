@@ -146,7 +146,7 @@ def term_pattern(entries):
                 keys[k] = e
     order = sorted(keys, key=len, reverse=True)
     alt = "|".join(re.escape(k) for k in order)
-    return re.compile(r"(?<![0-9A-Za-zА-Яа-яЁё_])(" + alt + r")(?![A-Za-zА-Яа-яЁё_])"), keys
+    return re.compile(r"(?<![0-9A-Za-zА-Яа-яЁё_])(" + alt + r")(?![0-9A-Za-zА-Яа-яЁё_])"), keys
 
 
 SKIP_TAGS = {"code", "pre", "a", "abbr", "h1", "h2", "h3", "h4", "summary", "script", "style"}
