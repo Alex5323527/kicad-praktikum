@@ -23,7 +23,7 @@
 | ST AN2867 *Oscillator design guide* | Компоновка кварца | st.com |
 | Infineon AN57821 (PSoC mixed-signal layout) | Смешанные платы | https://www.infineon.com/AN57821 |
 | NXP AN3962 | Аналоговые ПП-практики | https://nxp.com/docs/en/application-note/AN3962.pdf |
-| Вывод «Layout» в даташите каждой силовой ИС (IR2184, TPS54331, INA181…) | Конкретные рекомендации | даташиты в `hardware/datasheets/` |
+| Вывод «Layout» в техническом описании каждой силовой ИС (IR2184, TPS54331, INA181…) | Конкретные рекомендации | технические описания в `hardware/datasheets/` |
 
 ## 2. Стандарты (A)
 
@@ -89,6 +89,6 @@ calculator for HV design», «Using IPC-2152 calculator», «HV creepage and cle
 
 - `hardware/BRD-DRV_LAYOUT.md` — полноценное ТЗ на разводку силовой платы
   (зазоры, зоны, звезда PGND, Кельвин, петли 60 кГц, затворы, тахо, ширины,
-  чек-лист). **Шаблон для остальных плат.**
+  контрольный список). **Шаблон для остальных плат.**
 - `hardware/pcb/README.md` — процесс, net-классы, история автотрассировки.
 - `hardware/pcb/drc/*.rpt` — DRC после автотрассировки Freerouting 1.9 (июль 2026).

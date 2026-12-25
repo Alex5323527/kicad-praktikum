@@ -18,7 +18,7 @@
 | Мелкий корпус для ручной пайки | UIUC: 0603 — предел, 0805 намного легче | Под микроскопом паяют и 0402 | Учиться на 0805, потом 0603 | А — читал; Б — опыт |
 | Режим трассировщика | KiCad: *Shove* большинству | KiCad же: *Walk Around*, если чужое трогать нельзя | *Shove* в начале, *Walk Around* в конце | читал |
 
-Адреса. Чек-листы UIUC и Purdue — в [«Источниках»](sources.md). Остальное:
+Адреса. Контрольные списки UIUC и Purdue — в [«Источниках»](sources.md). Остальное:
 [Altium, углы](https://resources.altium.com/p/pcb-routing-angle-myths-45-degree-angle-versus-90-degree-angle),
 [Hackaday, углы](https://hackaday.com/2019/06/26/whats-the-deal-with-square-traces-on-pcbs),
 [Altium, IPC-2152](https://resources.altium.com/p/using-ipc-2152-calculator-designing-standards),

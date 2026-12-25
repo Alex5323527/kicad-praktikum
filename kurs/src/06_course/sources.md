@@ -60,7 +60,7 @@ ST: AN5093, AN2867. Ссылки — в [../02_sources_and_courses.md](../02_sou
 IPC-2221, IPC-2152, IPC-7351, IPC-A-610, IEC 60664-1, IEC 62368-1,
 ГОСТ Р 53429-2009.
 
-## Чек-листы для самопроверки
+## Контрольные списки для самопроверки
 
 UIUC ECE445: https://courses.grainger.illinois.edu/ece445/lab/PCB%20Checklist%20FA25.pdf ·
 Purdue ECE477: https://engineering.purdue.edu/ece477/Course/Process/PCBVerificationChecklist.pdf ·

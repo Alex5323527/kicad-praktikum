@@ -15,8 +15,8 @@
 Принцип решения, как в авиации и медицине: **знание переносится из головы
 человека в процедуру и инструменты**. От проверяющего требуется не опыт, а
 дисциплина: выполнить шаги, сравнить числа с порогами, остановиться при
-сомнении. Отраслевой источник этого подхода — чек-листы (A. Gawande, *The Checklist
-Manifesto*; NASA и FAA о «do-confirm» чек-листах).
+сомнении. Отраслевой источник этого подхода — контрольные списки (A. Gawande, *The Checklist
+Manifesto*; NASA и FAA о «do-confirm» контрольных списках).
 
 ## Пять уровней защиты (каждый ловит то, что пропустил предыдущий)
 
@@ -51,7 +51,7 @@ Manifesto*; NASA и FAA о «do-confirm» чек-листах).
 что мы умеем измерить, в норме. Пункты `not_checked` (параллельные пробеги,
 экранирование, обратный путь над разрезами) переходят на L1.
 
-### L1 — управляемый чек-лист
+### L1 — управляемый контрольный список
 
 Файл [CHECKLIST.md](CHECKLIST.md). Устроен как «do-confirm»: для каждого
 пункта указано, как именно проверить в KiCad (какая клавиша, какой слой включить),
@@ -118,7 +118,7 @@ Manifesto*; NASA и FAA о «do-confirm» чек-листах).
 | 3 | ADI AN-136 (горячая петля) + ADI RAQ-207 | 1 ч | Силовые петли количественно |
 | 4 | ADI MT-101 Decoupling Techniques | 1 ч | Развязка |
 | 5 | Phil's Lab: видео по KiCad-разводке смешанных плат STM32 | 2–3 ч | Как это выглядит в KiCad |
-| 6 | Чек-листы курсов: [UIUC ECE445](https://courses.grainger.illinois.edu/ece445/lab/PCB%20Checklist%20FA25.pdf), [Purdue ECE477](https://engineering.purdue.edu/ece477/Course/Process/PCBVerificationChecklist.pdf), [embedded-systems-design PCB checklist](https://embedded-systems-design.github.io/pcb-design-checklist) | 1 ч | Чем проверяют студенческие платы |
+| 6 | Контрольные списки курсов: [UIUC ECE445](https://courses.grainger.illinois.edu/ece445/lab/PCB%20Checklist%20FA25.pdf), [Purdue ECE477](https://engineering.purdue.edu/ece477/Course/Process/PCBVerificationChecklist.pdf), [embedded-systems-design PCB checklist](https://embedded-systems-design.github.io/pcb-design-checklist) | 1 ч | Чем проверяют студенческие платы |
 | 7 | Наш `01_methodology/` + `hardware/BRD-DRV_LAYOUT.md` | 2 ч | Правила именно этого проекта |
 | 8 | Практика: пройти [CHECKLIST.md](CHECKLIST.md) на **уже принятой** плате (BRD-CTRL) | 2 ч | Калибровка глаза на известном примере |
 
