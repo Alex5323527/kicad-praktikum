@@ -8,7 +8,8 @@ if (-not (Test-Path (Join-Path $Core "kurs\Курс KiCad 10.html"))) { throw "�
 $Name = "kicad10-kurs-praktikum-" + (Get-Content (Join-Path $Core "VERSION") -TotalCount 1)
 $Tmp = Join-Path $env:TEMP ("pack-" + [guid]::NewGuid()); $Dir = Join-Path $Tmp $Name
 New-Item -ItemType Directory $Dir | Out-Null
-Get-ChildItem $Core -Force | Where-Object { $_.Name -notin '.git', '.gitignore', 'diagnose-report.txt', 'install-log.txt' } | Copy-Item -Destination $Dir -Recurse -Force
+# info\ — книги и исходные снимки экрана автора: только для работы, в архив для раздачи не входят
+Get-ChildItem $Core -Force | Where-Object { $_.Name -notin '.git', '.gitignore', 'diagnose-report.txt', 'install-log.txt', 'info' } | Copy-Item -Destination $Dir -Recurse -Force
 Get-ChildItem $Dir -Recurse -Directory -Filter __pycache__ | Remove-Item -Recurse -Force
 foreach ($f in 'plugin\config.json', 'plugin\plugin-error.log') { $p = Join-Path $Dir $f; if (Test-Path $p) { Remove-Item $p -Force } }
 $Zip = Join-Path ([Environment]::GetFolderPath("MyDocuments")) "$Name.zip"

@@ -431,7 +431,8 @@ KiCad, урок 20), он может сам измерить расстояни�
 16-разрядный АЦП делит диапазон входного напряжения на 65 536 ступеней.</p></details><details class="term" id="g-adi"><summary><b>ADI</b> — Analog Devices, Inc. — американская компания, производитель микросхем.</summary><p>Выпускает аналоговые и цифровые микросхемы и бесплатные учебные материалы, например серию
 статей MT-0xx о разводке и заземлении. В курсе на них даны ссылки.</p></details><details class="term" id="g-agnd"><summary><b>AGND</b> — Analog Ground — аналоговая земля.</summary><p>Общий провод аналоговой части схемы: усилителей, датчиков, АЦП. Его отделяют от цифровой
 земли (DGND), чтобы токи цифровых микросхем не создавали помех в чувствительных цепях.</p></details><details class="term" id="g-api"><summary><b>API</b> — Application Programming Interface — программный интерфейс приложения.</summary><p>Набор команд, через которые одна программа управляет другой. У KiCad 10 есть IPC API:
-через него внешняя программа, например практикум, читает и меняет открытую плату.</p></details><details class="term" id="g-bga"><summary><b>BGA</b> — Ball Grid Array — корпус микросхемы с выводами-шариками в виде сетки снизу.</summary><p>Выводы спрятаны под корпусом, поэтому паять такой корпус можно только в печи, а
+через него внешняя программа, например практикум, читает и меняет открытую плату.</p></details><details class="term" id="g-ascii"><summary><b>ASCII</b> — American Standard Code for Information Interchange — американский стандартный код для обмена информацией.</summary><p>Таблица кодов латинских букв, цифр и знаков. «Текстовый формат ASCII» — файл, который можно
+открыть и прочитать в обычном текстовом редакторе.</p></details><details class="term" id="g-bga"><summary><b>BGA</b> — Ball Grid Array — корпус микросхемы с выводами-шариками в виде сетки снизу.</summary><p>Выводы спрятаны под корпусом, поэтому паять такой корпус можно только в печи, а
 проверять — рентгеном. Для первых плат не подходит.</p></details><details class="term" id="g-bom"><summary><b>BOM</b> — Bill of Materials — перечень элементов, спецификация.</summary><p>Таблица всех деталей платы: позиционное обозначение, номинал, корпус, номер изделия
 производителя, количество. По ней покупают детали и собирают плату.</p></details><details class="term" id="g-c0g"><summary><b>C0G</b> — Класс керамики конденсаторов (другое обозначение — NP0) с почти постоянной ёмкостью.</summary><p>Ёмкость такого конденсатора почти не меняется от температуры и напряжения. Его ставят туда,
 где важна точность: в фильтры и времязадающие цепи.</p></details><details class="term" id="g-cad"><summary><b>CAD</b> — Computer-Aided Design — система автоматизированного проектирования (САПР).</summary><p>Общее название программ для черчения и проектирования. KiCad — САПР электроники.</p></details><details class="term" id="g-cli"><summary><b>CLI</b> — Command-Line Interface — интерфейс командной строки.</summary><p>Способ управлять программой текстовыми командами в окне терминала, без мыши. У KiCad есть
@@ -453,26 +454,28 @@ Freerouting возвращает файл SES.</p></details><details class="term
 Площадки получаются ровными, поэтому ENIG выбирают для мелких выводов.</p></details><details class="term" id="g-epad"><summary><b>EPAD</b> — Exposed Pad — открытая площадка на дне корпуса.</summary><p>Металлическая площадка снизу микросхемы. Через неё уходит тепло, а иногда и ток земли.
 Её обязательно припаивают к плате.</p></details><details class="term" id="g-erc"><summary><b>ERC</b> — Electrical Rules Check — проверка электрических правил.</summary><p>Автоматическая проверка схемы в KiCad: нет ли неподключённых выводов, соединённых между
 собой выходов, цепей питания без источника. Запускается в редакторе схем.</p></details><details class="term" id="g-esl"><summary><b>ESL</b> — Equivalent Series Inductance — эквивалентная последовательная индуктивность конденсатора.</summary><p>Из-за неё на высоких частотах конденсатор начинает вести себя как катушка индуктивности.</p></details><details class="term" id="g-esr"><summary><b>ESR</b> — Equivalent Series Resistance — эквивалентное последовательное сопротивление конденсатора.</summary><p>Собственное сопротивление конденсатора, которое мешает ему быстро отдавать ток. У керамических
-конденсаторов оно очень мало, у электролитических — больше.</p></details><details class="term" id="g-fcc"><summary><b>FCC</b> — Federal Communications Commission — Федеральная комиссия связи США.</summary><p>Ведомство США, которое устанавливает нормы на радиопомехи от электронных устройств.</p></details><details class="term" id="g-fedevel"><summary><b>FEDEVEL</b> — Обучающая платформа инженера Р. Феранеца (FEDEVEL Academy), на которой опубликованы курсы по проектированию плат, в том числе курс Phil&#x27;s Lab по KiCad.</summary></details><details class="term" id="g-fr-4"><summary><b>FR-4</b> — Flame Retardant, класс 4 — стеклотекстолит с огнестойким эпоксидным связующим.</summary><p>Самый распространённый материал основания печатных плат: стеклоткань, пропитанная
+конденсаторов оно очень мало, у электролитических — больше.</p></details><details class="term" id="g-faa"><summary><b>FAA</b> — Federal Aviation Administration — Федеральное управление гражданской авиации США.</summary><p>Ведомство, которое среди прочего устанавливает правила работы с контрольными списками в авиации.</p></details><details class="term" id="g-fcc"><summary><b>FCC</b> — Federal Communications Commission — Федеральная комиссия связи США.</summary><p>Ведомство США, которое устанавливает нормы на радиопомехи от электронных устройств.</p></details><details class="term" id="g-fedevel"><summary><b>FEDEVEL</b> — Обучающая платформа инженера Р. Феранеца (FEDEVEL Academy), на которой опубликованы курсы по проектированию плат, в том числе курс Phil&#x27;s Lab по KiCad.</summary></details><details class="term" id="g-fr-4"><summary><b>FR-4</b> — Flame Retardant, класс 4 — стеклотекстолит с огнестойким эпоксидным связующим.</summary><p>Самый распространённый материал основания печатных плат: стеклоткань, пропитанная
 эпоксидной смолой. Не поддерживает горение.</p></details><details class="term" id="g-glb"><summary><b>GLB</b> — Формат трёхмерных моделей glTF в двоичном виде.</summary><p>Применяется для просмотра моделей в программах и браузере. Похожие форматы сеток треугольников
 — PLY и STL.</p></details><details class="term" id="g-gnd"><summary><b>GND</b> — Ground — земля, общий провод.</summary><p>Цепь, относительно которой отсчитываются все напряжения схемы. На плате её обычно
 делают сплошным слоем меди.</p></details><details class="term" id="g-hasl"><summary><b>HASL</b> — Hot Air Solder Leveling — горячее лужение с выравниванием воздухом.</summary><p>Самое дешёвое покрытие площадок: плату окунают в расплавленный припой, а излишки сдувают
-горячим воздухом. Площадки получаются слегка выпуклыми.</p></details><details class="term" id="g-hdmi"><summary><b>HDMI</b> — High-Definition Multimedia Interface — интерфейс для передачи изображения и звука.</summary></details><details class="term" id="g-i2c"><summary><b>I2C</b> — Inter-Integrated Circuit — двухпроводная последовательная шина между микросхемами.</summary><p>По одной линии (SDA) идут данные, по другой (SCL) — тактовые импульсы. Так микроконтроллер
+горячим воздухом. Площадки получаются слегка выпуклыми.</p></details><details class="term" id="g-hdmi"><summary><b>HDMI</b> — High-Definition Multimedia Interface — интерфейс для передачи изображения и звука.</summary></details><details class="term" id="g-hpwl"><summary><b>HPWL</b> — Half-Perimeter Wire Length — половина периметра прямоугольника, в который помещаются все выводы цепи.</summary><p>Простая мера длины связей при расстановке: чем меньше сумма HPWL по всем цепям, тем короче
+будущие дорожки.</p></details><details class="term" id="g-i2c"><summary><b>I2C</b> — Inter-Integrated Circuit — двухпроводная последовательная шина между микросхемами.</summary><p>По одной линии (SDA) идут данные, по другой (SCL) — тактовые импульсы. Так микроконтроллер
 обменивается данными с датчиками, памятью, АЦП.</p></details><details class="term" id="g-iap"><summary><b>IAP</b> — Independent Activities Period — январский период самостоятельных занятий в Массачусетском технологическом институте (MIT).</summary><p>В это время в MIT проходят короткие открытые курсы, в том числе курс по проектированию
 печатных плат, на который ссылается этот курс.</p></details><details class="term" id="g-idf"><summary><b>IDF</b> — Intermediate Data Format — промежуточный формат обмена данными с механическими САПР.</summary><p>Старый формат, в котором передают контур платы и габариты деталей.</p></details><details class="term" id="g-iec"><summary><b>IEC</b> — International Electrotechnical Commission — Международная электротехническая комиссия (МЭК).</summary><p>Организация, которая выпускает международные стандарты по электротехнике и безопасности.</p></details><details class="term" id="g-ipc"><summary><b>IPC</b> — Association Connecting Electronics Industries — международная ассоциация производителей электроники (бывший Institute for Printed Circuits).</summary><p>Выпускает стандарты на печатные платы, например IPC-2221 (общие правила проектирования),
 IPC-2152 (допустимый ток дорожки), IPC-7351 (посадочные места).</p></details><details class="term" id="g-jedec"><summary><b>JEDEC</b> — Joint Electron Device Engineering Council — организация, которая стандартизует корпуса микросхем и полупроводников.</summary></details><details class="term" id="g-jlcpcb"><summary><b>JLCPCB</b> — Китайский завод печатных плат.</summary><p>Изготавливает платы небольшими партиями и недорого. В курсе его правила (минимальные
-зазоры, ширины, свёрла) приводятся как пример.</p></details><details class="term" id="g-klc"><summary><b>KLC</b> — KiCad Library Convention — правила оформления библиотек KiCad.</summary><p>Документ, который описывает, как правильно рисовать символы, посадочные места и
+зазоры, ширины, свёрла) приводятся как пример.</p></details><details class="term" id="g-json"><summary><b>JSON</b> — JavaScript Object Notation — текстовый формат записи данных.</summary><p>В нём программы (например, <code>kicad-cli</code>) сохраняют отчёты, которые удобно читать другим программам.</p></details><details class="term" id="g-klc"><summary><b>KLC</b> — KiCad Library Convention — правила оформления библиотек KiCad.</summary><p>Документ, который описывает, как правильно рисовать символы, посадочные места и
 3D-модели для официальных библиотек KiCad.</p></details><details class="term" id="g-lcsc"><summary><b>LCSC</b> — Китайский поставщик электронных компонентов, связанный с заводом JLCPCB.</summary><p>Номер детали в каталоге LCSC указывают в поле символа, чтобы JLCPCB могла собрать плату
 своими деталями.</p></details><details class="term" id="g-led"><summary><b>LED</b> — Light-Emitting Diode — светодиод.</summary></details><details class="term" id="g-lqfp"><summary><b>LQFP</b> — Low-profile Quad Flat Package — тонкий плоский корпус с выводами на всех четырёх сторонах.</summary><p>Такой корпус бывает у микроконтроллеров, например STM32. Шаг выводов обычно 0,5 мм.</p></details><details class="term" id="g-mcp"><summary><b>MCP</b> — Model Context Protocol — протокол связи моделей искусственного интеллекта с программами.</summary><p>Через него ИИ-помощник может управлять внешней программой, например KiCad.</p></details><details class="term" id="g-min"><summary><b>MIN</b> — Minimum, typical, maximum — минимальное, типовое и максимальное значения в таблицах технического описания.</summary><p>Типовое значение (TYP) не гарантируется производителем; расчёт худшего случая выполняют по
 значениям MIN и MAX.</p></details><details class="term" id="g-mit"><summary><b>MIT</b> — Massachusetts Institute of Technology — Массачусетский технологический институт (США).</summary><p>Также так называется свободная лицензия на программы — лицензия MIT.</p></details><details class="term" id="g-mosfet"><summary><b>MOSFET</b> — Metal-Oxide-Semiconductor Field-Effect Transistor — полевой транзистор с изолированным затвором (МОП-транзистор).</summary><p>Транзистор, который управляется напряжением на затворе. Применяется как ключ в источниках
 питания и драйверах двигателей.</p></details><details class="term" id="g-mpn"><summary><b>MPN</b> — Manufacturer Part Number — номер изделия у производителя.</summary><p>Точное обозначение детали в каталоге производителя, например <code>NE555P</code>. По нему деталь
-однозначно находят у поставщика.</p></details><details class="term" id="g-npth"><summary><b>NPTH</b> — Non-Plated Through-Hole — неметаллизированное отверстие.</summary><p>Отверстие без меди на стенках, например под крепёжный винт.</p></details><details class="term" id="g-odb"><summary><b>ODB++</b> — Open Database (++) — формат файлов для производства печатных плат.</summary><p>Один архив вместо набора файлов Gerber и сверловки: в нём слои, отверстия, цепи и детали.</p></details><details class="term" id="g-pcb"><summary><b>PCB</b> — Printed Circuit Board — печатная плата.</summary></details><details class="term" id="g-pcm"><summary><b>PCM</b> — Plugin and Content Manager — менеджер плагинов и контента KiCad.</summary><p>Устанавливает дополнительные программы, библиотеки и цветовые темы. Открывается клавишами
+однозначно находят у поставщика.</p></details><details class="term" id="g-nasa"><summary><b>NASA</b> — National Aeronautics and Space Administration — Национальное управление по аэронавтике и исследованию космического пространства (космическое агентство США).</summary></details><details class="term" id="g-npth"><summary><b>NPTH</b> — Non-Plated Through-Hole — неметаллизированное отверстие.</summary><p>Отверстие без меди на стенках, например под крепёжный винт.</p></details><details class="term" id="g-odb"><summary><b>ODB++</b> — Open Database (++) — формат файлов для производства печатных плат.</summary><p>Один архив вместо набора файлов Gerber и сверловки: в нём слои, отверстия, цепи и детали.</p></details><details class="term" id="g-pcb"><summary><b>PCB</b> — Printed Circuit Board — печатная плата.</summary></details><details class="term" id="g-pcm"><summary><b>PCM</b> — Plugin and Content Manager — менеджер плагинов и контента KiCad.</summary><p>Устанавливает дополнительные программы, библиотеки и цветовые темы. Открывается клавишами
 <code>Ctrl+M</code> в окне проекта.</p></details><details class="term" id="g-pdf"><summary><b>PDF</b> — Portable Document Format — формат электронных документов.</summary></details><details class="term" id="g-pgnd"><summary><b>PGND</b> — Power Ground — силовая земля.</summary><p>Общий провод силовой части схемы, по которому текут большие токи ключей и двигателей. Его
 отделяют от измерительной и сигнальной земли.</p></details><details class="term" id="g-pth"><summary><b>PTH</b> — Plated Through-Hole — металлизированное сквозное отверстие.</summary><p>Отверстие, стенки которого покрыты медью. Оно соединяет слои платы и держит выводы деталей.</p></details><details class="term" id="g-qfn"><summary><b>QFN</b> — Quad Flat No-leads — плоский корпус без выводов: контакты-площадки по четырём сторонам снизу.</summary><p>Почти всегда у такого корпуса есть ещё и большая центральная площадка (EPAD).</p></details><details class="term" id="g-rc"><summary><b>RC</b> — Цепь из резистора (R) и конденсатора (C).</summary><p>Простейший фильтр: частота среза равна 1 / (2π · R · C).</p></details><details class="term" id="g-rf"><summary><b>RF</b> — Radio Frequency — радиочастоты.</summary></details><details class="term" id="g-r-ja"><summary><b>RθJA</b> — Тепловое сопротивление «кристалл — окружающий воздух», °C/Вт.</summary><p>Показывает, на сколько градусов нагревается кристалл микросхемы на каждый ватт мощности.
 Измеряется на стандартной плате, поэтому годится только для сравнения корпусов (урок 37).
 Похожие параметры: RθJC (кристалл — корпус), RθJB (кристалл — плата), ψJT (кристалл — верх
 корпуса).</p></details><details class="term" id="g-scl"><summary><b>SCL</b> — Serial Clock — линия тактовых импульсов шины I2C.</summary></details><details class="term" id="g-sda"><summary><b>SDA</b> — Serial Data — линия данных шины I2C.</summary></details><details class="term" id="g-ses"><summary><b>SES</b> — Session — файл результата трассировки в формате Specctra.</summary><p>Его возвращает Freerouting; KiCad загружает из него проложенные дорожки.</p></details><details class="term" id="g-sma"><summary><b>SMA</b> — SubMiniature version A — малогабаритный коаксиальный высокочастотный разъём.</summary></details><details class="term" id="g-smd"><summary><b>SMD</b> — Surface-Mount Device — деталь для поверхностного монтажа.</summary><p>Деталь лежит на контактных площадках платы и припаивается к ним сверху, без отверстий.
-Способ монтажа называют SMT (Surface-Mount Technology).</p></details><details class="term" id="g-soic"><summary><b>SOIC</b> — Small Outline Integrated Circuit — малогабаритный корпус микросхемы с выводами по двум длинным сторонам, шаг 1,27 мм.</summary></details><details class="term" id="g-sot"><summary><b>SOT</b> — Small Outline Transistor — малогабаритный корпус для транзисторов и простых микросхем (например, SOT-23 с тремя выводами).</summary></details><details class="term" id="g-spice"><summary><b>SPICE</b> — Simulation Program with Integrated Circuit Emphasis — программа моделирования электронных схем.</summary><p>Программа считает токи и напряжения в схеме до её сборки. В KiCad встроен симулятор ngspice.</p></details><details class="term" id="g-step"><summary><b>STEP</b> — Standard for the Exchange of Product model data — стандарт обмена данными о модели изделия (ISO 10303).</summary><p>Формат трёхмерных моделей, который понимают механические САПР. Из KiCad в STEP выводят
+Способ монтажа называют SMT (Surface-Mount Technology).</p></details><details class="term" id="g-soic"><summary><b>SOIC</b> — Small Outline Integrated Circuit — малогабаритный корпус микросхемы с выводами по двум длинным сторонам, шаг 1,27 мм.</summary></details><details class="term" id="g-sot"><summary><b>SOT</b> — Small Outline Transistor — малогабаритный корпус для транзисторов и простых микросхем (например, SOT-23 с тремя выводами).</summary></details><details class="term" id="g-spi"><summary><b>SPI</b> — Serial Peripheral Interface — последовательный периферийный интерфейс.</summary><p>Быстрая шина для связи микроконтроллера с датчиками, памятью, дисплеями. Линия SCK — тактовый
+сигнал шины.</p></details><details class="term" id="g-spice"><summary><b>SPICE</b> — Simulation Program with Integrated Circuit Emphasis — программа моделирования электронных схем.</summary><p>Программа считает токи и напряжения в схеме до её сборки. В KiCad встроен симулятор ngspice.</p></details><details class="term" id="g-step"><summary><b>STEP</b> — Standard for the Exchange of Product model data — стандарт обмена данными о модели изделия (ISO 10303).</summary><p>Формат трёхмерных моделей, который понимают механические САПР. Из KiCad в STEP выводят
 плату с деталями, чтобы проверить, как она встанет в корпус.</p></details><details class="term" id="g-stl"><summary><b>STL</b> — Stereolithography — формат трёхмерной модели в виде сетки треугольников.</summary><p>Его используют 3D-принтеры.</p></details><details class="term" id="g-svg"><summary><b>SVG</b> — Scalable Vector Graphics — формат векторной графики.</summary><p>Рисунок из линий и фигур, который увеличивается без потери качества. Из KiCad в SVG
 выводят схемы и слои платы.</p></details><details class="term" id="g-sw"><summary><b>SW</b> — Switch node — узел переключения импульсного преобразователя или полумоста.</summary><p>Точка между ключами (или между ключом и катушкой), напряжение на которой резко переключается
 между нулём и напряжением питания. Её делают маленькой, чтобы она меньше излучала помехи.</p></details><details class="term" id="g-swd"><summary><b>SWD</b> — Serial Wire Debug — двухпроводной интерфейс отладки и прошивки микроконтроллеров ARM.</summary></details><details class="term" id="g-swig"><summary><b>SWIG</b> — Simplified Wrapper and Interface Generator — генератор обёрток.</summary><p>Через него написан старый модуль <code>pcbnew</code> для языка Python. В KiCad 11 этот модуль
@@ -483,12 +486,12 @@ ECE — Electrical and Computer Engineering, «электротехника и �
 не зависит от имён и расширений файлов.</p></details><details class="term" id="g-x7r"><summary><b>X7R</b> — Класс керамики конденсаторов со средней стабильностью ёмкости.</summary><p>Ёмкость меняется не более чем на ±15 % от −55 до +125 °C, но заметно падает под
 напряжением. Подходит для развязки питания, не подходит для точных фильтров.</p></details><details class="term" id="g-xml"><summary><b>XML</b> — Extensible Markup Language — расширяемый язык разметки.</summary><p>Текстовый формат структурированных данных.</p></details><details class="term" id="g-z0"><summary><b>Z0</b> — Волновое сопротивление линии передачи, Ом.</summary><p>Сопротивление, которое «видит» быстрый сигнал, распространяющийся по линии. Для большинства
 радиочастотных линий оно равно 50 Ом.</p></details><h3>Сокращения кириллицей</h3><details class="term" id="g-ацп"><summary><b>АЦП</b> — Аналого-цифровой преобразователь.</summary><p>Превращает напряжение в число. См. ADC.</p></details><details class="term" id="g-вв"><summary><b>ВВ</b> — Высокое напряжение.</summary><p>В курсе так обозначают цепи с напряжением выше 50 В, для которых нужны увеличенные зазоры и
-особые меры безопасности.</p></details><details class="term" id="g-вч"><summary><b>ВЧ</b> — Высокие частоты.</summary></details><details class="term" id="g-гост"><summary><b>ГОСТ</b> — Государственный стандарт.</summary><p>Обязательные или рекомендуемые нормы, принятые в России и странах СНГ, например
+особые меры безопасности.</p></details><details class="term" id="g-вч"><summary><b>ВЧ</b> — Высокие частоты.</summary></details><details class="term" id="g-вшэ"><summary><b>ВШЭ</b> — Национальный исследовательский университет «Высшая школа экономики».</summary></details><details class="term" id="g-гост"><summary><b>ГОСТ</b> — Государственный стандарт.</summary><p>Обязательные или рекомендуемые нормы, принятые в России и странах СНГ, например
 ГОСТ 2.702 о правилах выполнения электрических схем.</p></details><details class="term" id="g-ии"><summary><b>ИИ</b> — Искусственный интеллект.</summary><p>В курсе — программы-помощники, которые по запросу человека расставляют детали или
 проверяют плату. Их результат всегда проверяет человек.</p></details><details class="term" id="g-ис"><summary><b>ИС</b> — Интегральная схема (микросхема).</summary></details><details class="term" id="g-кмоп"><summary><b>КМОП</b> — Комплементарная структура «металл — оксид — полупроводник».</summary><p>Технология изготовления микросхем, которые почти не потребляют ток в покое.</p></details><details class="term" id="g-кпд"><summary><b>КПД</b> — Коэффициент полезного действия.</summary><p>Доля мощности, которая доходит до нагрузки. КПД 90 % значит, что 10 % мощности
 превращается в тепло.</p></details><details class="term" id="g-мк"><summary><b>МК</b> — Микроконтроллер.</summary><p>Микросхема, в которой есть процессор, память и узлы ввода-вывода. Например, STM32.</p></details><details class="term" id="g-мэк"><summary><b>МЭК</b> — Международная электротехническая комиссия.</summary><p>См. IEC.</p></details><details class="term" id="g-оу"><summary><b>ОУ</b> — Операционный усилитель.</summary><p>Усилитель с очень большим коэффициентом усиления, свойства которого задают внешние
 резисторы и конденсаторы.</p></details><details class="term" id="g-рч"><summary><b>РЧ</b> — Радиочастоты.</summary><p>См. RF.</p></details><details class="term" id="g-сапр"><summary><b>САПР</b> — Система автоматизированного проектирования.</summary><p>См. CAD.</p></details><details class="term" id="g-свч"><summary><b>СВЧ</b> — Сверхвысокие частоты — от 300 МГц до 300 ГГц.</summary></details><details class="term" id="g-тз"><summary><b>ТЗ</b> — Техническое задание.</summary><p>Документ, в котором записано, что должно получиться: назначение платы, напряжения, токи,
-размеры, условия работы.</p></details><details class="term" id="g-укв"><summary><b>УКВ</b> — Ультракороткие волны — радиоволны короче 10 м, то есть частотой выше 30 МГц.</summary><p>Так же в быту называют радиовещательный диапазон FM (87,5–108 МГц).</p></details><details class="term" id="g-цап"><summary><b>ЦАП</b> — Цифро-аналоговый преобразователь.</summary><p>Превращает число в напряжение; обратная задача по сравнению с АЦП.</p></details><details class="term" id="g-шим"><summary><b>ШИМ</b> — Широтно-импульсная модуляция.</summary><p>Способ управлять мощностью быстрым включением и выключением: чем дольше включено
+размеры, условия работы.</p></details><details class="term" id="g-тпу"><summary><b>ТПУ</b> — Томский политехнический университет.</summary></details><details class="term" id="g-тусур"><summary><b>ТУСУР</b> — Томский государственный университет систем управления и радиоэлектроники.</summary></details><details class="term" id="g-укв"><summary><b>УКВ</b> — Ультракороткие волны — радиоволны короче 10 м, то есть частотой выше 30 МГц.</summary><p>Так же в быту называют радиовещательный диапазон FM (87,5–108 МГц).</p></details><details class="term" id="g-цап"><summary><b>ЦАП</b> — Цифро-аналоговый преобразователь.</summary><p>Превращает число в напряжение; обратная задача по сравнению с АЦП.</p></details><details class="term" id="g-шим"><summary><b>ШИМ</b> — Широтно-импульсная модуляция.</summary><p>Способ управлять мощностью быстрым включением и выключением: чем дольше включено
 в каждом периоде, тем больше средняя мощность.</p></details><details class="term" id="g-эмс"><summary><b>ЭМС</b> — Электромагнитная совместимость.</summary><p>Способность устройства не мешать другим устройствам своими помехами и самому работать
 при помехах от них.</p></details><h3>Термины</h3><details class="term" id="g-посадочное-место"><summary><b>Посадочное место</b> — Footprint — рисунок контактных площадок под конкретный корпус детали.</summary><p>Набор площадок, отверстий, контура корпуса и надписей на плате для одной детали.
 Символ на схеме связывают с посадочным местом, и тогда KiCad знает, как деталь
@@ -5994,7 +5997,7 @@ D+ для <abbr title="Universal Serial Bus — универсальная по�
 <li><abbr title="Electrical Rules Check — проверка электрических правил.">ERC</abbr>: 0 ошибок; <abbr title="Design Rule Check — проверка правил проектирования.">DRC</abbr> с проверкой соответствия схеме: 0 ошибок.</li>
 <li>Каждый конденсатор 100 нФ стоит не дальше 3–5 мм от своей пары выводов.</li>
 <li>Пара линий <abbr title="Universal Serial Bus — универсальная последовательная шина.">USB</abbr> проложена без переходных отверстий, разница длин — не больше 1 мм (смотрите
-  в окне «Инспектор цепей», Net Inspector).</li>
+  на панели «Инспектор цепей»: <strong>Вид → Панели → Инспектор цепей</strong>, View → Panels → Net Inspector).</li>
 <li>Если кварцевый резонатор есть: его дорожки короче 10 мм, правило <code>no_via_under_xtal</code> не
   находит нарушений.</li>
 <li>Есть контрольные точки 3V3, <abbr title="Ground — земля, общий провод.">GND</abbr>, NRST.</li>
@@ -6520,7 +6523,8 @@ Board stackup.</p></article>
 кнопкой расчёта и назначьте профиль классу <code>USB</code>. Сравните результат с калькулятором
 волнового сопротивления завода <abbr title="Китайский завод печатных плат.">JLCPCB</abbr> для того же стека.</p>
 <p><strong>Готово, если</strong> вы записали обе ширины и разницу между ними.</p>
-<p><strong>В. Перекос, 15 мин.</strong> Откройте окно «Инспектор цепей» (Net Inspector) и найдите разницу длин
+<p><strong>В. Перекос, 15 мин.</strong> Откройте панель «Инспектор цепей» (<strong>Вид → Панели → Инспектор цепей</strong>, View → Panels →
+Net Inspector) и найдите разницу длин
 линий D+ и D−. Если она больше 1 мм, выровняйте её клавишей <code>9</code>.</p>
 <p><strong>Готово, если</strong> разница не больше 1 мм.</p>
 <p><strong>Автопроверка</strong> (<code>stm32min-4l</code>): цепи выводов 22 и 21 называются <code>USB_D+</code> и <code>USB_D-</code> и
@@ -7045,7 +7049,7 @@ INA181 не дальше 15 мм от шунта; для задания В — �
 6–7; <abbr title="Texas Instruments — американская компания, производитель микросхем.">TI</abbr> INA181 (SBOS793H), разд. 8.4 Layout; <abbr title="Printed Circuit Board — печатная плата.">PCB</abbr> Editor manual 10.0: Custom design
 rules (creepage), Calculator Tools → Electrical Spacing; методика курса
 <a href="#m-power">«Питание и земля»</a>.</p></article>
-<article id="lesson-19" class="sec" data-kind="lesson"><p class="crumb">Часть 3. Сложные платы</p><h2>Урок 19. ЭМС, технологичность и ревью</h2><details class="abbr-box"><summary>Сокращения в этом уроке: ЭМС, DFM, DFA, TI, FCC, UIUC, ERC, DRC, ИИ, VIN, VOUT, SW, GND, USB, ТЗ</summary><dl><dt>ЭМС</dt><dd>Электромагнитная совместимость.</dd><dt>DFM</dt><dd>Design for Manufacturing — проектирование с учётом изготовления.</dd><dt>DFA</dt><dd>Design for Assembly — проектирование с учётом сборки.</dd><dt>TI</dt><dd>Texas Instruments — американская компания, производитель микросхем.</dd><dt>FCC</dt><dd>Federal Communications Commission — Федеральная комиссия связи США.</dd><dt>UIUC</dt><dd>University of Illinois Urbana-Champaign — Иллинойсский университет в Урбане-Шампейне (США).</dd><dt>ERC</dt><dd>Electrical Rules Check — проверка электрических правил.</dd><dt>DRC</dt><dd>Design Rule Check — проверка правил проектирования.</dd><dt>ИИ</dt><dd>Искусственный интеллект.</dd><dt>VIN</dt><dd>Voltage Input — входное напряжение.</dd><dt>VOUT</dt><dd>Voltage Output — выходное напряжение.</dd><dt>SW</dt><dd>Switch node — узел переключения импульсного преобразователя или полумоста.</dd><dt>GND</dt><dd>Ground — земля, общий провод.</dd><dt>USB</dt><dd>Universal Serial Bus — универсальная последовательная шина.</dd><dt>ТЗ</dt><dd>Техническое задание.</dd></dl><p class="abbr-more">Подробные объяснения — в <a href="#glossary">словаре терминов и сокращений</a>.</p></details><p><strong>Зачем.</strong> Плата должна не только работать, но и не мешать другим устройствам, выдерживать
+<article id="lesson-19" class="sec" data-kind="lesson"><p class="crumb">Часть 3. Сложные платы</p><h2>Урок 19. ЭМС, технологичность и ревью</h2><details class="abbr-box"><summary>Сокращения в этом уроке: ЭМС, DFM, DFA, TI, FCC, UIUC, ERC, DRC, ИИ, VIN, VOUT, SW, GND, SPI, USB, ТЗ</summary><dl><dt>ЭМС</dt><dd>Электромагнитная совместимость.</dd><dt>DFM</dt><dd>Design for Manufacturing — проектирование с учётом изготовления.</dd><dt>DFA</dt><dd>Design for Assembly — проектирование с учётом сборки.</dd><dt>TI</dt><dd>Texas Instruments — американская компания, производитель микросхем.</dd><dt>FCC</dt><dd>Federal Communications Commission — Федеральная комиссия связи США.</dd><dt>UIUC</dt><dd>University of Illinois Urbana-Champaign — Иллинойсский университет в Урбане-Шампейне (США).</dd><dt>ERC</dt><dd>Electrical Rules Check — проверка электрических правил.</dd><dt>DRC</dt><dd>Design Rule Check — проверка правил проектирования.</dd><dt>ИИ</dt><dd>Искусственный интеллект.</dd><dt>VIN</dt><dd>Voltage Input — входное напряжение.</dd><dt>VOUT</dt><dd>Voltage Output — выходное напряжение.</dd><dt>SW</dt><dd>Switch node — узел переключения импульсного преобразователя или полумоста.</dd><dt>GND</dt><dd>Ground — земля, общий провод.</dd><dt>SPI</dt><dd>Serial Peripheral Interface — последовательный периферийный интерфейс.</dd><dt>USB</dt><dd>Universal Serial Bus — универсальная последовательная шина.</dd><dt>ТЗ</dt><dd>Техническое задание.</dd></dl><p class="abbr-more">Подробные объяснения — в <a href="#glossary">словаре терминов и сокращений</a>.</p></details><p><strong>Зачем.</strong> Плата должна не только работать, но и не мешать другим устройствам, выдерживать
 помехи и электростатические разряды, хорошо паяться, легко проверяться и ремонтироваться. И её
 должен посмотреть кто-то, кроме автора: свою ошибку автор обычно не замечает.</p>
 <p><strong>Что вы узнаете:</strong> главные приёмы обеспечения <abbr title="Электромагнитная совместимость.">ЭМС</abbr> (электромагнитной совместимости); как
@@ -7282,12 +7286,12 @@ Manufacturing) и сборки (<abbr title="Design for Assembly — проек�
 <h3>Задачи</h3>
 <p>Задача составлена по книге Г. Отт, «Electromagnetic Compatibility Engineering», глава 16.</p>
 <ol>
-<li>На плате есть цепи: тактовый сигнал 16 МГц, кнопка сброса, линия SCK шины SPI на 8 МГц,
+<li>На плате есть цепи: тактовый сигнал 16 МГц, кнопка сброса, линия SCK шины <abbr title="Serial Peripheral Interface — последовательный периферийный интерфейс.">SPI</abbr> на 8 МГц,
    светодиод «питание», пара линий <abbr title="Universal Serial Bus — универсальная последовательная шина.">USB</abbr> D+ и D−, вход датчика температуры, обновляемый раз в
    секунду. Какие из них критические с точки зрения <abbr title="Электромагнитная совместимость.">ЭМС</abbr>, то есть могут вызывать излучение и
    помехи? Почему?</li>
 </ol>
-<details class="answers"><summary>Показать ответы — сначала ответьте сами</summary><p>1 — тактовый сигнал 16 МГц, SCK шины SPI и пара <abbr title="Universal Serial Bus — универсальная последовательная шина.">USB</abbr>. Отт называет критическими
+<details class="answers"><summary>Показать ответы — сначала ответьте сами</summary><p>1 — тактовый сигнал 16 МГц, SCK шины <abbr title="Serial Peripheral Interface — последовательный периферийный интерфейс.">SPI</abbr> и пара <abbr title="Universal Serial Bus — универсальная последовательная шина.">USB</abbr>. Отт называет критическими
 цепи с высокочастотными повторяющимися сигналами: тактовые сигналы, шины и периодические
 управляющие сигналы. Их спектр тем шире, чем выше частота и короче фронты, и тем сильнее
 помеха, чем больше ток. Кнопка, светодиод и медленный датчик переключаются редко и почти не
@@ -8039,8 +8043,9 @@ HAT и другие) лежат в папке <code>KICAD10_TEMPLATE_DIR</code>;
 <p>Состояние каждого файла показывает значок в дереве проекта. Отключить работу с Git можно в
 настройках, в разделе «Контроль версий».</p>
 <p><strong>Менеджер плагинов и контента</strong> (<abbr title="Plugin and Content Manager — менеджер плагинов и контента KiCad.">PCM</abbr>, Plugin and Content Manager) открывается клавишами
-<code>Ctrl+M</code> в окне проекта. Он устанавливает пакеты четырёх видов: плагины, плагины для заказа
-плат на заводе, библиотеки и цветовые темы. Библиотеки из пакетов автоматически добавляются в
+<code>Ctrl+M</code> в окне проекта. Он устанавливает пакеты пяти видов: плагины, плагины производства (для заказа
+плат на заводе), библиотеки, источники данных (они связывают элементы схемы с внешними базами
+данных о деталях) и цветовые темы. Библиотеки из пакетов автоматически добавляются в
 таблицы библиотек с приставкой <code>PCM_</code> в имени. По умолчанию подключён только официальный
 репозиторий KiCad.</p>
 <figure class="shot"><img data-shot-ref="menedzher_plaginov.jpg" alt="Менеджер плагинов и контента. Вверху — вкладки «Репозиторий», «Установлено» и «Отложено», ниже — виды пакетов: «Плагины», «Плагины производства», «Библиотеки», «Источники данных», «Цветовые темы». Справа — описание выбранного пакета. Кнопка «Установить» только ставит пакет в очередь; изменения выполняются кнопкой «Применить ожидающие изменения»" title="Щёлкните, чтобы увеличить"><figcaption>Менеджер плагинов и контента. Вверху — вкладки «Репозиторий», «Установлено» и «Отложено», ниже — виды пакетов: «Плагины», «Плагины производства», «Библиотеки», «Источники данных», «Цветовые темы». Справа — описание выбранного пакета. Кнопка «Установить» только ставит пакет в очередь; изменения выполняются кнопкой «Применить ожидающие изменения»</figcaption></figure>
@@ -10352,7 +10357,7 @@ Gerber, <abbr title="Association Connecting Electronics Industries — межд�
 </table>
 <p><strong>Материалы.</strong> KiCad 10 Reference Manual: Jobsets; KiCad <abbr title="Command-Line Interface — интерфейс командной строки.">CLI</abbr> Reference 10.0: Jobset
 commands; <abbr title="Printed Circuit Board — печатная плата.">PCB</abbr> Editor manual 10.0: Scripting; dev-docs.kicad.org: APIs and Bindings.</p></article>
-<article id="lesson-31" class="sec" data-kind="lesson"><p class="crumb">Часть 4. KiCad в глубину</p><h2>Урок 31. Импорт из других САПР</h2><details class="abbr-box"><summary>Сокращения в этом уроке: САПР, XML, CAD, PCB, DRC, EDA</summary><dl><dt>САПР</dt><dd>Система автоматизированного проектирования.</dd><dt>XML</dt><dd>Extensible Markup Language — расширяемый язык разметки.</dd><dt>CAD</dt><dd>Computer-Aided Design — система автоматизированного проектирования (САПР).</dd><dt>PCB</dt><dd>Printed Circuit Board — печатная плата.</dd><dt>DRC</dt><dd>Design Rule Check — проверка правил проектирования.</dd><dt>EDA</dt><dd>Electronic Design Automation — автоматизация проектирования электроники.</dd></dl><p class="abbr-more">Подробные объяснения — в <a href="#glossary">словаре терминов и сокращений</a>.</p></details><p><strong>Зачем.</strong> Старый проект в программе Eagle, плата из EasyEDA, схема из Altium, модель из
+<article id="lesson-31" class="sec" data-kind="lesson"><p class="crumb">Часть 4. KiCad в глубину</p><h2>Урок 31. Импорт из других САПР</h2><details class="abbr-box"><summary>Сокращения в этом уроке: САПР, XML, CAD, ASCII, PCB, DRC, EDA</summary><dl><dt>САПР</dt><dd>Система автоматизированного проектирования.</dd><dt>XML</dt><dd>Extensible Markup Language — расширяемый язык разметки.</dd><dt>CAD</dt><dd>Computer-Aided Design — система автоматизированного проектирования (САПР).</dd><dt>ASCII</dt><dd>American Standard Code for Information Interchange — американский стандартный код для обмена информацией.</dd><dt>PCB</dt><dd>Printed Circuit Board — печатная плата.</dd><dt>DRC</dt><dd>Design Rule Check — проверка правил проектирования.</dd><dt>EDA</dt><dd>Electronic Design Automation — автоматизация проектирования электроники.</dd></dl><p class="abbr-more">Подробные объяснения — в <a href="#glossary">словаре терминов и сокращений</a>.</p></details><p><strong>Зачем.</strong> Старый проект в программе Eagle, плата из EasyEDA, схема из Altium, модель из
 LTspice — переделывать всё это с нуля долго. KiCad умеет открывать файлы других систем
 автоматизированного проектирования (<abbr title="Система автоматизированного проектирования.">САПР</abbr>). Но импорт — это перевод, а не копия: что-то
 переводится неточно, и это нужно найти до заказа платы.</p>
@@ -10421,7 +10426,7 @@ Import → Import Non-KiCad Board File):</p>
 </tr>
 <tr>
 <td style="text-align: left;">P-<abbr title="Computer-Aided Design — система автоматизированного проектирования (САПР).">CAD</abbr> 200x</td>
-<td style="text-align: left;"><code>.pcb</code> (текстовый формат ASCII)</td>
+<td style="text-align: left;"><code>.pcb</code> (текстовый формат <abbr title="American Standard Code for Information Interchange — американский стандартный код для обмена информацией.">ASCII</abbr>)</td>
 <td style="text-align: center;">нет</td>
 <td style="text-align: center;">нет</td>
 </tr>
@@ -12842,7 +12847,7 @@ re-annotation; KiCad 10 Reference Manual: Git integration; уроки 21, 29.</p
 <td style="text-align: left;">открыто оглавление</td>
 </tr>
 <tr>
-<td style="text-align: left;">ТУСУР (Мазунов, Абрамова, Газизов), <em>Проектирование печатных плат в <abbr title="Система автоматизированного проектирования.">САПР</abbr> KiCad</em></td>
+<td style="text-align: left;"><abbr title="Томский государственный университет систем управления и радиоэлектроники.">ТУСУР</abbr> (Мазунов, Абрамова, Газизов), <em>Проектирование печатных плат в <abbr title="Система автоматизированного проектирования.">САПР</abbr> KiCad</em></td>
 <td style="text-align: left;">Четыре лабораторные работы на русском языке, пример — плата Blue Pill, 56 с.</td>
 <td style="text-align: left;">Бесплатно, https://edu.study.tusur.ru/publications/11343/download</td>
 <td style="text-align: left;">открыто оглавление</td>
@@ -12888,7 +12893,7 @@ re-annotation; KiCad 10 Reference Manual: Git integration; уроки 21, 29.</p
 <td style="text-align: left;">Е. В. Пирогова, <em>Проектирование и технология печатных плат</em></td>
 <td style="text-align: left;">Русский учебник по технологии изготовления плат</td>
 <td style="text-align: left;">Библиотека</td>
-<td style="text-align: left;">список (методичка ТПУ)</td>
+<td style="text-align: left;">список (методичка <abbr title="Томский политехнический университет.">ТПУ</abbr>)</td>
 </tr>
 <tr>
 <td style="text-align: left;">А. М. Медведев, <em>Печатные платы. Конструкции и материалы</em></td>
@@ -12953,12 +12958,12 @@ re-annotation; KiCad 10 Reference Manual: Git integration; уроки 21, 29.</p
 <tr>
 <td style="text-align: left;">Л. Н. Кечиев, <em>Проектирование печатных плат для цифровой быстродействующей аппаратуры</em> (2007)</td>
 <td style="text-align: left;">Те же вопросы на русском языке</td>
-<td style="text-align: left;">каталог ВШЭ</td>
+<td style="text-align: left;">каталог <abbr title="Национальный исследовательский университет «Высшая школа экономики».">ВШЭ</abbr></td>
 </tr>
 <tr>
 <td style="text-align: left;">Л. Н. Кечиев, <em>Проектирование системы распределения питания печатных узлов</em></td>
 <td style="text-align: left;">Питание, на русском языке</td>
-<td style="text-align: left;">каталог ВШЭ</td>
+<td style="text-align: left;">каталог <abbr title="Национальный исследовательский университет «Высшая школа экономики».">ВШЭ</abbr></td>
 </tr>
 </tbody>
 </table>
@@ -12977,7 +12982,7 @@ re-annotation; KiCad 10 Reference Manual: Git integration; уроки 21, 29.</p
 <tbody>
 <tr>
 <td style="text-align: left;">0.1–8</td>
-<td style="text-align: left;">Getting Started, ТУСУР</td>
+<td style="text-align: left;">Getting Started, <abbr title="Томский государственный университет систем управления и радиоэлектроники.">ТУСУР</abbr></td>
 </tr>
 <tr>
 <td style="text-align: left;">9–14</td>
@@ -13020,7 +13025,7 @@ re-annotation; KiCad 10 Reference Manual: Git integration; уроки 21, 29.</p
 <p>Где книги расходятся между собой — см. раздел <a href="#sources-diff">«Где источники расходятся»</a>.
 Список литературы Хартли: https://resources.altium.com/p/reading-list-emi-noise-control;
 отзыв о книге Богатина: https://www.microwavejournal.com/articles/39186-bookend;
-каталог ВШЭ: https://publications.hse.ru/books/199085915.</p></article>
+каталог <abbr title="Национальный исследовательский университет «Высшая школа экономики».">ВШЭ</abbr>: https://publications.hse.ru/books/199085915.</p></article>
 <article id="kicad8to10" class="sec" data-kind="ref"><p class="crumb">Справка</p><h2>KiCad 8 → 10: замены к книгам</h2><p>Обе книги П. Дальмариса <em>KiCad Like a Pro</em> написаны для KiCad 8. Здесь перечислено, что нужно
 <strong>заменить</strong> при чтении. Проверено 25.11.2026 автоматическим сравнением официальной
 документации версий 8.0, 9.0 и 10.0 (перечни действий и клавиш, разделы) и примечаний к выпускам
@@ -13730,7 +13735,7 @@ embedded-systems-design: https://embedded-systems-design.github.io/pcb-design-ch
 </tr>
 <tr>
 <td style="text-align: left;">8. <abbr title="Design Rule Check — проверка правил проектирования.">DRC</abbr>, шелкография и файлы для изготовителя</td>
-<td style="text-align: left;">готов, 1314 слов</td>
+<td style="text-align: left;">готов, 1362 слов</td>
 <td style="text-align: left;">—</td>
 <td style="text-align: right;">12</td>
 </tr>
@@ -13778,7 +13783,7 @@ embedded-systems-design: https://embedded-systems-design.github.io/pcb-design-ch
 </tr>
 <tr>
 <td style="text-align: left;">16. Импеданс, дифференциальные пары, выравнивание длин и задержек</td>
-<td style="text-align: left;">готов, 1559 слов</td>
+<td style="text-align: left;">готов, 1569 слов</td>
 <td style="text-align: left;">—</td>
 <td style="text-align: right;">5</td>
 </tr>
@@ -13808,7 +13813,7 @@ embedded-systems-design: https://embedded-systems-design.github.io/pcb-design-ch
 </tr>
 <tr>
 <td style="text-align: left;">21. Проект в порядке: шаблоны, архивы, Git, менеджер плагинов</td>
-<td style="text-align: left;">готов, 1226 слов</td>
+<td style="text-align: left;">готов, 1267 слов</td>
 <td style="text-align: left;">—</td>
 <td style="text-align: right;">32</td>
 </tr>
@@ -13874,7 +13879,7 @@ embedded-systems-design: https://embedded-systems-design.github.io/pcb-design-ch
 </tr>
 <tr>
 <td style="text-align: left;">32. Форматки, чертежи, <abbr title="Государственный стандарт.">ГОСТ</abbr></td>
-<td style="text-align: left;">готов, 1114 слов</td>
+<td style="text-align: left;">готов, 1169 слов</td>
 <td style="text-align: left;">—</td>
 <td style="text-align: right;">33</td>
 </tr>
@@ -13960,12 +13965,12 @@ embedded-systems-design: https://embedded-systems-design.github.io/pcb-design-ch
 </tr>
 <tr>
 <td style="text-align: left;">Графика схемы и печать на листе формата, основная надпись</td>
-<td style="text-align: left;">ТУСУР, работы 1–2</td>
+<td style="text-align: left;"><abbr title="Томский государственный университет систем управления и радиоэлектроники.">ТУСУР</abbr>, работы 1–2</td>
 <td style="text-align: left;">32</td>
 </tr>
 <tr>
 <td style="text-align: left;">Плата на STM32 целиком: питание, <abbr title="Serial Wire Debug — двухпроводной интерфейс отладки и прошивки микроконтроллеров ARM.">SWD</abbr>, <abbr title="Universal Serial Bus — универсальная последовательная шина.">USB</abbr>, кварц</td>
-<td style="text-align: left;">ТУСУР, работа 2; Phil's Lab</td>
+<td style="text-align: left;"><abbr title="Томский государственный университет систем управления и радиоэлектроники.">ТУСУР</abbr>, работа 2; Phil's Lab</td>
 <td style="text-align: left;">12</td>
 </tr>
 <tr>
@@ -14101,7 +14106,7 @@ embedded-systems-design: https://embedded-systems-design.github.io/pcb-design-ch
 </tr>
 <tr>
 <td style="text-align: left;">Узнать длину цепи и число переходных отверстий</td>
-<td style="text-align: left;"><strong>Проверка → Инспектор цепей</strong> (Inspect → Net Inspector)</td>
+<td style="text-align: left;">Панель <strong>«Инспектор цепей»</strong>: <strong>Вид → Панели → Инспектор цепей</strong> (View → Panels → Net Inspector) или значок в разделе «Цепи» панели «Внешний вид»</td>
 </tr>
 </tbody>
 </table>
@@ -14342,7 +14347,7 @@ IR2184 и тахогенератор (датчик скорости двигат
 <p>Решение подсказывают авиация и медицина: <strong>знания переносят из головы человека в порядок действий
 и инструменты</strong>. От проверяющего требуется не опыт, а дисциплина: выполнить шаги, сравнить числа с
 порогами и остановиться, если что-то непонятно. Этот подход описан в книге А. Гаванде
-<em>The Checklist Manifesto</em> («Чек-лист. Как избежать глупых ошибок») и в правилах NASA и FAA
+<em>The Checklist Manifesto</em> («Чек-лист. Как избежать глупых ошибок») и в правилах космического агентства <abbr title="National Aeronautics and Space Administration — Национальное управление по аэронавтике и исследованию космического пространства (космическое агентство США).">NASA</abbr> и <abbr title="Federal Aviation Administration — Федеральное управление гражданской авиации США.">FAA</abbr>
 (Федерального управления гражданской авиации США) для контрольных списков вида «сделай и
 подтверди» (do-confirm).</p>
 <h2>Пять уровней проверки</h2>
@@ -14729,7 +14734,7 @@ IR2184 и тахогенератор (датчик скорости двигат
    относится к своей микросхеме. Если по списку соединений не видно, к какой микросхеме он
    относится, подскажут номер вывода питания в техническом описании и соседний позиционный номер.</li>
 <li><strong>Мера качества.</strong> Для каждой цепи считают половину периметра прямоугольника, в который
-   помещаются все её выводы (HPWL, half-perimeter wire length), — отдельно по классам цепей.
+   помещаются все её выводы (<abbr title="Half-Perimeter Wire Length — половина периметра прямоугольника, в который помещаются все выводы цепи.">HPWL</abbr>, half-perimeter wire length), — отдельно по классам цепей.
    Силовые и особо важные цепи учитывают с весом 5–10.</li>
 </ol>
 <h2>4. Развязка</h2>
@@ -15289,7 +15294,7 @@ kicad-cli sch erc --format json -o erc.json &lt;плата&gt;.kicad_sch
 <td style="text-align: left;">Как можно меньше; в цепях Кельвина и тахогенератора — 0</td>
 </tr>
 <tr>
-<td style="text-align: left;">Половина периметра цепей (HPWL) и общая длина</td>
+<td style="text-align: left;">Половина периметра цепей (<abbr title="Half-Perimeter Wire Length — половина периметра прямоугольника, в который помещаются все выводы цепи.">HPWL</abbr>) и общая длина</td>
 <td style="text-align: left;">По классам цепей</td>
 <td style="text-align: left;">Для сравнения вариантов, а не как абсолютное значение</td>
 </tr>
@@ -15811,7 +15816,7 @@ Freerouting. Твоя цель — <strong>инженерно правильны
 <li><strong>Меры качества расстановки:</strong> <code>check_layout_constraints(specPath)</code> (доработанный <abbr title="Model Context Protocol — протокол связи моделей искусственного интеллекта с программами.">MCP</abbr>-сервер
    <code>olimp</code>) — петли, отводы Кельвина, затворы, развязка, контрольные точки, классы цепей;
    <code>measure_loop_area</code> — сравнение вариантов одной петли; <code>check_courtyard_overlaps</code>;
-   <code>get_ratsnest</code> (половина периметра цепей HPWL, пересечения зон). Без доработанного сервера те
+   <code>get_ratsnest</code> (половина периметра цепей <abbr title="Half-Perimeter Wire Length — половина периметра прямоугольника, в который помещаются все выводы цепи.">HPWL</abbr>, пересечения зон). Без доработанного сервера те
    же меры считают скриптом на <code>pcbnew</code>.</li>
 </ol>
 <p><strong>Условие завершения этапа 2:</strong> перекрытий нет; все опорные детали на местах; все меры качества
@@ -15849,7 +15854,7 @@ Freerouting. Твоя цель — <strong>инженерно правильны
    - с правилами: <code>-de &lt;плата&gt;.dsn+&lt;плата&gt;.kicad_pro+&lt;плата&gt;.kicad_dru</code>;
    - с исключением классов, которые делаются полигонами и вручную
      (<code>--router.autorouter.ignore_net_classes=...</code> из спецификации);
-   - с ограничением времени из спецификации и отчётом проверки <code>-drc</code> в формате JSON;
+   - с ограничением времени из спецификации и отчётом проверки <code>-drc</code> в формате <abbr title="JavaScript Object Notation — текстовый формат записи данных.">JSON</abbr>;
    - с предпочтительными направлениями слоёв (на двухслойной плате нижний слой B.Cu — только
      короткие перемычки).</li>
 <li>Загрузить результат (файл <abbr title="Session — файл результата трассировки в формате Specctra.">SES</abbr>) и убедиться, что заблокированные дорожки этапа 3 не изменились
@@ -15925,7 +15930,7 @@ Freerouting. Твоя цель — <strong>инженерно правильны
 <tr>
 <td style="text-align: left;">Длины связей</td>
 <td style="text-align: left;"><code>get_ratsnest</code>, <code>estimate_airwire_lengths</code></td>
-<td style="text-align: left;">Подсчёт HPWL по площадкам цепи</td>
+<td style="text-align: left;">Подсчёт <abbr title="Half-Perimeter Wire Length — половина периметра прямоугольника, в который помещаются все выводы цепи.">HPWL</abbr> по площадкам цепи</td>
 </tr>
 <tr>
 <td style="text-align: left;">Дорожка от площадки к площадке</td>
