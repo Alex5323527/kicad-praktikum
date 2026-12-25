@@ -183,6 +183,7 @@ window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
   document.getElementById('gl-open').addEventListener('click',()=>{for(const t of terms)t.open=true});
   document.getElementById('gl-close').addEventListener('click',()=>{for(const t of terms)t.open=false});}}
 
+for(const r of document.querySelectorAll('img[data-shot-ref]')){const o=document.querySelector('img[data-shot="'+r.dataset.shotRef+'"]');if(o)r.src=o.src}
 document.addEventListener('click',e=>{const z=document.getElementById('zoom');if(z){z.remove();return}const img=e.target.closest&&e.target.closest('figure.shot img');if(!img)return;const d=document.createElement('div');d.id='zoom';d.title='Щёлкните или нажмите Esc, чтобы закрыть';const i=document.createElement('img');i.src=img.src;i.alt=img.alt;d.appendChild(i);document.body.appendChild(d)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const z=document.getElementById('zoom');if(z)z.remove()}});
 

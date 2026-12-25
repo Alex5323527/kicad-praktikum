@@ -89,7 +89,11 @@ FOLD_RE = re.compile(r"<p>\[\[свернуть:\s*(.+?)\]\]</p>(.*?)<p>\[\[/св
 def embed_images(h):
     """Абзац ![подпись](img/файл.jpg) -> рисунок с подписью. Картинка встраивается в страницу
     (data URI), чтобы курс оставался одним файлом; щелчок по ней открывает её крупно (скрипт
-    в site_template.html). Откуда взяты снимки — img/README.md."""
+    в site_template.html). Откуда взяты снимки — img/README.md.
+
+    Один и тот же снимок можно поставить в несколько уроков: данные встраиваются только при
+    первом появлении (data-shot), а повторные рисунки получают ссылку data-shot-ref, и скрипт
+    страницы подставляет картинку при загрузке — страница не растёт."""
     import base64
 
     def repl(m):
@@ -97,11 +101,17 @@ def embed_images(h):
         path = os.path.join(IMG_DIR, name)
         if not os.path.isfile(path):
             raise SystemExit(f"нет картинки {path}")
+        tail = f'alt="{alt}" title="Щёлкните, чтобы увеличить"><figcaption>{alt}</figcaption></figure>'
+        if name in EMBEDDED:
+            return f'<figure class="shot"><img data-shot-ref="{name}" {tail}'
+        EMBEDDED.add(name)
         mime = "image/png" if name.endswith(".png") else "image/jpeg"
         data = base64.b64encode(open(path, "rb").read()).decode("ascii")
-        return (f'<figure class="shot"><img src="data:{mime};base64,{data}" alt="{alt}" '
-                f'title="Щёлкните, чтобы увеличить"><figcaption>{alt}</figcaption></figure>')
+        return f'<figure class="shot"><img data-shot="{name}" src="data:{mime};base64,{data}" {tail}'
     return IMG_RE.sub(repl, h)
+
+
+EMBEDDED = set()  # снимки, уже встроенные в страницу при этой сборке
 
 
 def fold_blocks(h):
