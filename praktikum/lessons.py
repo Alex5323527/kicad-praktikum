@@ -234,7 +234,7 @@ class Board:
                 drill = sexpr.kid(p, "drill")
                 sz = sexpr.kid(p, "size")
                 w, h = (float(sz[1]), float(sz[2])) if sz and len(sz) > 2 else (0.0, 0.0)
-                if round(pa) % 180 == 90:  # угол площадки в файле уже с поворотом футпринта
+                if round(pa) % 180 == 90:  # угол площадки в файле уже с поворотом посадочного места
                     w, h = h, w
                 elif round(pa) % 90:
                     w = h = max(w, h)
@@ -430,7 +430,7 @@ def c_annotated(prj):
 
 
 def c_footprints(table, alt=None):
-    """table: {символ: футпринт}; alt: {символ: шаблон fnmatch допустимой замены}."""
+    """table: {символ: посадочное место}; alt: {символ: шаблон fnmatch допустимой замены}."""
     def f(prj):
         need_sch(prj)
         net = prj.net()
@@ -442,10 +442,10 @@ def c_footprints(table, alt=None):
                 continue
             fp = c["footprint"]
             if not fp:
-                bad.append(f"{ref} — футпринт не назначен")
+                bad.append(f"{ref} — посадочное место не назначено")
             elif fp != want and not (alt and part in alt and fnmatch.fnmatch(fp, alt[part])):
                 bad.append(f"{ref} — {fp} (нужен {want})")
-        return (False, "; ".join(bad)) if bad else (True, "футпринты назначены по таблице")
+        return (False, "; ".join(bad)) if bad else (True, "посадочные места назначены по таблице")
     return f
 
 
@@ -691,7 +691,7 @@ U04 = {
               "Схема → Inspect → ERC. «Input Power pin not driven» лечится символом PWR_FLAG на VCC и GND (шаг 4)."),
             C("В схеме батарейка, резистор, светодиод", c_parts({"Battery_Cell": 1, "R": 1, "LED": 1}),
               "Символы Device:Battery_Cell, Device:R, Device:LED (шаг 2)."),
-            C("Футпринты по таблице шага 3", c_footprints({
+            C("Посадочные места по таблице шага 3", c_footprints({
                 "Battery_Cell": "Battery:BatteryHolder_Keystone_1058_1x2032", "LED": "LED_THT:LED_D5.0mm",
                 "R": "Resistor_THT:R_Axial_DIN0309_L9.0mm_D3.2mm_P12.70mm_Horizontal"}),
               "Assign Footprints в схеме, затем F8 на плате (шаг 3)."),
@@ -702,7 +702,7 @@ U04 = {
               "Board Setup → Net Classes: Default 0.4 мм (шаг 5). Готовую дорожку: E → ширина."),
             C("Полигон GND на B.Cu залит", c_zone("GND", "B.Cu"),
               "Слой B.Cu, Ctrl+Shift+Z, цепь GND, обвести плату, B (шаг 9)."),
-            C("DRC: 0 ошибок", c_drc_errors(), "Inspect → Design Rules Checker, обе галочки (шаг 10)."),
+            C("DRC: 0 ошибок", c_drc_errors(), "Inspect → Design Rules Checker, оба флажка (шаг 10)."),
             C("Неразведённых соединений: 0", c_unrouted(), "Счётчик Unrouted внизу слева должен стать 0 (шаг 8)."),
             C("Плата совпадает со схемой (паритет)", c_parity,
               "Сохраните схему, на плате F8 → Update PCB (раздел «Две главные проверки»)."),
@@ -713,7 +713,7 @@ U04 = {
             C("R1 = 470 Ом в схеме", c_value("R1", 470, "R1"), "В схеме E на R1 → 470."),
             C("R1 = 470 Ом на плате", c_board_value("R1", 470, "R1"), "На плате F8 → Update PCB."),
             C("Два крепёжных отверстия", c_holes(2),
-              "В схему — Mechanical:MountingHole ×2 с футпринтом MountingHole:MountingHole_3.2mm_M3, затем F8."),
+              "В схему — Mechanical:MountingHole ×2 с посадочным местом MountingHole:MountingHole_3.2mm_M3, затем F8."),
             C("DRC: 0 ошибок", c_drc_errors(), "Переразместите детали и снова DRC."),
         ]},
     ],
@@ -897,17 +897,17 @@ BLINKY = [
             C("ERC: 0 ошибок и 0 предупреждений", c_erc(True), "Inspect → ERC; PWR_FLAG на +9V и GND."),
         ]}],
      "manual": ["Б. Запишите три сообщения ERC и их причины.", "В. Назовите путь и все детали на нём."]},
-    {"project": "blinky555", "lesson": "3", "title": "Футпринты и библиотеки", "tasks": [
+    {"project": "blinky555", "lesson": "3", "title": "Посадочные места и библиотеки", "tasks": [
         {"key": "А", "title": "Назначить и проверить", "required": True, "checks": [
-            C("Футпринты по таблице проекта 1", c_footprints(B_TABLE, alt={"Conn_01x02": "blinky:*"}),
-              "Assign Footprints; сверьте шаг выводов с даташитом."),
+            C("Посадочные места по таблице проекта 1", c_footprints(B_TABLE, alt={"Conn_01x02": "blinky:*"}),
+              "Assign Footprints; сверьте шаг выводов с техническим описанием."),
         ]},
         {"key": "В", "title": "Своя библиотека", "required": False, "checks": [
-            C("J1 — футпринт из проектной библиотеки blinky", lambda p: _own_lib(p),
-              "Footprint Editor → File → New Library → Project, имя blinky; сохраните футпринт и назначьте J1."),
+            C("J1 — посадочное место из проектной библиотеки blinky", lambda p: _own_lib(p),
+              "Footprint Editor → File → New Library → Project, имя blinky; сохраните посадочное место и назначьте J1."),
         ]}],
-     "manual": ["А. Шаг выводов сверен с даташитом, 3D полный (Alt+3).",
-                "Б. Расшифруйте четыре имени футпринтов."]},
+     "manual": ["А. Шаг выводов сверен с техническим описанием, 3D полный (Alt+3).",
+                "Б. Расшифруйте четыре имени посадочных мест."]},
     {"project": "blinky555", "lesson": "4", "title": "Новая плата: контур, слои, правила изготовителя", "tasks": [
         {"key": "А", "title": "Правила под свой завод", "required": True, "checks": [
             C("Constraints изменены под завод", c_constraints, "Board Setup → Constraints: числа с сайта завода."),
@@ -921,7 +921,7 @@ BLINKY = [
         {"key": "Б", "title": "Контур и крепёж", "required": True, "checks": [
             C("Контур 50 × 35 мм, замкнут", c_outline(50, 35), "Edge.Cuts, прямоугольник 50 × 35 мм."),
             C("Два отверстия M3 не ближе 1 мм к краю", c_holes(2, 1.0),
-              "В схему Mechanical:MountingHole ×2, футпринт MountingHole_3.2mm_M3, F8; на плате — в 4 мм от краёв."),
+              "В схему Mechanical:MountingHole ×2, посадочное место MountingHole_3.2mm_M3, F8; на плате — в 4 мм от краёв."),
         ]}],
      "manual": ["А. Каждое число в Constraints подтверждено строкой с сайта завода."]},
     {"project": "blinky555", "lesson": "5", "title": "Расстановка деталей", "tasks": [
@@ -958,7 +958,7 @@ BLINKY = [
      "manual": ["Б. Объясните, почему после B ошибки исчезли."]},
     {"project": "blinky555", "lesson": "8", "title": "DRC, шелкография и файлы для изготовителя", "tasks": [
         {"key": "А", "title": "Довести мигалку", "required": True, "checks": [
-            C("DRC: 0 ошибок и 0 предупреждений", c_drc_errors(warnings_too=True), "DRC с обеими галочками."),
+            C("DRC: 0 ошибок и 0 предупреждений", c_drc_errors(warnings_too=True), "DRC с обоими флажками."),
             C("Неразведённых: 0", c_unrouted(), "Счётчик Unrouted = 0."),
             C("Расхождений со схемой: 0", c_parity, "Сохраните схему, F8 → Update PCB."),
             C("Шелкография: blinky555, ревизия, дата, высота от 1 мм", b_silk,
@@ -982,7 +982,7 @@ def _own_lib(prj):
     fp = net.comps[j[0]]["footprint"]
     lib, _, name = fp.partition(":")
     if lib != "blinky":
-        return False, f"{j[0]} — {fp or 'без футпринта'}, а нужен blinky:…"
+        return False, f"{j[0]} — {fp or 'без посадочного места'}, а нужно blinky:…"
     table = prj.folder / "fp-lib-table"
     if not table.exists() or "blinky" not in table.read_text(encoding="utf-8"):
         return False, "библиотеки blinky нет в таблице библиотек проекта (fp-lib-table)"

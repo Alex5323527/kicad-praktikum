@@ -4,3 +4,5 @@ plugin/config.json
 diagnose-report.txt
 plugin/plugin-error.log
 install-log.txt
+# книги и прочие чужие материалы автора: только для работы, не для публикации
+info/*.pdf

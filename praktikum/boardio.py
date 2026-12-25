@@ -131,7 +131,7 @@ def board_bbox(board):
 
 
 def fp_bbox(fp):
-    """Габарит футпринта по courtyard (или по всему футпринту)."""
+    """Габарит посадочного места по courtyard (или по всему посадочному месту)."""
     try:
         bb = fp.GetCourtyard(pcbnew.F_CrtYd if not fp.IsFlipped() else pcbnew.B_CrtYd).BBox()
         if bb.GetWidth() > 0:

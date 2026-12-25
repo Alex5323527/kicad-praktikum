@@ -292,12 +292,12 @@ class ThinPower(Defect):
 @register
 class WrongFootprint(Defect):
     id = "wrong_footprint"
-    title = "неверный футпринт"
+    title = "неверное посадочное место"
     lesson = 3
     why = "Посадочное место не совпадает с деталью: выводы не попадут в отверстия, деталь не встанет."
     hints = ("Дорожки подходят к площадкам «мимо», появились неразведённые и висящие концы у одной детали.",
-             "Деталь {refs}: футпринт заменён на другой корпус.",
-             "Назначьте детали {refs} футпринт «{orig_fp}» (E → Footprint или Change Footprint).")
+             "Деталь {refs}: посадочное место заменено на другой корпус.",
+             "Назначьте детали {refs} посадочное место «{orig_fp}» (E → Footprint или Change Footprint).")
 
     def inject(self, board, rng, ctx):
         import os
@@ -335,10 +335,10 @@ class WrongFootprint(Defect):
             return False, f"Детали {rec['refs'][0]} нет на плате."
         cur = f.GetFPIDAsString().split(":")[-1]
         if cur != rec["orig_fp"]:
-            return False, f"У {rec['refs'][0]} футпринт «{cur}», а нужен «{rec['orig_fp']}»."
+            return False, f"У {rec['refs'][0]} посадочное место «{cur}», а нужно «{rec['orig_fp']}»."
         if check["unconnected"] > check["ref"]["unconnected"]:
-            return False, "Футпринт верный, но остались неразведённые соединения."
-        return True, "Футпринт верный, всё подключено."
+            return False, "Посадочное место верное, но остались неразведённые соединения."
+        return True, "Посадочное место верное, всё подключено."
 
 
 @register

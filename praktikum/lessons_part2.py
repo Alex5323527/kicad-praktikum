@@ -204,7 +204,7 @@ def pic_fewer_pieces(prj):
 # --- урок 10: развязка pic_programmer -----------------------------------------------------
 
 def _pic_cap(prj):
-    """Новый конденсатор у вывода 14 U2: (футпринт, площадка питания, вывод 14)."""
+    """Новый конденсатор у вывода 14 U2: (посадочное место, площадка питания, вывод 14)."""
     need_pcb(prj)
     ref = {f["ref"] for f in _pic_ref().fps}
     b = prj.board()
@@ -640,7 +640,7 @@ def p4_topology(prj):
         bad.append("нет 1 мкФ на VCC (вывод 6)")
     if n["en"] != n["vin"]:
         bad.append("EN (вывод 3) не на VIN")
-    return (False, "; ".join(bad)) if bad else (True, "схема по таблице даташита, выход ≈ 5 В")
+    return (False, "; ".join(bad)) if bad else (True, "схема по таблице из технического описания, выход ≈ 5 В")
 
 
 def p4_cin_near(limit):
@@ -744,7 +744,7 @@ def _power_rule(prj):
 
 # --- описание уроков ------------------------------------------------------------------------
 
-DRC0 = C("DRC: 0 ошибок", c_drc_errors(), "Inspect → Design Rules Checker, обе галочки.")
+DRC0 = C("DRC: 0 ошибок", c_drc_errors(), "Inspect → Design Rules Checker, оба флажка.")
 UNR0 = C("Неразведённых соединений: 0", c_unrouted(), "Счётчик Unrouted внизу слева = 0.")
 PAR = C("Плата совпадает со схемой", c_parity, "Сохраните схему, на плате F8 → Update PCB.")
 ERC0 = C("ERC: 0 ошибок", c_erc(False), "Схема → Inspect → ERC; PWR_FLAG на питании и земле.")
@@ -771,7 +771,7 @@ PART2 = [
     # мигалка на SMD: урок 11
     {"project": "blinky555-smd", "lesson": "11", "title": "SMD-детали и подготовка к сборке", "tasks": [
         {"key": "А", "title": "Мигалка на SMD", "required": True, "checks": [
-            C("Футпринты SMD: 0805 и SOIC-8", c_footprints(SMD_TABLE, alt=SMD_ALT),
+            C("Посадочные места SMD: 0805 и SOIC-8", c_footprints(SMD_TABLE, alt=SMD_ALT),
               "Assign Footprints: R и C — 0805, NE555 — SOIC-8, светодиод — LED_0805."),
             C("Плата меньше 50 × 35 мм", c_smaller(50 * 35, "50 × 35 мм (площадью)"),
               "Сдвиньте детали плотнее и уменьшите контур Edge.Cuts."),
@@ -823,7 +823,7 @@ PART2 = [
         {"key": "1", "title": "Схема", "required": True, "checks": [
             C("Схема как в проекте 2", p2_topology,
               "Сверьте с рисунком: свой 5.1 кОм на CC1 и на CC2, EN на VIN, 10 мкФ на входе и выходе."),
-            C("Футпринты по таблице", c_footprints(P2_TABLE, alt=P2_ALT), "Assign Footprints по таблице «Детали»."),
+            C("Посадочные места по таблице", c_footprints(P2_TABLE, alt=P2_ALT), "Assign Footprints по таблице «Детали»."),
             ERC0,
         ]},
         {"key": "2", "title": "Плата", "required": True, "checks": [
@@ -900,8 +900,8 @@ PART2 = [
                 "В. Площади горячей петли хорошего и плохого вариантов записаны."]},
     {"project": "buck5v", "lesson": "П4", "title": "Проект 4. Понижающий 12 → 5 В, 2 А", "tasks": [
         {"key": "1", "title": "Схема", "required": True, "checks": [
-            C("Схема по даташиту, выход ≈ 5 В", p4_topology,
-              "Таблица 9-2 даташита: 10 мкФ + 220 нФ, 4 × 22 мкФ, 100 нФ BOOT, 1 мкФ VCC, делитель 100k/24.9k."),
+            C("Схема по техническому описанию, выход ≈ 5 В", p4_topology,
+              "Таблица 9-2 технического описания: 10 мкФ + 220 нФ, 4 × 22 мкФ, 100 нФ BOOT, 1 мкФ VCC, делитель 100k/24.9k."),
             ERC0,
         ]},
         {"key": "2", "title": "Плата", "required": True, "checks": [
@@ -909,7 +909,7 @@ PART2 = [
             C("Дорожка FB не ближе 1 мм к SW и катушке", p4_fb_away(1.0), "Урок 14, шаг 4."),
             C("Силовые дорожки VIN, SW, VOUT от 0.8 мм", p4_power_tracks, "Класс POWER 0.8 мм; E → ширина."),
             C("Тепловые переходы под площадкой", p4_thermal,
-              "Футпринт …_ThermalVias или переходы GND на площадке 9."),
+              "Посадочное место …_ThermalVias или переходы GND на площадке 9."),
             C("Земля на B.Cu одним куском", c_zone_one_piece("GND", "B.Cu"), "Полигон GND снизу."),
             C("Контрольные точки VIN, VOUT, SW, GND", c_testpoints(_p4_tp, "VIN, VOUT, SW, GND"),
               "Connector:TestPoint на эти цепи; у SW — земля для щупа рядом."),

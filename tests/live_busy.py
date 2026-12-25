@@ -92,7 +92,7 @@ try:
 
     press(praktikum_hint)
     t = press(praktikum_hint)  # вторая ступень: «где», с выделением деталей
-    expect("подсказка «где» выделила детали (в футпринтах платы есть ReferencePoint)", "выделены на плате" in t, t)
+    expect("подсказка «где» выделила детали (в посадочных местах платы есть ReferencePoint)", "выделены на плате" in t, t)
     sel = board.get_selection_as_string()
     expect("KiCad подтверждает выделение", "footprint" in sel, sel[:200])
 

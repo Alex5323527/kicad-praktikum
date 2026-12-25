@@ -5,7 +5,7 @@
                    30 (набор заданий), 32 (форматки), 33 (IPC-2581, fab/rev_A), 35 (протокол
                    запуска), 39 (метка rev_A, CHANGELOG);
   stm32min       — уроки 22 (листы, повтор листа, шина), 26 (поля, перечень, варианты), 36 (защита USB);
-  pcm1808        — уроки 23 (свой символ) и 24 (свой футпринт);
+  pcm1808        — уроки 23 (свой символ) и 24 (своё посадочное место);
   rcfilter       — урок 25 А (RC-фильтр для моделирования);
   копия multichannel_mixer — урок 27 (Repeat Layout);
   blinky555-smd  — урок 34 (файлы сборки);
@@ -84,7 +84,7 @@ def _sch_text(prj):
 
 
 def _texts(prj):
-    """Тексты платы на шелкографии (свои надписи и поля футпринтов)."""
+    """Тексты платы на шелкографии (свои надписи и поля посадочных мест)."""
     out = [t["text"] for t in prj.board().texts if "Silk" in t["layer"]]
     return out
 
@@ -220,7 +220,7 @@ def l23_symbol(prj):
     table = prj.folder / "sym-lib-table"
     if not table.exists() or "my_symbols" not in table.read_text(encoding="utf-8"):
         bad.append("my_symbols нет в таблице библиотек проекта (sym-lib-table)")
-    return (False, "; ".join(bad)) if bad else (True, "PCM1808: 14 выводов, типы по таблице, U, футпринт и даташит")
+    return (False, "; ".join(bad)) if bad else (True, "PCM1808: 14 выводов, типы по таблице, U, посадочное место и техническое описание")
 
 
 def l23_derived(prj):
@@ -240,7 +240,7 @@ def l23_multi(prj):
     return False, "в my_symbols нет символа из трёх частей (два ОУ и питание)"
 
 
-# --- урок 24: свой футпринт -------------------------------------------------------------------
+# --- урок 24: своё посадочное место -------------------------------------------------------------------
 
 FP24 = "TI_PW-14_PCM1808"
 
@@ -248,7 +248,7 @@ FP24 = "TI_PW-14_PCM1808"
 def _myfp(prj):
     f = prj.folder / "my_footprints.pretty" / f"{FP24}.kicad_mod"
     if not f.exists():
-        raise Need(f"нет футпринта my_footprints.pretty/{FP24}.kicad_mod")
+        raise Need(f"нет посадочного места my_footprints.pretty/{FP24}.kicad_mod")
     return sexpr.load(f)
 
 
@@ -278,7 +278,7 @@ def l24_fp(prj):
             bad.append("между центрами рядов не 5.8 мм (вывод 1 — слева)")
     attr = sexpr.kid(root, "attr")
     if not attr or "smd" not in [str(a) for a in attr[1:]]:
-        bad.append("тип футпринта не SMD (Footprint Properties → Type)")
+        bad.append("тип посадочного места не SMD (Footprint Properties → Type)")
     layers = {str(sexpr.val(g, "layer", "")) for k in ("fp_line", "fp_rect", "fp_poly", "fp_circle", "fp_arc")
               for g in sexpr.kids(root, k)}
     for ly in ("F.CrtYd", "F.Fab", "F.SilkS"):
@@ -293,7 +293,7 @@ def l24_fp(prj):
 def l24_model(prj):
     m = sexpr.kid(_myfp(prj), "model")
     return (True, f"3D: {Path(str(m[1])).name}") if m and "TSSOP-14" in str(m[1]) else \
-        (False, "к футпринту не подключена STEP-модель TSSOP-14")
+        (False, "к посадочному месту не подключена STEP-модель TSSOP-14")
 
 
 def l24_board(prj):
@@ -304,9 +304,9 @@ def l24_board(prj):
     if not u:
         return False, "в схеме нет символа my_symbols:PCM1808"
     if net.comps[u[0]]["footprint"] != f"my_footprints:{FP24}":
-        return False, f"{u[0]}: футпринт {net.comps[u[0]]['footprint'] or 'не назначен'}, нужен my_footprints:{FP24}"
+        return False, f"{u[0]}: посадочное место {net.comps[u[0]]['footprint'] or 'не назначено'}, нужно my_footprints:{FP24}"
     fp = prj.board().fp(u[0])
-    return (True, f"{u[0]} на плате со своим футпринтом") if fp else (False, f"{u[0]} нет на плате: F8")
+    return (True, f"{u[0]} на плате со своим посадочным местом") if fp else (False, f"{u[0]} нет на плате: F8")
 
 
 # --- урок 25: моделирование -------------------------------------------------------------------
@@ -667,20 +667,20 @@ PART4 = [
         ]}],
      "manual": ["А. Проверка символа (Symbol Checker) без замечаний.",
                 "Б. ERC жаловался на неподключённые входы, а не на питание."]},
-    {"project": "pcm1808", "lesson": "24", "title": "Свои футпринты и 3D-модели", "tasks": [
-        {"key": "А", "title": "TSSOP-14 по даташиту", "required": True, "checks": [
-            C("Футпринт TI_PW-14_PCM1808 по размерам", l24_fp,
+    {"project": "pcm1808", "lesson": "24", "title": "Свои посадочные места и 3D-модели", "tasks": [
+        {"key": "А", "title": "TSSOP-14 по техническому описанию", "required": True, "checks": [
+            C("Посадочное место TI_PW-14_PCM1808 по размерам", l24_fp,
               "Площадки 1.5 × 0.45 roundrect, шаг 0.65, ряды 5.8, двор, метки вывода 1, тип SMD."),
         ]},
         {"key": "Б", "title": "3D-модель", "required": True, "checks": [
             C("STEP-модель TSSOP-14", l24_model, "Footprint Properties → 3D Models: TSSOP-14_4.4x5mm_P0.65mm.step."),
         ]},
         {"key": "Г", "title": "Привязать", "required": True, "checks": [
-            C("PCM1808 на плате со своим футпринтом", l24_board, "Назначьте my_footprints:TI_PW-14_PCM1808, F8."),
+            C("PCM1808 на плате со своим посадочным местом", l24_board, "Назначьте my_footprints:TI_PW-14_PCM1808, F8."),
             DRC0,
         ]}],
-     "manual": ["А. Проверка футпринта (Footprint Checker) без замечаний.", "Б. Модель стоит ровно на площадках.",
-                "В. Сравнение с мастером футпринтов."]},
+     "manual": ["А. Проверка посадочного места (Footprint Checker) без замечаний.", "Б. Модель стоит ровно на площадках.",
+                "В. Сравнение с мастером посадочных мест."]},
     {"project": "rcfilter", "lesson": "25", "title": "Моделирование SPICE: RC-фильтр", "tasks": [
         {"key": "А", "title": "RC-фильтр", "required": True, "checks": [
             C("R 1 кОм, C 159 нФ, источник, .ac", l25_rc, "Источник VSIN из Simulation_SPICE, директива .ac."),
@@ -776,7 +776,7 @@ PART4 = [
      "manual": ["А. Аудит ЭМС: по каждому пункту решение.", "В. Решение по корпусу записано."]},
     {"project": "buck5v", "lesson": "37", "title": "Тепловое проектирование", "tasks": [
         {"key": "Б", "title": "Медь и переходы", "required": True, "checks": [
-            C("Тепловые переходы под площадкой", p4_thermal, "Футпринт …_ThermalVias или переходы на площадке 9."),
+            C("Тепловые переходы под площадкой", p4_thermal, "Посадочное место …_ThermalVias или переходы на площадке 9."),
             C("Площадка подключена сплошь", l37_solid, "Pad Properties → Zone connection: Solid."),
         ]}],
      "manual": ["А. Таблица «деталь — мощность — как посчитано».", "В. Tверх, P, TJ и запас записаны."]},
@@ -789,5 +789,5 @@ PART4 = [
                                                          depth=0, must=[r"rev[ _]?A", r"rev[ _]?B"]),
               "Разделы rev A и rev B."),
         ]}],
-     "manual": ["Б. Update Schematic From PCB перенёс номинал и футпринт.", "В. Обозначения идут по плате по порядку."]},
+     "manual": ["Б. Update Schematic From PCB перенёс номинал и посадочное место.", "В. Обозначения идут по плате по порядку."]},
 ]

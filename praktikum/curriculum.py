@@ -33,7 +33,7 @@ BOARDS = [
 MODULES = [
     {"key": "m1", "title": "Модуль 1. Трассировка и DRC", "lessons": "уроки 6–8",
      "defects": ["unrouted", "dangling_track", "dangling_via", "silk_on_pad"]},
-    {"key": "m2", "title": "Модуль 2. Футпринты и зазоры", "lessons": "уроки 3–4",
+    {"key": "m2", "title": "Модуль 2. Посадочные места и зазоры", "lessons": "уроки 3–4",
      "defects": ["wrong_footprint", "clearance"]},
     {"key": "m3", "title": "Модуль 3. Полигоны и земля", "lessons": "уроки 7, 9",
      "defects": ["zone_missing", "ground_cut"]},

@@ -2,7 +2,7 @@
 
 Строит в указанной папке проект так, как его сделал бы ученик по уроку:
 схему (из штатных символов KiCad, соединения — символами питания и метками на концах
-выводов), плату (pcbnew: футпринты, контур, дорожки, полигон), файлы Gerber.
+выводов), плату (pcbnew: посадочные места, контур, дорожки, полигон), файлы Gerber.
 
   python tests/lesson_fixtures.py urok-0-4 <папка>
   python tests/lesson_fixtures.py blinky555 <папка>
@@ -114,7 +114,7 @@ def make_sch(path, project, parts, conns, title="", flags=("VCC", "GND"), extra=
     for p in parts:
         used[p["lib"]] = lib_symbol(p["lib"])
         su = str(uuid.uuid4())
-        uuids.setdefault(p["ref"], su)  # у многоэлементного символа футпринт привязан к первому элементу
+        uuids.setdefault(p["ref"], su)  # у многоэлементного символа посадочное место привязано к первому элементу
         body.append(sch_symbol(p["lib"], p["ref"], p["value"], p.get("fp", ""), p["at"], root, project, su,
                                p.get("unit", 1), p.get("props"), inst_of(p["ref"])))
     flagged = set()
@@ -194,7 +194,7 @@ def make_pcb(path, parts, conns, sym_uuids, outline, place, tracks=(), vias=(), 
         if not p.get("fp") or p.get("unit", 1) != 1:
             continue
         lib, nm = p["fp"].split(":")
-        own = Path(path).parent / f"{lib}.pretty"  # проектная библиотека футпринтов
+        own = Path(path).parent / f"{lib}.pretty"  # проектная библиотека посадочных мест
         fp = pcbnew.FootprintLoad(str(own if own.is_dir() else fpdir / f"{lib}.pretty"), nm)
         fp.SetFPIDAsString(p["fp"])
         fp.SetReference(p["ref"])

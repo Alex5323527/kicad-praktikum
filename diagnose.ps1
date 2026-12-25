@@ -108,7 +108,7 @@ if ($bin) {
   finally { Pop-Location }
 }
 
-$sum = if ($problems -eq 0) { "Проблем не найдено. Если кнопок всё равно нет — Preferences → Preferences… → PCB Editor → Plugins: включена ли галочка Show Button у кнопок «Практикум»." } else { "Найдено проблем: $problems. Исправляйте сверху вниз." }
+$sum = if ($problems -eq 0) { "Проблем не найдено. Если кнопок всё равно нет — Preferences → Preferences… → PCB Editor → Plugins: установлен ли флажок Show Button у кнопок «Практикум»." } else { "Найдено проблем: $problems. Исправляйте сверху вниз." }
 $lines.Add(""); $lines.Add($sum)
 Write-Host ""; Write-Host $sum -ForegroundColor Cyan
 $rep = Join-Path $Core "diagnose-report.txt"
