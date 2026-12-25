@@ -77,6 +77,22 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
 @media(max-width:900px){main.wrap{grid-template-columns:minmax(0,1fr)}nav{display:none}.picker{display:block;margin-bottom:22px}.picker select{width:100%;font:16px "Fira Sans",sans-serif;min-height:46px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}}
 @media(max-width:600px){.top{grid-template-columns:minmax(0,1fr)}.fig{height:540px}table{font-size:13.5px}th,td{padding:6px 5px}}
 @media(prefers-reduced-motion:no-preference){.sec.on{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+details.answers,details.abbr-box,details.term{max-width:72ch;border:1px solid var(--line);border-radius:8px;background:var(--panel);margin:10px 0;padding:0 14px}
+details.answers>summary,details.abbr-box>summary,details.term>summary{cursor:pointer;padding:10px 0;font-weight:600;list-style-position:outside}
+details.answers>summary{color:light-dark(#0a6b4a,#7fd3ad)}
+details.abbr-box>summary{font-weight:500;color:var(--mut)}
+details[open]>summary{border-bottom:1px solid var(--line);margin-bottom:8px}
+details.term>summary{font-weight:400}
+details.term>summary b{color:var(--ink)}
+details.abbr-box dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:4px 0 8px}
+details.abbr-box dt{font-weight:700}
+details.abbr-box dd{margin:0}
+.abbr-more{font-size:14px;color:var(--mut)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
+.gl-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.gl-tools input{flex:1 1 220px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+.gl-tools button{padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+@media print{details.answers,details.abbr-box,details.term{border:none;padding:0}}
 </style>
 </head>
 <body class="no-js">
@@ -133,6 +149,7 @@ pick.addEventListener('change',()=>{location.hash=pick.value});
 const ids=META.map(m=>m.id);
 let cur='about';
 const show=id=>{
+  let term=null;if(id&&id.startsWith('g-')){term=id;id='glossary'}
   if(!ids.includes(id))id='about';
   cur=id;
   for(const a of document.querySelectorAll('.sec'))a.classList.toggle('on',a.id===id);
@@ -146,12 +163,19 @@ const show=id=>{
   mk.classList.toggle('done',!!done[id]);
   mk.textContent=done[id]?'Пройдено ✓':'Отметить пройденным';
   draw();
+  if(term){const t=document.getElementById(term);if(t){t.open=true;t.scrollIntoView({block:'center'})}}
 };
 const go=d=>{const i=ids.indexOf(cur)+d;if(i>=0&&i<ids.length){location.hash=ids[i];document.getElementById('content').scrollIntoView({block:'start'})}};
 document.getElementById('prev').addEventListener('click',()=>go(-1));
 document.getElementById('next').addEventListener('click',()=>go(1));
 document.getElementById('mark').addEventListener('click',()=>{if(done[cur])delete done[cur];else done[cur]=1;save();show(cur)});
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+{const f=document.getElementById('gl-find'),terms=[...document.querySelectorAll('details.term')];
+ if(f){f.addEventListener('input',()=>{const q=f.value.trim().toLowerCase();
+   for(const t of terms){const hit=!q||t.textContent.toLowerCase().includes(q);t.hidden=!hit;if(q&&hit)t.open=true}});
+  document.getElementById('gl-open').addEventListener('click',()=>{for(const t of terms)t.open=true});
+  document.getElementById('gl-close').addEventListener('click',()=>{for(const t of terms)t.open=false});}}
+
 const svg=document.getElementById('mapsvg');
 const lessons=META.filter(m=>m.kind==='lesson');
 const projects=META.filter(m=>m.kind==='project');

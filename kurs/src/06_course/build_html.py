@@ -51,7 +51,7 @@ MATERIALS = [
 ]
 ANCHORS = {"06_course/part0_start.md": "lesson-0-1", "06_course/part4_kicad.md": "lesson-21", "06_course/part5_fab.md": "lesson-33", "06_course/part1_basics.md": "lesson-1", "06_course/part2_engineering.md": "lesson-9",
            "06_course/part3_advanced.md": "lesson-15", "06_course/cheatsheet.md": "cheatsheet",
-           "06_course/sources.md": "sources", "06_course/sources_diff.md": "sources-diff", "06_course/books.md": "books", "06_course/kicad8_to_10.md": "kicad8to10", "06_course/README.md": "about",
+           "06_course/sources.md": "sources", "06_course/sources_diff.md": "sources-diff", "06_course/books.md": "books", "06_course/kicad8_to_10.md": "kicad8to10", "06_course/README.md": "about", "06_course/glossary.md": "glossary",
            **{f: sid for f, sid, _ in MATERIALS}}
 
 
@@ -98,6 +98,129 @@ def fix_links(h, src="06_course"):
             return f'<span class="path">{label}</span>'
         return f'<span class="path" title="Файл проекта (в страницу не входит): {html.escape(path)}">{label}</span>'
     return re.sub(r'<a href="([^"]+)">(.*?)</a>', repl, h)
+
+
+# ---------------------------- словарь (glossary.md) ----------------------------
+GLOSSARY_FILE = "glossary.md"
+
+
+def load_glossary():
+    """Статьи словаря: группа, слово, расшифровка (первый абзац), варианты, тело."""
+    text = read(os.path.join(HERE, GLOSSARY_FILE))
+    text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    entries, group = [], ""
+    for block in re.split(r"^(?=##+ )", text, flags=re.M):
+        m = re.match(r"^(#+) (.+)\n", block)
+        if not m:
+            continue
+        level, title = len(m.group(1)), m.group(2).strip()
+        body = block[m.end():].strip()
+        if level == 2:
+            group = title
+            continue
+        if level != 3:
+            continue
+        variants = []
+        vm = re.search(r"^Варианты:\s*(.+)$", body, flags=re.M)
+        if vm:
+            variants = [v.strip() for v in vm.group(1).split(",") if v.strip()]
+            body = (body[:vm.start()] + body[vm.end():]).strip()
+        paras = re.split(r"\n\s*\n", body, maxsplit=1)
+        short = " ".join(paras[0].split())
+        rest = paras[1].strip() if len(paras) > 1 else ""
+        entries.append({"group": group, "term": title, "short": short, "variants": variants,
+                        "rest": rest, "abbr": "Сокращения" in group})
+    return entries
+
+
+def slug(term):
+    return "g-" + re.sub(r"[^0-9a-zа-яё]+", "-", term.lower()).strip("-")
+
+
+def term_pattern(entries):
+    """Одно регулярное выражение на все сокращения: длинные раньше коротких."""
+    keys = {}
+    for e in entries:
+        if e["abbr"]:
+            for k in [e["term"]] + e["variants"]:
+                keys[k] = e
+    order = sorted(keys, key=len, reverse=True)
+    alt = "|".join(re.escape(k) for k in order)
+    return re.compile(r"(?<![0-9A-Za-zА-Яа-яЁё_])(" + alt + r")(?![A-Za-zА-Яа-яЁё_])"), keys
+
+
+SKIP_TAGS = {"code", "pre", "a", "abbr", "h1", "h2", "h3", "h4", "summary", "script", "style"}
+
+
+def annotate(h, pat, keys, found=None):
+    """Обернуть сокращения в тексте (не в коде, ссылках, заголовках) в <abbr title=...>."""
+    out, stack = [], []
+    for part in re.split(r"(<[^>]+>)", h):
+        if part.startswith("<"):
+            m = re.match(r"<(/?)([a-zA-Z0-9]+)", part)
+            if m:
+                tag = m.group(2).lower()
+                if tag in SKIP_TAGS and not part.endswith("/>"):
+                    if m.group(1):
+                        if tag in stack:
+                            while stack and stack.pop() != tag:
+                                pass
+                    else:
+                        stack.append(tag)
+            out.append(part)
+            continue
+        if stack or not part:
+            out.append(part)
+            continue
+
+        def repl(mm):
+            e = keys[mm.group(1)]
+            if found is not None and e["term"] not in found:
+                found.append(e["term"])
+            return f'<abbr title="{html.escape(e["short"], quote=True)}">{mm.group(1)}</abbr>'
+        out.append(pat.sub(repl, part))
+    return "".join(out)
+
+
+def abbr_box(found, by_term):
+    if not found:
+        return ""
+    items = "".join(
+        f'<dt>{html.escape(t)}</dt><dd>{html.escape(by_term[t]["short"])}</dd>' for t in found)
+    names = ", ".join(html.escape(t) for t in found)
+    return (f'<details class="abbr-box"><summary>Сокращения в этом уроке: {names}</summary>'
+            f'<dl>{items}</dl><p class="abbr-more">Подробные объяснения — в '
+            f'<a href="#glossary">словаре терминов и сокращений</a>.</p></details>')
+
+
+def collapse_answers(h):
+    """Абзац «Ответы.» и всё после него до следующего заголовка — в свёрнутый блок."""
+    def repl(m):
+        inner = re.sub(r"^<p><strong>Ответы?\.</strong>\s*", "<p>", m.group(1))
+        return ('<details class="answers"><summary>Показать ответы — сначала ответьте сами'
+                '</summary>' + inner + '</details>')
+    return re.sub(r"(<p><strong>Ответы?\.</strong>.*?)(?=<h[23]|$)", repl, h, flags=re.S)
+
+
+def glossary_section(entries):
+    intro = read(os.path.join(HERE, GLOSSARY_FILE))
+    intro = re.sub(r"<!--.*?-->", "", intro, flags=re.S)
+    intro = intro.split("\n## ", 1)[0]
+    intro = re.sub(r"^# .+\n", "", intro, count=1)
+    parts = [md_to_html(intro),
+             '<p class="gl-tools"><input type="search" id="gl-find" placeholder="Найти слово…" '
+             'aria-label="Найти слово в словаре"> <button type="button" id="gl-open">Развернуть все</button> '
+             '<button type="button" id="gl-close">Свернуть все</button></p>']
+    group = None
+    for e in entries:
+        if e["group"] != group:
+            group = e["group"]
+            parts.append(f"<h3>{html.escape(group)}</h3>")
+        body = md_to_html(e["rest"]) if e["rest"] else ""
+        parts.append(f'<details class="term" id="{slug(e["term"])}"><summary><b>{html.escape(e["term"])}</b>'
+                     f' — {html.escape(e["short"])}</summary>{body}</details>')
+    return {"id": "glossary", "kind": "ref", "num": 0, "title": "Словарь терминов и сокращений",
+            "part": "Начало", "html": "".join(parts)}
 
 
 def split_part(fname, part_title):
@@ -147,6 +270,15 @@ def main():
         sec = whole(os.path.join("..", f), sid, title, "Материалы", posixpath.dirname(f))
         sec["html"] = note + sec["html"]
         sections.append(sec)
+    entries = load_glossary()
+    by_term = {e["term"]: e for e in entries}
+    pat, keys = term_pattern(entries)
+    for sec in sections:
+        found = []
+        sec["html"] = annotate(collapse_answers(sec["html"]), pat, keys, found)
+        if sec["kind"] in ("lesson", "project"):
+            sec["html"] = abbr_box(found, by_term) + sec["html"]
+    sections.insert(1, glossary_section(entries))
     meta = [{k: s[k] for k in ("id", "kind", "num", "title", "part")} for s in sections]
     arts = "\n".join(
         f'<article id="{s["id"]}" class="sec" data-kind="{s["kind"]}">'
