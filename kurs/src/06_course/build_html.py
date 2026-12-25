@@ -38,16 +38,16 @@ PARTS = [
 ]
 # материалы базы знаний, на которые ссылаются уроки: встраиваются в страницу
 MATERIALS = [
-    ("05_review/CHECKLIST.md", "m-checklist", "Чек-лист ревью разводки"),
+    ("05_review/CHECKLIST.md", "m-checklist", "Контрольный список ревью разводки"),
     ("05_review/README.md", "m-review", "Проверка, когда проверяющий не эксперт"),
-    ("05_review/REVIEWER_PROMPT.md", "m-reviewer", "Промпт независимого ревьюера"),
+    ("05_review/REVIEWER_PROMPT.md", "m-reviewer", "Промпт независимого ИИ-проверяющего"),
     ("01_methodology/01_placement.md", "m-placement", "Методика: расстановка"),
     ("01_methodology/02_power_and_ground.md", "m-power", "Методика: питание и земля"),
     ("01_methodology/03_signal_routing.md", "m-signal", "Методика: сигнальные цепи"),
-    ("01_methodology/04_rules_dfm.md", "m-rules", "Методика: правила и DFM"),
+    ("01_methodology/04_rules_dfm.md", "m-rules", "Методика: правила и технологичность"),
     ("02_sources_and_courses.md", "m-sources", "Источники базы знаний"),
     ("04_prompt/constraint_spec.template.yaml", "m-spec", "Шаблон спецификации платы (constraint_spec.yaml)"),
-    ("04_prompt/PCB_AUTOLAYOUT_PROMPT.md", "m-prompt", "Промпт ИИ-разводки с «воротами»"),
+    ("04_prompt/PCB_AUTOLAYOUT_PROMPT.md", "m-prompt", "Промпт ИИ-разводки с контрольными этапами"),
 ]
 ANCHORS = {"06_course/part0_start.md": "lesson-0-1", "06_course/part4_kicad.md": "lesson-21", "06_course/part5_fab.md": "lesson-33", "06_course/part1_basics.md": "lesson-1", "06_course/part2_engineering.md": "lesson-9",
            "06_course/part3_advanced.md": "lesson-15", "06_course/cheatsheet.md": "cheatsheet",
@@ -301,10 +301,13 @@ def main():
                  whole("sources_diff.md", "sources-diff", "Где источники расходятся"),
                  whole("sources.md", "sources", "Источники"),
                  whole("COVERAGE.md", "coverage", "Полнота курса")]
-    note = ('<p class="note"><em>Материал — рабочая методика, на которой построен курс. Примеры в нём '
-            'взяты из проекта автора (магнитофон: силовая плата BRD-DRV, аудиоплата BRD-AUDIO и др.), '
-            'а инструменты с пометкой «форк» — доработанный MCP-сервер автора; в открытом '
-            'KiCAD-MCP-Server их нет. Переносите методику, а не числа.</em></p>')
+    note = ('<p class="note"><em>Справочный материал для тех, кто уже прошёл уроки 9–19: рабочая '
+            'методика, по которой составлен курс. Примеры взяты из реального проекта автора — плат '
+            'магнитофона «Олимп-005С» (силовая плата BRD-DRV с напряжением до 130 В, плата управления '
+            'BRD-CTRL, звуковая плата BRD-AUDIO). Проверки check_layout_constraints и measure_loop_area '
+            'есть только в доработанной автором версии MCP-сервера KiCad (программы, через которую '
+            'ИИ-помощник работает с платой); в общедоступной версии их нет. Переносите в свои платы '
+            'порядок работы и правила, а не числа.</em></p>')
     for f, sid, title in MATERIALS:
         sec = whole(os.path.join("..", f), sid, title, "Материалы", posixpath.dirname(f))
         sec["html"] = note + sec["html"]

@@ -659,7 +659,8 @@ def buck5v(folder, variant="ok"):
                  "Отверстия у края", "Маска между выводами", "Полярность конденсаторов"]
         (folder / "REVIEW_2026-11-30.md").write_text(
             "# Ревью buck5v\n\n| Пункт | Итог | Что сделано |\n| :--- | :---: | :--- |\n" +
-            "".join(f"| {t} | ✓ | — |\n" for t in items), encoding="utf-8")
+            # отметки чередуются: ✓/✗ из урока 19 и похожие ✔/✘, которые часто вставляют из других текстов
+            "".join(f"| {t} | {'✓✔✗✘?'[i % 5]} | — |\n" for i, t in enumerate(items)), encoding="utf-8")
     else:
         make_pro(folder, name)
     return folder / f"{name}.kicad_pcb"

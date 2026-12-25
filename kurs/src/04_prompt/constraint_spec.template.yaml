@@ -1,43 +1,44 @@
-# constraint_spec — машиночитаемые ограничения разводки платы
-# Шаблон к pcb_rules/04_prompt/PCB_AUTOLAYOUT_PROMPT.md, версия 1.0 (2026-11-23).
-# Единицы: мм, В, А, °C. Шаблоны имён — glob (* и ?), как в net-классах KiCad.
-# Что неизвестно — оставить null: агент обязан спросить, а не подставить.
+# constraint_spec — ограничения разводки платы в виде, понятном программе
+# Шаблон к промпту ИИ-разводки (PCB_AUTOLAYOUT_PROMPT.md), версия 1.0 от 23.11.2026.
+# Единицы: мм, В, А, °C. Шаблоны имён цепей — с подстановочными знаками * и ?, как в классах цепей KiCad.
+# Неизвестное значение оставьте null: ИИ-помощник обязан спросить о нём, а не подставить своё.
+# Названия полей (слева от двоеточия) не меняйте: их читает программа проверки check_layout_constraints.
 
 board:
   name: BRD-XXX
-  layers: 2                      # 2 | 4
-  copper_um: 35                  # толщина меди внешних слоёв
+  layers: 2                      # 2 или 4
+  copper_um: 35                  # толщина меди наружных слоёв, мкм
   thickness_mm: 1.6
-  outline_mm: [null, null]       # [ширина, высота]; или "из Edge.Cuts"
+  outline_mm: [null, null]       # [ширина, высота] или "из Edge.Cuts" (по контуру на плате)
   mounting_holes: "4×M3 по углам, отступ 4 мм"
-  keepouts: []                   # [{name, rect:[x1,y1,x2,y2], what: [tracks|vias|footprints|copper]}]
-  height_limits: []              # [{rect, max_mm}]
-  manufacturer: JLCPCB_standard  # задаёт минимумы DFM
-  layout_spec_doc: null          # hardware/<BRD>_LAYOUT.md, если есть
+  keepouts: []                   # запретные зоны: [{name, rect:[x1,y1,x2,y2], what: [tracks|vias|footprints|copper]}]
+  height_limits: []              # ограничения по высоте деталей: [{rect, max_mm}]
+  manufacturer: JLCPCB_standard  # завод; от него зависят технологические минимумы
+  layout_spec_doc: null          # путь к ТЗ на разводку платы, если оно есть
 
-dfm:                             # минимумы, ниже которых нельзя ни при каких условиях
+dfm:                             # технологические минимумы, нарушать которые нельзя ни при каких условиях
   min_track: 0.2
   min_clearance: 0.2
   via: {drill: 0.3, pad: 0.6}
   copper_to_edge: 0.5
 
-net_classes:                     # порядок = приоритет трассировки (выше — раньше)
+net_classes:                     # порядок классов = порядок трассировки (выше — раньше)
   - name: HV
-    patterns: []                 # ['VBUS_*', 'AC_*', 'SW_*']
-    voltage_max: null            # В — для проверки зазора по IPC-2221/IEC 60664
+    patterns: []                 # например ['VBUS_*', 'AC_*', 'SW_*']
+    voltage_max: null            # В — для проверки зазора по IPC-2221 и IEC 60664-1
     current_max: null            # А — для проверки ширины по IPC-2152
     track: null
-    clearance: null              # к ЧУЖИМ классам; внутри класса — clearance_same
+    clearance: null              # зазор до цепей ДРУГИХ классов; внутри класса — clearance_same
     clearance_same: null
     via: {drill: null, pad: null}
-    route: manual                # manual | auto | pour (полигон)
+    route: manual                # manual — вручную | auto — автотрассировщиком | pour — полигоном
   - name: POWER
     patterns: []
     current_max: null
     track: null
     clearance: null
     route: manual
-  - name: SENSITIVE              # измерения, тахо, VREF, аудио
+  - name: SENSITIVE              # измерения, датчики, опорные напряжения, звук
     patterns: []
     track: 0.25
     clearance: 0.25
@@ -49,44 +50,44 @@ net_classes:                     # порядок = приоритет трас�
     route: auto
 
 autorouter:
-  engine: freerouting            # freerouting | none
+  engine: freerouting            # freerouting или none (без автотрассировки)
   min_version: "2.3"
-  ignore_net_classes: [HV, POWER, SENSITIVE]   # всё, что route != auto, + земли
+  ignore_net_classes: [HV, POWER, SENSITIVE]   # всё, что разводится не автоматически, и земли
   ignore_nets: [GND]
   max_passes: 30
   timeout_s: 900
   layer_preference: {F.Cu: horizontal, B.Cu: vertical}
-  b_cu_policy: "только короткие перемычки поперёк, не резать GND"
+  b_cu_policy: "только короткие поперечные перемычки, землю не разрезать"
 
 grounds:
   planes:
     - net: GND
-      strategy: plane              # plane | star | plane+star
+      strategy: plane              # plane — сплошной слой | star — «звезда» | plane+star — оба
       layer: B.Cu
-      star_point: null             # реф. вывода, где сходятся возвраты (для star)
-      stitching_pitch_mm: 8
-  # точки соединения доменов: [{nets:[AGND, PGND], at: "U5.pin3", via: "0R R12"}]
+      star_point: null             # вывод детали, где сходятся обратные токи (для star)
+      stitching_pitch_mm: 8        # шаг сшивки полигонов переходными отверстиями
+  # точки соединения разных земель: [{nets:[AGND, PGND], at: "U5.pin3", via: "0R R12"}]
   domain_ties: []
 
-domains:                         # для расстановки: кто от кого подальше
-  noisy:  []                     # кластеры/рефы: полумосты, SW, импульсные источники
-  quiet:  []                     # АЦП, тахо, аудио, опорные
-  keep_apart_mm: 10              # мин. расстояние между границами noisy и quiet
+domains:                         # для расстановки: какие части держать подальше друг от друга
+  noisy:  []                     # шумные группы или детали: полумосты, узлы SW, импульсные источники
+  quiet:  []                     # тихие: АЦП, датчики, звук, источники опорного напряжения
+  keep_apart_mm: 10              # наименьшее расстояние между границами шумной и тихой зон
 
-clusters:                        # если пусто — по листам схемы
+clusters:                        # группы деталей; если пусто — группы берутся по листам схемы
   # - name: HB_RL_MAIN
   #   refs: [Qh1, Ql1, UD1, Chf1, Cbs1, Dbs1, Csn1, Rgh1, Rgl1]
-  #   anchor: Qh1                # критическая деталь, от неё расставляется остальное
+  #   anchor: Qh1                # главная деталь группы, от неё расставляют остальные
   #   domain: noisy
   []
 
-anchors:                         # фиксированные места; агент блокирует их
+anchors:                         # детали с заданным местом; ИИ-помощник закрепляет (блокирует) их
   # - {refs: [J_PWR], edge: left, order: top_to_bottom}
-  # - {refs: [Qh1, Ql1, ...], edge: bottom, line: true, pitch_mm: 7.5, note: "подошвой к радиатору"}
+  # - {refs: [Qh1, Ql1, ...], edge: bottom, line: true, pitch_mm: 7.5, note: "подложкой к радиатору"}
   # - {ref: J1, at: [10.0, 5.0], rot: 90}
   []
 
-hot_loops:                       # горячие петли: площадь — ключевая метрика
+hot_loops:                       # горячие петли: их площадь — главная мера качества
   # - name: HB1
   #   refs: [Chf1, Qh1, Ql1]     # многоугольник по площадкам этих деталей
   #   nets: [VBUS_RL, SW_..., PGND]
@@ -94,37 +95,37 @@ hot_loops:                       # горячие петли: площадь —
   #   same_layer: true
   []
 
-gate_loops:
+gate_loops:                      # петли затворов: драйвер — ключ
   # - {driver: UD1, switch: Qh1, max_len_mm: 20}
   []
 
-kelvin:
+kelvin:                          # шунты с подключением по схеме Кельвина
   # - {shunt: Rsh1, amp: UI1, nets: [ISEN_P, ISEN_N], max_dist_mm: 15, max_len_diff_mm: 2}
   []
 
-decoupling:
+decoupling:                      # развязывающие конденсаторы
   default_max_dist_mm: 3
-  items: []                      # [{cap: C12, ic: U3, pin: 7}] — если автоопределение ненадёжно
+  items: []                      # [{cap: C12, ic: U3, pin: 7}] — если автоматически не определить, к чему относится конденсатор
 
-sensitive_nets:
+sensitive_nets:                  # чувствительные цепи
   # - {net: TACHO_GDS, max_len_mm: 60, guard: GND, no_parallel_with: [SW_*, GH_*, GL_*]}
   []
 
-diff_pairs: []                   # [{p: USB_DP, n: USB_DN, z_diff: 90, max_skew_mm: 0.5}]
+diff_pairs: []                   # дифференциальные пары: [{p: USB_DP, n: USB_DN, z_diff: 90, max_skew_mm: 0.5}]
 
-thermal:
+thermal:                         # детали, которые греются
   # - {refs: [Q_*], min_copper_mm2: 600, thermal_vias: true, keep_from: [CB_*], dist_mm: 10}
   []
 
-test_points:
-  required_for: []               # цепи, на которых обязателен TP
-  gnd_probe_max_mm: 10
+test_points:                     # контрольные точки
+  required_for: []               # цепи, на которых контрольная точка обязательна
+  gnd_probe_max_mm: 10           # наибольшее расстояние до точки земли для щупа
   footprint: "TestPoint_Keystone_5000-5004_Miniature"
 
 silkscreen:
-  warnings: []                   # [{zone: HV, text: "⚡130 В — разряд ≥70 с"}]
+  warnings: []                   # надписи-предупреждения: [{zone: HV, text: "⚡130 В — разряд ≥70 с"}]
 
-metrics_thresholds:              # пороги ворот этапов 2/3/5
+metrics_thresholds:              # допустимые значения для контрольных этапов 2, 3 и 5
   drc_errors: 0
   unconnected: 0
   courtyard_overlaps: 0
@@ -132,6 +133,6 @@ metrics_thresholds:              # пороги ворот этапов 2/3/5
   return_path_violations: 0
   tp_coverage_pct: 100
 
-stop_and_ask:                    # дополнительные поводы остановиться (к общему списку промпта)
-  - "любое изменение net-классов или зазоров"
-  - "плата содержит ручные дорожки"
+stop_and_ask:                    # дополнительные поводы остановиться и спросить (к общему списку промпта)
+  - "любое изменение классов цепей или зазоров"
+  - "на плате есть дорожки, проведённые вручную"

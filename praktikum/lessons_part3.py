@@ -443,7 +443,8 @@ def l19_review(prj):
     if not files:
         return False, "нет файла REVIEW_<дата>.md в папке проекта"
     text = files[0].read_text(encoding="utf-8", errors="replace")
-    marks = [ln for ln in text.splitlines() if re.search(r"[✓✗?]|\[[xX ]\]", ln)]
+    # отметки ✓/✗/? (принимаются и похожие символы ✔/✘) или флажки [x]/[ ]
+    marks = [ln for ln in text.splitlines() if re.search(r"[✓✔✗✘?]|\[[xX ]\]", ln)]
     if len(marks) < 10:
         return False, f"{files[0].name}: отмеченных пунктов {len(marks)} (пройдите весь контрольный список)"
     return True, f"{files[0].name}: отмеченных пунктов {len(marks)}"
