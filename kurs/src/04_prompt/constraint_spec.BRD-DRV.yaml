@@ -1,0 +1,150 @@
+# constraint_spec для BRD-DRV — ПРИМЕР заполнения шаблона.
+# Источник требований: hardware/BRD-DRV_LAYOUT.md (§1–§9) + нетлист hardware/sch/BRD-DRV.net
+# (имена цепей и рефы сверены 2026-11-23). Перед использованием проверить по текущему нетлисту.
+# Помечено «ВОПРОС» — данных в ТЗ нет, агент обязан спросить.
+
+board:
+  name: BRD-DRV
+  layers: 2
+  copper_um: 35
+  thickness_mm: 1.6
+  outline_mm: null               # ВОПРОС: контур по стальному отсеку ЛПМ
+  mounting_holes: "4×M3 по углам; крепёж радиатора — на PGND в одной точке (§2)"
+  keepouts: []
+  height_limits: []              # ВОПРОС: высота банков CB_* под крышку отсека
+  manufacturer: JLCPCB_standard
+  layout_spec_doc: hardware/BRD-DRV_LAYOUT.md
+
+dfm: {min_track: 0.2, min_clearance: 0.2, via: {drill: 0.3, pad: 0.6}, copper_to_edge: 0.5}
+
+net_classes:
+  - name: HV
+    # ВНИМАНИЕ: верхние затворы (GH_*, GDRVH_*) и бутстреп (VB*) «плавают» на потенциале SW
+    # (до 130 В относительно PGND) — им нужен ВВ-зазор к НВ-цепям, хотя шаблоны gen_pcb.py их
+    # в HV не включают. Внутри своего полумоста (VB↔SW↔GH) зазор обычный.
+    patterns: ['VBUS_*', 'AC_*', 'SW_*', 'VB?', 'VB?b', 'VB_*', 'GH_*', 'GDRVH_*', 'HVLED_*']
+    voltage_max: 130
+    current_max: 1.6
+    track: 1.5                   # §1, §8 (силовые; для GH_/GDRVH_ можно 0.4 — см. HV_GATE)
+    clearance: 2.5               # §1: HV↔HV и HV↔LV ≥ 2.5 мм  (сейчас в .kicad_pro 1.0 — расхождение!)
+    clearance_same: 0.5          # ВОПРОС: внутри одного полумоста (SW↔VB↔GH)
+    via: {drill: 0.8, pad: 1.6}
+    route: manual
+  - name: MV_EMAG                # шина магнитов ≈46 В, стоки до 90 В (выброс тормоза), §1
+    patterns: ['P45V_EMAG', 'DRAIN_*', 'CLAMP_BRAKE']
+    voltage_max: 90
+    current_max: 0.3
+    track: 0.8                   # §8
+    clearance: 1.0               # ВОПРОС: в ТЗ не задано; IPC-2221 B2 для 51–100 В = 0.6 мм
+    route: manual
+  - name: POWER
+    patterns: ['PGND', 'VDRV', 'P3V3', 'DGND']
+    current_max: 1.5
+    track: 1.5                   # PGND силовые ≥1.5 мм / полигон; VDRV 0.5 (§8)
+    clearance: 0.3
+    route: pour                  # PGND — полигон B.Cu + звезда
+  - name: GATE
+    patterns: ['GL_*', 'GDRVL_*', 'GATE_*', 'PWM*']
+    track: 0.4
+    clearance: 0.25
+    route: manual
+  - name: SENSITIVE
+    patterns: ['TACHO_GDS', 'ISEN_*', 'ISENSE_*', 'ISHUNT', 'VREF*', 'IREF_*', 'OC_*', 'COMP_*']
+    track: 0.25
+    clearance: 0.25
+    max_vias: 0                  # для Кельвина и тахо; для ISEN_* к разъёму — допускается 1
+    route: manual
+  - name: Default
+    track: 0.25
+    clearance: 0.2
+    route: auto                  # DRV_EN, служебные
+
+autorouter:
+  engine: freerouting
+  min_version: "2.3"
+  ignore_net_classes: [HV, MV_EMAG, POWER, GATE, SENSITIVE]
+  max_passes: 30
+  timeout_s: 900
+  b_cu_policy: "B.Cu — PGND-полигон; авто-дорожки на B.Cu только короткие перемычки"
+
+grounds:
+  planes:
+    - net: PGND
+      strategy: plane+star
+      layer: B.Cu
+      star_point: "минус банков CB_* (§3)"
+      stitching_pitch_mm: 8
+  domain_ties: []                # AGND на плате нет (§3); DGND — ВОПРОС: где соединяется с PGND
+
+domains:
+  noisy: [HB_*, CAP_HB_*]        # 60-кГц зона — в одном углу (§7)
+  quiet: [ISEN_*, TACHO]         # «тихая» сторона: INA181, J_ISEN, J_TACHO_CAP
+  keep_apart_mm: 15
+
+clusters:
+  # Полумосты основных/вспомогательных обмоток ДП-3 (рефы 1..4 и 1b..4b) и ДМ-5 (A/An/B/Bn).
+  - {name: HB_1,  refs: [Qh1, Ql1, UD1, Chf1, Cbs1, Dbs1, Csn1, Rgh1, Rgl1], anchor: Qh1, domain: noisy}
+  - {name: HB_1b, refs: [Qh1b, Ql1b, UD1b, Chf1b, Cbs1b, Dbs1b, Csn1b, Rgh1b, Rgl1b], anchor: Qh1b, domain: noisy}
+  # ... аналогично HB_2..HB_4b и CAP_HB_A/An/B/Bn (QhA_CAP, QlA_CAP, UDA_CAP, ChfA_CAP, ...)
+  - {name: ISEN_RLM, refs: [U1_RLM, U2_RLM, U3_RLM, Rrefa_RLM, Rrefb_RLM, Cb_RLM, Cf_RLM, Rb_RLM, Rf_RLM, 'TP*_RLM'], domain: quiet}
+  # ... ISEN_RLA, ISEN_RRM, ISEN_RRA, ISEN_CAP
+  - {name: EMAG_BRAKE, refs: [U_BRAKE, Q_BRAKE, Rsh_BRAKE, Rc_BRAKE, Cc_BRAKE, Rgs_BRAKE, Rpd_BRAKE, Dfw_BRAKE, Dtvs_BRAKE], anchor: Q_BRAKE}
+  # ... EMAG_LIFT, EMAG_PINCH
+  - {name: RECT, refs: ['CB_*', 'Rbl_*', 'RT_*', 'RL_*', 'DL_*', 'F_*', 'BR_*'], domain: noisy}
+
+anchors:
+  - {refs: ['J_AC_*'], edge: top, note: "клеммники от трансформатора (§2)"}
+  - {refs: ['Qh*', 'Ql*'], edge: bottom, line: true, note: "TO-220F подошвой наружу → общий уголок-радиатор (§2)"}
+  - {refs: [J_WIND, J_MOT_CAP, J_OUT], edge: perimeter, note: "обмотки/магниты — к механике"}
+  - {refs: [J_PWM, J_ISEN, J_PWM_CAP, J_ISEN_CAP, J_TACHO_CAP, J_EN, J_SD_CAP], edge: right, note: "к CTRL, тихая сторона"}
+
+hot_loops:                       # §4: петля CB(+)→Qh→SW…/CB(−)→шунт→Ql; Chf — поверх пары ключей
+  - {name: HB_1, refs: [Chf1, Qh1, Ql1], max_area_mm2: 150, same_layer: true}   # ВОПРОС: порог площади
+  # ... по каждому полумосту
+
+gate_loops:
+  - {driver: UD1, switch: Qh1, max_len_mm: 20}   # §5, аналогично для всех
+  - {driver: UD1, switch: Ql1, max_len_mm: 20}
+
+kelvin:                          # §3: INA181 (U1_*) ≤15 мм от своего шунта
+  # Rsh1 — шунт левого основного моста (UD1 = «лев.осн.») → U1_RLM.
+  # Соответствие Rsh2..Rsh4 ↔ RLA/RRM/RRA — ВОПРОС: проверить по цепям ISEN_RAW_* в нетлисте.
+  # (UI1..UI4, UIA_CAP — инверторы 74LVC1G04, НЕ усилители тока.)
+  - {shunt: Rsh1, amp: U1_RLM, max_dist_mm: 15, max_len_diff_mm: 2}
+  - {shunt: Rsh2, amp: U1_RLA, max_dist_mm: 15, max_len_diff_mm: 2}
+  - {shunt: Rsh3, amp: U1_RRM, max_dist_mm: 15, max_len_diff_mm: 2}
+  - {shunt: Rsh4, amp: U1_RRA, max_dist_mm: 15, max_len_diff_mm: 2}
+  - {shunt: Rsh_CAP, amp: U1_CAP, max_dist_mm: 15, max_len_diff_mm: 2}
+  - {shunt: Rsh_BRAKE, amp: U_BRAKE, max_dist_mm: 10}   # §6: ОУ магнита у шунта 4R7
+
+decoupling: {default_max_dist_mm: 3, items: []}
+
+sensitive_nets:
+  - {net: TACHO_GDS, max_len_mm: 60, guard: PGND, no_parallel_with: ['SW_*', 'GH_*', 'GL_*', 'GDRV*'], note: "угол платы напротив полумостов (§7)"}
+  - {net: 'ISEN_*', no_parallel_with: ['SW_*', 'GH_*']}
+  - {net: OC_TRIP, no_parallel_with: ['SW_*']}
+
+thermal:
+  - {refs: ['Q_BRAKE', 'Q_LIFT', 'Q_PINCH'], min_copper_mm2: 600, keep_apart_mm: 15, note: "DPAK ≥6 см² на канал (§6)"}
+  - {refs: ['Qh*', 'Ql*'], note: "на радиатор; не рядом с CB_*"}
+
+test_points:
+  required_for: ['ISEN_RAW_*', 'ISEN_OC_*', 'VREF_HALF_*', 'OC_TRIP', 'VDRV', 'P45V_EMAG', 'SW_*']
+  gnd_probe_max_mm: 10
+  note: "§3b: по 6 TP на канал тока (TPadc/csa/g/oc/ref/sh уже в нетлисте); SW_* — ВВ-TP с зазором 2.5 мм"
+
+silkscreen:
+  warnings: [{zone: HV, text: "⚡130 В — разряд ≥70 с"}]
+
+metrics_thresholds:
+  drc_errors: 0
+  unconnected: 0
+  courtyard_overlaps: 0
+  vias_in_sensitive: 0
+  return_path_violations: 0
+  tp_coverage_pct: 100
+
+stop_and_ask:
+  - "любое изменение net-классов или зазоров"
+  - "любая деталь, которой нет в нетлисте, — только через схему (SKiDL), не на плате"
+  # «Открытые мелочи» ТЗ §9 (Chf*, Rgh*/Rgl*, HVLED_*) в нетлисте уже есть — расставлять по §4–§5.

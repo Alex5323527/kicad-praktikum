@@ -1,7 +1,7 @@
 ﻿# Архив «всё в одном» (курс + практикум) для передачи ученику или на другой компьютер.
 # Номер версии и в имени архива, и в имени папки — копии не перепутать. VERSION поднимать при каждой выдаче.
 $Core = Split-Path $PSScriptRoot
-& (Join-Path $PSScriptRoot "sync_kurs.ps1")
+& (Join-Path $PSScriptRoot "build_kurs.ps1")   # курс из исходников kurs\src
 $dirty = git -C $Core status --porcelain -- kurs
 if ($dirty) { Write-Warning "Курс в kurs\ изменён и не закоммичен — в архив попадёт новая версия, в GitHub — старая." }
 if (-not (Test-Path (Join-Path $Core "kurs\Курс KiCad 10.html"))) { throw "Нет kurs\Курс KiCad 10.html — архив без курса не собираю." }

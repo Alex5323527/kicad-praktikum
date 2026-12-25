@@ -1,0 +1,1764 @@
+{
+"getting_started_in_kicad": [
+[
+2,
+"Introduction to KiCad 10.0"
+],
+[
+3,
+"Downloading and installing KiCad"
+],
+[
+3,
+"Support"
+],
+[
+2,
+"Basic concepts and workflow"
+],
+[
+3,
+"PCB design workflow"
+],
+[
+2,
+"First time setup"
+],
+[
+2,
+"Tutorial Part 1: Project"
+],
+[
+2,
+"Tutorial part 2: schematic"
+],
+[
+3,
+"Schematic editor basics"
+],
+[
+3,
+"Schematic sheet setup"
+],
+[
+3,
+"Adding symbols to the schematic"
+],
+[
+3,
+"Selecting and moving objects"
+],
+[
+3,
+"Wiring the schematic"
+],
+[
+3,
+"Annotation, symbol properties, and footprints"
+],
+[
+3,
+"Electrical rules check"
+],
+[
+3,
+"Bill of materials"
+],
+[
+2,
+"Tutorial part 3: circuit board"
+],
+[
+3,
+"PCB editor basics"
+],
+[
+3,
+"Board setup and stackup"
+],
+[
+3,
+"Importing changes from schematic"
+],
+[
+3,
+"Drawing a board outline"
+],
+[
+3,
+"Placing footprints"
+],
+[
+3,
+"Routing tracks"
+],
+[
+3,
+"Placing copper zones"
+],
+[
+3,
+"Design rule checking"
+],
+[
+3,
+"3D viewer"
+],
+[
+3,
+"Fabrication outputs"
+],
+[
+2,
+"Tutorial part 4: custom symbols and footprints"
+],
+[
+3,
+"Library and library table basics"
+],
+[
+3,
+"Creating new global or project libraries"
+],
+[
+3,
+"Creating new symbols"
+],
+[
+3,
+"Creating new footprints"
+],
+[
+3,
+"Linking symbols, footprints, and 3D models"
+],
+[
+2,
+"Where to go from here"
+],
+[
+3,
+"More learning resources"
+],
+[
+3,
+"Help improve KiCad"
+]
+],
+"introduction": [
+[
+2,
+"Welcome"
+],
+[
+2,
+"Installing and Upgrading KiCad"
+],
+[
+3,
+"Migrating from Previous Versions"
+],
+[
+2,
+"KiCad Workflow"
+],
+[
+3,
+"Basic Terminology"
+],
+[
+3,
+"KiCad Components"
+],
+[
+3,
+"User Interface"
+],
+[
+2,
+"Further Reading"
+]
+],
+"kicad": [
+[
+2,
+"Introduction"
+],
+[
+3,
+"System Requirements"
+],
+[
+2,
+"Installing and Upgrading KiCad"
+],
+[
+3,
+"First time setup"
+],
+[
+3,
+"Migrating design files from previous versions"
+],
+[
+2,
+"Using the KiCad project manager"
+],
+[
+3,
+"Standalone mode"
+],
+[
+3,
+"Creating a new project"
+],
+[
+3,
+"Importing a project from another EDA tool"
+],
+[
+3,
+"Project backups and autosave"
+],
+[
+3,
+"Saving and loading project archives"
+],
+[
+3,
+"Git integration"
+],
+[
+2,
+"KiCad files and folders"
+],
+[
+3,
+"Project files"
+],
+[
+3,
+"Schematic editor files and folders"
+],
+[
+3,
+"Board editor files and folders"
+],
+[
+3,
+"Common files"
+],
+[
+3,
+"Fabrication and documentation files"
+],
+[
+3,
+"Storing and sending KiCad files"
+],
+[
+2,
+"Paths and libraries configuration"
+],
+[
+3,
+"KiCad path variables"
+],
+[
+3,
+"Advanced environment variables"
+],
+[
+3,
+"Libraries configuration"
+],
+[
+2,
+"Jobsets"
+],
+[
+3,
+"Defining jobs"
+],
+[
+3,
+"Defining jobset destinations"
+],
+[
+3,
+"Available job types"
+],
+[
+2,
+"Project templates"
+],
+[
+3,
+"Using templates"
+],
+[
+3,
+"Template locations"
+],
+[
+3,
+"Template contents"
+],
+[
+3,
+"Creating new templates"
+],
+[
+2,
+"Plugin and Content Manager"
+],
+[
+3,
+"Browsing packages"
+],
+[
+3,
+"Installing packages"
+],
+[
+3,
+"Managing repositories"
+],
+[
+3,
+"Creating packages and repositories"
+],
+[
+2,
+"KiCad preferences"
+],
+[
+3,
+"Common preferences"
+],
+[
+3,
+"Mouse and touchpad preferences"
+],
+[
+3,
+"SpaceMouse preferences"
+],
+[
+3,
+"Hotkey preferences"
+],
+[
+3,
+"Version control preferences"
+],
+[
+3,
+"Data collection preferences"
+],
+[
+3,
+"Packages and updates preferences"
+],
+[
+3,
+"Plugins preferences"
+],
+[
+3,
+"Maintenance preferences"
+],
+[
+2,
+"Actions reference"
+],
+[
+3,
+"KiCad Project Manager"
+]
+],
+"eeschema": [
+[
+2,
+"Introduction to the KiCad Schematic Editor"
+],
+[
+3,
+"The Schematic Editor User Interface"
+],
+[
+3,
+"Navigating the editing canvas"
+],
+[
+3,
+"Hotkeys"
+],
+[
+3,
+"Selection and the selection filter"
+],
+[
+3,
+"Left toolbar display controls"
+],
+[
+2,
+"Schematic Creation and Editing"
+],
+[
+3,
+"Introduction"
+],
+[
+3,
+"Schematic editing operations"
+],
+[
+3,
+"Grids and snapping"
+],
+[
+3,
+"Editing object properties"
+],
+[
+3,
+"Working with symbols"
+],
+[
+3,
+"Reference designators and symbol annotation"
+],
+[
+3,
+"Electrical connections"
+],
+[
+3,
+"Wires"
+],
+[
+3,
+"Labels"
+],
+[
+3,
+"Buses"
+],
+[
+3,
+"Power symbols"
+],
+[
+3,
+"No-connection flags"
+],
+[
+3,
+"Net classes"
+],
+[
+3,
+"Component classes"
+],
+[
+3,
+"Rule areas"
+],
+[
+3,
+"Graphics and text"
+],
+[
+3,
+"Groups"
+],
+[
+3,
+"Aligning objects"
+],
+[
+3,
+"Schematic editing convenience functions"
+],
+[
+3,
+"Schematic Setup"
+],
+[
+3,
+"Opening legacy schematics"
+],
+[
+2,
+"Multiple sheets and hierarchical schematics"
+],
+[
+3,
+"Adding top-level sheets to a design"
+],
+[
+3,
+"Adding hierarchical subsheets to a design"
+],
+[
+3,
+"Navigating between sheets"
+],
+[
+3,
+"Electrical connections between sheets"
+],
+[
+3,
+"Multipage and hierarchical design examples"
+],
+[
+2,
+"Inspecting a schematic"
+],
+[
+3,
+"Find tool"
+],
+[
+3,
+"Search panel"
+],
+[
+3,
+"Net highlighting"
+],
+[
+3,
+"Net navigator"
+],
+[
+3,
+"Cross-probing from the PCB"
+],
+[
+3,
+"Electrical rules checking"
+],
+[
+2,
+"Assigning Footprints"
+],
+[
+3,
+"Assigning Footprints in Symbol Properties"
+],
+[
+3,
+"Assigning Footprints While Placing Symbols"
+],
+[
+3,
+"Assigning Footprints with the Footprint Assignment Tool"
+],
+[
+2,
+"Forward and back annotation"
+],
+[
+3,
+"Update PCB from Schematic (forward annotation)"
+],
+[
+3,
+"Update Schematic from PCB (back annotation)"
+],
+[
+2,
+"Generating Outputs"
+],
+[
+3,
+"Printing"
+],
+[
+3,
+"Plotting"
+],
+[
+3,
+"Generating a bill of materials"
+],
+[
+3,
+"Generating a Netlist"
+],
+[
+2,
+"Design variants"
+],
+[
+3,
+"Understanding design variants"
+],
+[
+3,
+"Types of variation"
+],
+[
+3,
+"Creating and managing variants"
+],
+[
+3,
+"Editing variant data"
+],
+[
+3,
+"Generating variant-aware outputs"
+],
+[
+3,
+"Command-line variant support"
+],
+[
+3,
+"Text variables"
+],
+[
+3,
+"Transferring variants to the PCB editor"
+],
+[
+2,
+"Symbols and Symbol Libraries"
+],
+[
+3,
+"Managing symbol libraries"
+],
+[
+3,
+"Browsing symbol libraries"
+],
+[
+2,
+"Creating and editing symbols"
+],
+[
+3,
+"Symbol Editor overview"
+],
+[
+3,
+"Browsing, modifying, and saving symbols"
+],
+[
+3,
+"Creating a new symbol library"
+],
+[
+3,
+"Creating a new symbol"
+],
+[
+3,
+"Editing symbol properties"
+],
+[
+3,
+"Symbol units and alternate body styles"
+],
+[
+3,
+"Symbol graphics"
+],
+[
+3,
+"Symbol pins"
+],
+[
+3,
+"Symbol fields"
+],
+[
+3,
+"Footprint filters"
+],
+[
+3,
+"Jumper pins"
+],
+[
+3,
+"Embedding files"
+],
+[
+3,
+"Creating power symbols"
+],
+[
+3,
+"Creating derived symbols"
+],
+[
+3,
+"Bulk editing symbol fields"
+],
+[
+3,
+"Checking symbols"
+],
+[
+3,
+"Importing symbols"
+],
+[
+2,
+"Importing schematics from other applications"
+],
+[
+3,
+"How to import a schematic"
+],
+[
+3,
+"Supported formats"
+],
+[
+3,
+"Format-specific notes"
+],
+[
+3,
+"After importing"
+],
+[
+2,
+"Design blocks"
+],
+[
+3,
+"Design block concepts"
+],
+[
+3,
+"The Design Blocks panel"
+],
+[
+3,
+"Creating and managing design blocks"
+],
+[
+3,
+"Using design blocks in a schematic"
+],
+[
+3,
+"Practical workflows"
+],
+[
+2,
+"Simulator"
+],
+[
+3,
+"Assigning models"
+],
+[
+3,
+"Value notation"
+],
+[
+3,
+"SPICE directives"
+],
+[
+3,
+"Running simulations"
+],
+[
+3,
+"Viewing simulation results"
+],
+[
+3,
+"Tuning components"
+],
+[
+3,
+"Saving simulation setups"
+],
+[
+3,
+"Exporting simulation results"
+],
+[
+3,
+"Troubleshooting simulations"
+],
+[
+3,
+"Helpful hints"
+],
+[
+2,
+"Advanced Topics"
+],
+[
+3,
+"Configuration and Customization"
+],
+[
+3,
+"Text variables"
+],
+[
+3,
+"Text expressions"
+],
+[
+3,
+"Database Libraries"
+],
+[
+3,
+"HTTP Libraries"
+],
+[
+3,
+"Custom Netlist and BOM Formats"
+],
+[
+2,
+"Actions reference"
+],
+[
+3,
+"Schematic Editor"
+],
+[
+3,
+"Common"
+]
+],
+"pcbnew": [
+[
+2,
+"Introduction to the KiCad PCB Editor"
+],
+[
+3,
+"The PCB Editor user interface"
+],
+[
+3,
+"Navigating the editing canvas"
+],
+[
+3,
+"Hotkeys"
+],
+[
+2,
+"Display and selection controls"
+],
+[
+3,
+"Board layers"
+],
+[
+3,
+"The appearance panel"
+],
+[
+3,
+"Selection and the selection filter"
+],
+[
+3,
+"Net highlighting"
+],
+[
+3,
+"Cross-probing from the schematic"
+],
+[
+3,
+"Left toolbar display controls"
+],
+[
+2,
+"Creating a PCB"
+],
+[
+3,
+"Basic PCB concepts"
+],
+[
+3,
+"Capabilities"
+],
+[
+3,
+"Starting from a schematic"
+],
+[
+3,
+"Starting from scratch"
+],
+[
+2,
+"Board setup"
+],
+[
+3,
+"Configuring board stackup and physical parameters"
+],
+[
+3,
+"Configuring text and graphics"
+],
+[
+3,
+"Configuring design rules"
+],
+[
+3,
+"Embedding files"
+],
+[
+3,
+"Importing settings"
+],
+[
+2,
+"Editing a board"
+],
+[
+3,
+"Placement and drawing operations"
+],
+[
+3,
+"Grids and snapping"
+],
+[
+3,
+"Editing object properties"
+],
+[
+3,
+"Board outlines (Edge Cuts)"
+],
+[
+3,
+"Working with footprints"
+],
+[
+3,
+"Working with pads"
+],
+[
+3,
+"Working with zones"
+],
+[
+3,
+"Routing tracks and vias"
+],
+[
+3,
+"Routing differential pairs"
+],
+[
+3,
+"Length tuning"
+],
+[
+3,
+"Teardrops"
+],
+[
+3,
+"Backdrills and hole post-machining (counterbores/countersinks)"
+],
+[
+3,
+"Graphics and text"
+],
+[
+3,
+"Rule areas (keepouts)"
+],
+[
+3,
+"Locking"
+],
+[
+3,
+"Groups"
+],
+[
+3,
+"Aligning objects"
+],
+[
+3,
+"Distributing objects"
+],
+[
+3,
+"Arrays"
+],
+[
+3,
+"Using reference images"
+],
+[
+3,
+"Pin and gate swapping"
+],
+[
+2,
+"Forward and back annotation"
+],
+[
+3,
+"Update PCB From Schematic (forward annotation)"
+],
+[
+3,
+"Update Schematic from PCB (back annotation)"
+],
+[
+3,
+"Geographical re-annotation"
+],
+[
+2,
+"Inspecting a board"
+],
+[
+3,
+"Design rules checking"
+],
+[
+3,
+"Board Statistics"
+],
+[
+3,
+"Measurement tool"
+],
+[
+3,
+"Find tool"
+],
+[
+3,
+"Search panel"
+],
+[
+3,
+"3D Viewer"
+],
+[
+3,
+"Net inspector"
+],
+[
+2,
+"Importing boards from other EDA tools"
+],
+[
+3,
+"Supported import formats"
+],
+[
+3,
+"How to import a board"
+],
+[
+3,
+"Layer mapping"
+],
+[
+3,
+"Post-import cleanup"
+],
+[
+3,
+"Format-specific notes"
+],
+[
+3,
+"Importing Specctra session files"
+],
+[
+2,
+"Generating outputs"
+],
+[
+3,
+"Plotting (Gerber / PostScript / SVG / DXF / PDF)"
+],
+[
+3,
+"Drill files"
+],
+[
+3,
+"IPC-2581"
+],
+[
+3,
+"ODB++"
+],
+[
+3,
+"Component placement (position) files"
+],
+[
+3,
+"Footprint reports"
+],
+[
+3,
+"IPC-D-356 netlists"
+],
+[
+3,
+"Bill of Materials"
+],
+[
+3,
+"Printing"
+],
+[
+3,
+"Specctra DSN"
+],
+[
+3,
+"GenCAD"
+],
+[
+3,
+"VRML"
+],
+[
+3,
+"IDF"
+],
+[
+3,
+"3D models (STEP / GLB / BREP / XAO / PLY / STL / STPZ / U3D / PDF)"
+],
+[
+3,
+"Footprint association (CMP) files"
+],
+[
+3,
+"Hyperlynx"
+],
+[
+2,
+"Design variants"
+],
+[
+3,
+"Selecting a variant in the PCB editor"
+],
+[
+3,
+"Viewing variant effects"
+],
+[
+3,
+"Generating variant-aware outputs"
+],
+[
+3,
+"Command-line variant support"
+],
+[
+2,
+"Footprints and footprint libraries"
+],
+[
+3,
+"Managing footprint libraries"
+],
+[
+3,
+"Browsing footprint libraries"
+],
+[
+2,
+"Creating and editing footprints"
+],
+[
+3,
+"Footprint editor overview"
+],
+[
+3,
+"Browsing, modifying, and saving footprints"
+],
+[
+3,
+"Creating a new footprint library"
+],
+[
+3,
+"Creating a new footprint"
+],
+[
+3,
+"Editing footprint properties"
+],
+[
+3,
+"Footprint pads"
+],
+[
+3,
+"Footprint graphics and text"
+],
+[
+3,
+"Footprint fields"
+],
+[
+3,
+"Footprint layers"
+],
+[
+3,
+"Clearance overrides"
+],
+[
+3,
+"Pad connections, net ties, and jumper pads"
+],
+[
+3,
+"3D models"
+],
+[
+3,
+"Embedding files"
+],
+[
+3,
+"Rule areas"
+],
+[
+3,
+"Reference images"
+],
+[
+3,
+"Footprint wizards"
+],
+[
+3,
+"Checking footprints"
+],
+[
+2,
+"Multichannel layout"
+],
+[
+3,
+"Multichannel design procedure: schematic"
+],
+[
+3,
+"Multichannel design procedure: board"
+],
+[
+3,
+"Topology matching"
+],
+[
+3,
+"Routing duplication details"
+],
+[
+3,
+"Other item duplication"
+],
+[
+3,
+"Step-by-step multichannel workflow"
+],
+[
+3,
+"Troubleshooting multichannel layouts"
+],
+[
+2,
+"Design blocks"
+],
+[
+3,
+"Creating and managing design blocks"
+],
+[
+3,
+"Using design blocks in a board"
+],
+[
+3,
+"Grouped design blocks"
+],
+[
+2,
+"Advanced topics"
+],
+[
+3,
+"Configuration and Customization"
+],
+[
+3,
+"Text variables"
+],
+[
+3,
+"Text expressions"
+],
+[
+3,
+"Graphical design rule editor"
+],
+[
+3,
+"Custom design rules"
+],
+[
+3,
+"Scripting"
+],
+[
+3,
+"IDF component outlines"
+],
+[
+2,
+"Actions reference"
+],
+[
+3,
+"PCB Editor"
+],
+[
+3,
+"3D Viewer"
+],
+[
+3,
+"Common"
+]
+],
+"gerbview": [
+[
+2,
+"Introduction to GerbView"
+],
+[
+2,
+"Interface"
+],
+[
+3,
+"Main window"
+],
+[
+3,
+"Top toolbar"
+],
+[
+3,
+"Left toolbar"
+],
+[
+3,
+"Layers Manager"
+],
+[
+2,
+"Commands in menu bar"
+],
+[
+3,
+"File menu"
+],
+[
+3,
+"Tools menu"
+],
+[
+2,
+"Printing"
+]
+],
+"pl_editor": [
+[
+2,
+"Introduction to the KiCad Drawing Sheet Editor"
+],
+[
+2,
+"Drawing Sheet Editor files"
+],
+[
+2,
+"Theory of operations"
+],
+[
+3,
+"Basic drawing sheet item properties"
+],
+[
+3,
+"Coordinates definition"
+],
+[
+3,
+"Reference corners and coordinates:"
+],
+[
+3,
+"Rotation"
+],
+[
+3,
+"Repeat option"
+],
+[
+2,
+"Text and keywords"
+],
+[
+3,
+"Keywords"
+],
+[
+3,
+"Multi-line text"
+],
+[
+3,
+"Multi-line text in Page Setup dialog"
+],
+[
+2,
+"Constraints"
+],
+[
+3,
+"Page 1 constraint"
+],
+[
+3,
+"Text maximum size constraint"
+],
+[
+2,
+"Invoking the Drawing Sheet Editor"
+],
+[
+2,
+"Drawing Sheet Editor Commands"
+],
+[
+3,
+"Main Screen"
+],
+[
+3,
+"Main Window Toolbar"
+],
+[
+3,
+"Commands in drawing area (draw panel)"
+],
+[
+3,
+"Status Bar Information"
+],
+[
+2,
+"Properties editor"
+],
+[
+2,
+"Design Inspector window"
+],
+[
+2,
+"Interactive editing"
+],
+[
+3,
+"Item selection"
+],
+[
+3,
+"Item creation"
+],
+[
+3,
+"Adding lines, rectangles and text"
+],
+[
+3,
+"Adding logos"
+],
+[
+3,
+"Adding image bitmaps"
+]
+],
+"pcb_calculator": [
+[
+2,
+"Introduction"
+],
+[
+2,
+"Calculators"
+],
+[
+3,
+"Regulators"
+],
+[
+3,
+"RF-Attenuators"
+],
+[
+3,
+"E-Series"
+],
+[
+3,
+"Color-Code"
+],
+[
+3,
+"TransLine"
+],
+[
+3,
+"Via Size"
+],
+[
+3,
+"Track Width"
+],
+[
+3,
+"Electrical Spacing"
+],
+[
+3,
+"Board-Classes"
+]
+],
+"cli": [
+[
+2,
+"Introduction to the KiCad Command-Line Interface"
+],
+[
+2,
+"Footprint commands"
+],
+[
+3,
+"Footprint export"
+],
+[
+3,
+"Footprint upgrade"
+],
+[
+2,
+"Jobset commands"
+],
+[
+2,
+"PCB commands"
+],
+[
+3,
+"PCB DRC"
+],
+[
+3,
+"PCB export: 3D PDF"
+],
+[
+3,
+"PCB export: BREP (OCCT)"
+],
+[
+3,
+"PCB export: drill file"
+],
+[
+3,
+"PCB export: DXF"
+],
+[
+3,
+"PCB export: GenCAD"
+],
+[
+3,
+"PCB export: Gerber"
+],
+[
+3,
+"PCB export: GLB"
+],
+[
+3,
+"PCB export: HPGL"
+],
+[
+3,
+"PCB export: IPC-2581"
+],
+[
+3,
+"PCB export: IPC-D-356"
+],
+[
+3,
+"PCB export: ODB++"
+],
+[
+3,
+"PCB export: PDF"
+],
+[
+3,
+"PCB export: PLY"
+],
+[
+3,
+"PCB export: position file"
+],
+[
+3,
+"PCB export: PostScript"
+],
+[
+3,
+"PCB export: statistics"
+],
+[
+3,
+"PCB export: STEP"
+],
+[
+3,
+"PCB export: STL"
+],
+[
+3,
+"PCB export: STEPZ"
+],
+[
+3,
+"PCB export: U3D"
+],
+[
+3,
+"PCB export: SVG"
+],
+[
+3,
+"PCB export: VRML"
+],
+[
+3,
+"PCB export: XAO"
+],
+[
+3,
+"PCB import"
+],
+[
+3,
+"PCB render"
+],
+[
+3,
+"PCB upgrade"
+],
+[
+2,
+"Schematic commands"
+],
+[
+3,
+"Schematic ERC"
+],
+[
+3,
+"Schematic export: bill of materials"
+],
+[
+3,
+"Schematic export: DXF"
+],
+[
+3,
+"Schematic export: HPGL"
+],
+[
+3,
+"Schematic export: netlist"
+],
+[
+3,
+"Schematic export: PDF"
+],
+[
+3,
+"Schematic export: PostScript"
+],
+[
+3,
+"Schematic export: bill of materials (legacy BOM scripts)"
+],
+[
+3,
+"Schematic export: SVG"
+],
+[
+3,
+"Schematic upgrade"
+],
+[
+2,
+"Symbol commands"
+],
+[
+3,
+"Symbol export"
+],
+[
+3,
+"Symbol upgrade"
+],
+[
+2,
+"Version commands"
+]
+]
+}

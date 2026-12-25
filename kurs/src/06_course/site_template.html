@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Курс KiCad 10</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@600;700&family=Fira+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: calm, exact, a workbench reference
+   IDEA the course is a printed circuit board: green mask, copper traces, white silkscreen
+   PICTURE course map as one copper trace through 20 lesson pads; projects are IC footprints
+   COLOUR mask green #0d4a35 field, copper #d4802a accent, silkscreen white; reading page white / night #0b1310
+   TYPE Fira Sans Condensed 700 (silkscreen lettering) + Fira Sans; JetBrains Mono for diagrams
+   LAYOUT green band: title + map full width; below: sticky lesson list left, lesson right; phone: title, map, lesson picker, lesson */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1310);--ink:light-dark(#14211b,#e3ebe6);--mut:light-dark(#4d5e56,#9fb2a8);--line:light-dark(#d9e2dd,#24352d);--panel:light-dark(#f2f6f3,#111d18);--mask:light-dark(#0d4a35,#0a3326);--mask2:light-dark(#0f5a40,#0d3d2e);--cu:#d4802a;--cuL:#f0a85a;--silk:#f4f7f2;--code:light-dark(#f4f6f2,#0f1a15)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--mask);color:var(--silk);background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.05) 1px,transparent 1.5px);background-size:18px 18px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end}
+h1{font:700 clamp(32px,5vw,50px)/1.05 "Fira Sans Condensed",sans-serif;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.lede{margin:10px 0 0;max-width:60ch;color:#cfe2d8}
+.stats{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0;padding:0;list-style:none}
+.stats li{font:600 15px/1.2 "Fira Sans Condensed",sans-serif;color:#cfe2d8;white-space:nowrap}
+.stats b{display:block;font-size:30px;color:var(--cuL)}
+.fig{position:relative;height:250px;margin-top:22px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig text{font:600 14px "Fira Sans Condensed",sans-serif;fill:var(--silk)}
+.pad{cursor:pointer}
+.pad:focus-visible{outline:none}
+.pad:focus-visible circle.ring,.pad:hover circle.ring{stroke:#fff}
+.hint{margin:6px 0 0;font-size:14px;color:#a9c9b9}
+main.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:40px;align-items:start}
+nav{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:6px;font-size:15px}
+nav h3{font:700 15px/1.2 "Fira Sans Condensed",sans-serif;margin:18px 0 6px;color:var(--mut)}
+nav h3:first-child{margin-top:0}
+nav a{display:flex;gap:10px;align-items:baseline;padding:7px 10px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.3;min-height:36px}
+nav a:hover{background:var(--panel)}
+nav a.on{background:var(--mask);color:var(--silk)}
+nav a .n{flex:none;width:2.1em;font:700 14px "Fira Sans Condensed",sans-serif;color:var(--cu)}
+nav a.on .n{color:var(--cuL)}
+nav a.done .t::after{content:" ✓";color:var(--cu);font-weight:600}
+.picker{display:none}
+.sec{display:none}
+.sec.on{display:block}
+.no-js .sec{display:block;border-bottom:1px solid var(--line);padding-bottom:32px;margin-bottom:32px}
+.crumb{margin:0 0 4px;font:600 15px "Fira Sans Condensed",sans-serif;color:var(--cu)}
+.sec h2{font:700 clamp(28px,3.4vw,40px)/1.08 "Fira Sans Condensed",sans-serif;margin:0 0 18px;text-wrap:balance}
+.sec p,.sec li{max-width:72ch}
+.sec p strong:first-child{color:var(--ink)}
+.sec h3{font:700 22px/1.2 "Fira Sans Condensed",sans-serif;margin:28px 0 8px}
+.sec a{color:light-dark(#0a6b4a,#7fd3ad)}
+.path{border-bottom:1px dotted var(--mut);cursor:help}
+code{font:14px "JetBrains Mono",ui-monospace,monospace;background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--code);border:1px solid var(--line);border-left:3px solid var(--cu);border-radius:6px;padding:14px 16px;line-height:1.35}
+pre code{background:none;padding:0;overflow-wrap:normal;font-size:13.5px}
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font:600 15px "Fira Sans Condensed",sans-serif;border-bottom:2px solid var(--ink)}
+blockquote{margin:0 0 18px;padding:10px 16px;background:var(--panel);border-radius:6px;color:var(--mut)}
+blockquote p{margin:0}
+hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:34px;padding-top:18px;border-top:1px solid var(--line)}
+.bar .sp{flex:1}
+button{font:600 15px "Fira Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--cu)}
+button:focus-visible,nav a:focus-visible,select:focus-visible{outline:3px solid var(--cu);outline-offset:2px}
+button.done{background:var(--mask);color:var(--silk);border-color:var(--mask)}
+button[disabled]{opacity:.4;cursor:default}
+footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:900px){main.wrap{grid-template-columns:minmax(0,1fr)}nav{display:none}.picker{display:block;margin-bottom:22px}.picker select{width:100%;font:16px "Fira Sans",sans-serif;min-height:46px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}}
+@media(max-width:600px){.top{grid-template-columns:minmax(0,1fr)}.fig{height:540px}table{font-size:13.5px}th,td{padding:6px 5px}}
+@media(prefers-reduced-motion:no-preference){.sec.on{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body class="no-js">
+<header class="band">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Печатные платы в KiCad 10</h1>
+        <p class="lede">Пошаговый курс: от мигалки на NE555 до полумоста с датчиком тока. С азов: инструмент, физика правил разводки, сложные платы, KiCad в глубину и путь от файлов до живой платы.</p>
+      </div>
+      <ul class="stats"><li><b id="nles">0</b>уроков</li><li><b id="nprj">0</b>проектов</li><li><b>≈6 мес.</b>2 вечера в неделю</li></ul>
+    </div>
+    <div class="fig" id="map" role="img" aria-label="Карта курса: трасса через 20 уроков и 7 проектов"><svg id="mapsvg"></svg></div>
+    <p class="hint">Площадка = урок, микросхема = проект. Залитая медью площадка — пройдено. Нажмите, чтобы открыть.</p>
+  </div>
+</header>
+<div class="band">
+  <main class="wrap">
+    <nav id="nav" aria-label="Уроки курса"></nav>
+    <div>
+      <div class="picker"><label for="pick" class="crumb">Раздел курса</label><select id="pick"></select></div>
+      <div id="content">
+<!--ARTICLES-->
+      </div>
+      <div class="bar" id="bar" hidden>
+        <button id="prev" type="button">← Назад</button>
+        <button id="mark" type="button">Отметить пройденным</button>
+        <span class="sp"></span>
+        <button id="next" type="button">Дальше →</button>
+      </div>
+    </div>
+  </main>
+</div>
+<footer class="band"><div class="wrap">Курс собран из базы знаний pcb_rules (06_course) по документации KiCad 10, курсам DigiKey, Contextual Electronics, Phil's Lab, лекциям Rick Hartley, книге P. Dalmaris и аппноутам ADI, TI, ST. Отметки «пройдено» хранятся только в этом браузере.</div></footer>
+<script>
+{
+const META=/*META*/[];
+document.body.classList.remove('no-js');
+document.getElementById('nles').textContent=META.filter(m=>m.kind==='lesson').length;document.getElementById('nprj').textContent=META.filter(m=>m.kind==='project').length;
+document.getElementById('bar').hidden=false;
+for(const t of document.querySelectorAll('.sec table')){const w=document.createElement('div');w.className='tbl';t.replaceWith(w);w.appendChild(t)}
+const KEY='kicad10-course-done';
+let done={};
+try{done=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){done={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const label=m=>m.kind==='lesson'?m.num:m.kind==='project'?'П'+m.num:'';
+const groups=[];
+for(const m of META){let g=groups.find(x=>x.part===m.part);if(!g){g={part:m.part,items:[]};groups.push(g)}g.items.push(m)}
+const nav=document.getElementById('nav'),pick=document.getElementById('pick');
+nav.innerHTML=groups.map(g=>`<h3>${esc(g.part)}</h3>`+g.items.map(m=>`<a href="#${m.id}" data-id="${m.id}"><span class="n">${label(m)}</span><span class="t">${esc(m.title)}</span></a>`).join('')).join('');
+pick.innerHTML=groups.map(g=>`<optgroup label="${esc(g.part)}">`+g.items.map(m=>`<option value="${m.id}">${m.kind==='lesson'?'Урок '+m.num+'. ':m.kind==='project'?'Проект '+m.num+'. ':''}${esc(m.title)}</option>`).join('')+'</optgroup>').join('');
+pick.addEventListener('change',()=>{location.hash=pick.value});
+const ids=META.map(m=>m.id);
+let cur='about';
+const show=id=>{
+  if(!ids.includes(id))id='about';
+  cur=id;
+  for(const a of document.querySelectorAll('.sec'))a.classList.toggle('on',a.id===id);
+  for(const a of nav.querySelectorAll('a')){a.classList.toggle('on',a.dataset.id===id);a.classList.toggle('done',!!done[a.dataset.id])}
+  pick.value=id;
+  const i=ids.indexOf(id);
+  document.getElementById('prev').disabled=i<=0;
+  document.getElementById('next').disabled=i>=ids.length-1;
+  const mk=document.getElementById('mark'),m=META[i];
+  mk.hidden=m.kind==='ref';
+  mk.classList.toggle('done',!!done[id]);
+  mk.textContent=done[id]?'Пройдено ✓':'Отметить пройденным';
+  draw();
+};
+const go=d=>{const i=ids.indexOf(cur)+d;if(i>=0&&i<ids.length){location.hash=ids[i];document.getElementById('content').scrollIntoView({block:'start'})}};
+document.getElementById('prev').addEventListener('click',()=>go(-1));
+document.getElementById('next').addEventListener('click',()=>go(1));
+document.getElementById('mark').addEventListener('click',()=>{if(done[cur])delete done[cur];else done[cur]=1;save();show(cur)});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const svg=document.getElementById('mapsvg');
+const lessons=META.filter(m=>m.kind==='lesson');
+const projects=META.filter(m=>m.kind==='project');
+const zones=groups.map(g=>({name:g.part,ls:g.items.filter(m=>m.kind==='lesson'),proj:g.items.filter(m=>m.kind==='project')})).filter(z=>z.ls.length);
+{let k=0;for(const z of zones){z.from=k;k+=z.ls.length;z.to=k-1}}
+const zoneNo=k=>zones.findIndex(z=>k<=z.to);
+const short=t=>t.length>26?t.slice(0,25).replace(/[ ,:;—-]+\S*$/,'')+'…':t;
+const padSvg=(m,x,y,r)=>{const d=!!done[m.id],on=m.id===cur;
+  return `<g class="pad" tabindex="0" role="link" data-id="${m.id}" aria-label="Урок ${m.num}. ${esc(m.title)}"><title>Урок ${m.num}. ${esc(m.title)}</title>`+
+  `<circle class="ring" cx="${x}" cy="${y}" r="${r}" fill="${d?'var(--cu)':'var(--mask)'}" stroke="${on?'#fff':'var(--cu)'}" stroke-width="${on?4:3}"/>`+
+  (d?'':`<circle cx="${x}" cy="${y}" r="${r*.35}" fill="#06261b"/>`)+
+  `<text x="${x}" y="${y+5}" text-anchor="middle" style="font-size:13px;fill:${d?'#1d1206':'var(--silk)'}">${d?m.num:''}</text></g>`};
+const icSvg=(p,x,y,w,h)=>{const d=!!done[p.id],on=p.id===cur,pins=4;let s='';
+  for(let i=0;i<pins;i++){const px=x+w*(i+1)/(pins+1)-3;s+=`<rect x="${px}" y="${y-6}" width="6" height="6" fill="var(--cuL)"/><rect x="${px}" y="${y+h}" width="6" height="6" fill="var(--cuL)"/>`}
+  return `<g class="pad" tabindex="0" role="link" data-id="${p.id}" aria-label="Проект ${p.num}. ${esc(p.title)}"><title>Проект ${p.num}. ${esc(p.title)}</title>${s}`+
+  `<rect class="ring" x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${d?'#2b3a33':'#13211b'}" stroke="${on?'#fff':(d?'var(--cu)':'#3d5a4c')}" stroke-width="${on?3:1.5}"/>`+
+  `<circle cx="${x+7}" cy="${y+7}" r="2.5" fill="#6f8a7d"/><text x="${x+w/2}" y="${y+h/2+5}" text-anchor="middle">П${p.num}${d?' ✓':''}</text></g>`};
+function draw(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  let o='';
+  if(W>=600){
+    const yT=H*.42,x0=10,x1=W-10,n=lessons.length,step=(x1-x0)/(n+.5+.55*(zones.length-1));
+    const px=k=>x0+step*(k+0.75)+step*.55*zoneNo(k);
+    for(const z of zones){const a=px(z.from)-step*.5,b=px(z.to)+step*.5;
+      o+=`<rect x="${a}" y="8" width="${b-a}" height="${H-16}" rx="10" fill="var(--mask2)" opacity=".75"/>`+
+      `<text x="${a+12}" y="32">${esc((b-a)<z.name.length*8+14?z.name.split('.')[0]:z.name)}</text>`;
+      const icW=Math.min(66,(b-a)/z.proj.length-14),icH=34;
+      z.proj.forEach((p,j)=>{const cx=a+(b-a)*(j+1)/(z.proj.length+1);
+        o+=`<path d="M${cx} ${yT} V ${H-58}" stroke="var(--cu)" stroke-width="3" fill="none" opacity=".8"/>`+icSvg(p,cx-icW/2,H-58,icW,icH)});}
+    o+=`<path d="M${x0} ${yT} H ${x1}" stroke="var(--cu)" stroke-width="6" stroke-linecap="round" fill="none"/>`;
+    const r=Math.max(9,Math.min(15,step*.32));
+    lessons.forEach((m,k)=>{o+=padSvg(m,px(k),yT,r)});
+  }else{
+    const xT=28,y0=16,n=lessons.length,gap=(H-32)/(n+zones.length);
+    const py=k=>y0+gap*(k+0.5)+gap*zoneNo(k);
+    for(const z of zones){const a=py(z.from)-gap*.5,b=py(z.to)+gap*.5;
+      o+=`<rect x="4" y="${a}" width="${W-8}" height="${b-a}" rx="8" fill="var(--mask2)" opacity=".75"/>`;
+      z.proj.forEach((p,j)=>{const cy=a+(b-a)*(j+1)/(z.proj.length+1);
+        o+=`<path d="M${W-110} ${cy} H ${W-58}" stroke="var(--cu)" stroke-width="2" opacity=".6"/>`+icSvg(p,W-58,cy-14,48,28)});}
+    o+=`<path d="M${xT} ${y0} V ${H-16}" stroke="var(--cu)" stroke-width="5" stroke-linecap="round"/>`;
+    lessons.forEach((m,k)=>{const y=py(k);o+=padSvg(m,xT,y,10)+`<text x="${xT+20}" y="${y+5}" style="font-size:14px">${m.num}. ${esc(short(m.title))}</text>`});
+  }
+  svg.innerHTML=o;
+}
+svg.addEventListener('click',e=>{const g=e.target.closest('.pad');if(g){location.hash=g.dataset.id;document.getElementById('content').scrollIntoView({block:'start'})}});
+svg.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.pad')){e.preventDefault();location.hash=e.target.closest('.pad').dataset.id}});
+const ro=new ResizeObserver(draw);ro.observe(svg);
+show(location.hash.slice(1)||'about');
+}
+</script>
+</body>
+</html>

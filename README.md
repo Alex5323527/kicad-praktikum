@@ -63,7 +63,7 @@ kicad10-kurs-praktikum-<версия>\
 ├── INSTALL.md            подробная установка, неполадки, перенос, Linux/macOS
 ├── LICENSE               лицензия программы практикума (MIT)
 ├── VERSION               номер версии комплекта
-├── kurs\                 КУРС: «Курс KiCad 10.html» (одна страница, без установки) и его лицензия
+├── kurs\                 КУРС: «Курс KiCad 10.html» (одна страница, без установки), лицензия, исходники src\
 ├── install.cmd / .ps1    установщик практикума (двойной щелчок по install.cmd)
 ├── diagnose.cmd / .ps1   диагностика «кнопок нет / не работают» (ничего не меняет)
 ├── console.ps1           окно с итогом для установщика и диагностики
@@ -229,11 +229,18 @@ kicad10-kurs-praktikum-<версия>\
 
 ## Для автора: обновить курс и собрать архив
 
-Курс собирается из исходников в репозитории olimp-005c (`pcb_rules\06_course`,
-`build_html.py` → `site\index.html`). Порядок выдачи новой версии:
+Проект самодостаточный: исходники курса лежат здесь же, в `kurs\src`:
+- `kurs\src\06_course` — уроки в Markdown (`part0_start.md` … `part5_fab.md`), справочные
+  страницы, шаблон страницы и сборщик `build_html.py`;
+- `kurs\src\01_methodology`, `04_prompt`, `05_review`, `02_sources_and_courses.md` — материалы,
+  которые встраиваются в страницу разделом «Материалы»;
+- `kurs\src\_vendor` — пакет `markdown` (лицензия BSD), чтобы сборка шла без интернета.
 
-1. Пересобрать курс там; затем `powershell -ExecutionPolicy Bypass -File tools\sync_kurs.ps1`
-   — копирует страницу в `kurs\` (путь к исходнику — ключ `-Source`).
+Порядок выдачи новой версии:
+
+1. Пересобрать курс: `powershell -ExecutionPolicy Bypass -File tools\build_kurs.ps1`.
+   Скрипт берёт Python KiCad (или любой Python 3.8+, ключ `-Python`) и пишет
+   `kurs\Курс KiCad 10.html`. Страницу руками не править: править `*.md` и пересобирать.
 2. Поднять номер в `VERSION`, закоммитить и отправить (`git push`).
 3. `powershell -ExecutionPolicy Bypass -File tools\pack.ps1` — архив
    `<Документы>\kicad10-kurs-praktikum-<версия>.zip`: курс, практикум, без `.git`, журналов
