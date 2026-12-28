@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 280" width="660" height="280" role="img" aria-label="Расстановка деталей мигалки (вид сверху)">
+<title>Расстановка деталей мигалки (вид сверху)</title>
+<style>.k-l{fill:none;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.k-th{fill:none;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.1;stroke-linecap:round}.k-d{fill:none;stroke:#4d5e56;stroke:var(--mut,#4d5e56);stroke-width:1.3;stroke-dasharray:5 4}.k-f{fill:#14211b;fill:var(--ink,#14211b)}.k-b{fill:#f2f6f3;fill:var(--panel,#f2f6f3);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.4}.k-bw{fill:#fff;fill:var(--bg,#fff);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.4}.k-bd{fill:none;stroke:#4d5e56;stroke:var(--mut,#4d5e56);stroke-width:1.3;stroke-dasharray:5 4}.k-t{fill:#14211b;fill:var(--ink,#14211b);font:13px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-tb{fill:#14211b;fill:var(--ink,#14211b);font:600 13px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-ts{fill:#4d5e56;fill:var(--mut,#4d5e56);font:11.5px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-tp{fill:#4d5e56;fill:var(--mut,#4d5e56);font:10.5px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-cu{fill:none;stroke:#c8741f;stroke:var(--cu,#d4802a);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}.k-cut{fill:none;stroke:#c8741f;stroke:var(--cu,#d4802a);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.k-fcu{fill:#c8741f;fill:var(--cu,#d4802a)}.k-gp{fill:#cfe3d6;fill:light-dark(#cfe3d6,#1c3b2d);stroke:#7fa891;stroke:light-dark(#7fa891,#3d6b55);stroke-width:1}.k-slot{fill:#fff;fill:var(--bg,#fff);stroke:#7fa891;stroke:light-dark(#7fa891,#3d6b55);stroke-width:1}.k-ok{fill:none;stroke:#1d7a3e;stroke:light-dark(#1d7a3e,#5fd08a);stroke-width:2;stroke-dasharray:6 4;stroke-linecap:round}.k-bad{fill:none;stroke:#b3261e;stroke:light-dark(#b3261e,#ff8a80);stroke-width:2;stroke-dasharray:6 4;stroke-linecap:round}.k-okf{fill:#1d7a3e;fill:light-dark(#1d7a3e,#5fd08a)}.k-badf{fill:#b3261e;fill:light-dark(#b3261e,#ff8a80)}.k-okt{fill:#1d7a3e;fill:light-dark(#1d7a3e,#5fd08a);font:600 13px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-badt{fill:#b3261e;fill:light-dark(#b3261e,#ff8a80);font:600 13px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-lbad{fill:#b3261e;fill:light-dark(#b3261e,#ff8a80);fill-opacity:.16;stroke:none}.k-lok{fill:#1d7a3e;fill:light-dark(#1d7a3e,#5fd08a);fill-opacity:.16;stroke:none}.k-za{fill:#dce9f7;fill:light-dark(#dce9f7,#172a3d);stroke:#6f93b8;stroke:light-dark(#6f93b8,#41617f);stroke-width:1}.k-zd{fill:#f6edd5;fill:light-dark(#f6edd5,#36301b);stroke:#b59a55;stroke:light-dark(#b59a55,#7a6a3a);stroke-width:1}.k-pcb{fill:#2f6b4f;fill:light-dark(#2f6b4f,#1f4a37);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.4}.k-silk{fill:none;stroke:#f4f7f2;stroke-width:1.5;stroke-linejoin:round}.k-silkt{fill:#f4f7f2;font:12px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-pad{fill:#d9a05b;stroke:none}.k-hole{fill:#fff;fill:var(--bg,#fff);stroke:#d9a05b;stroke-width:2}.k-lsilk{fill:#f4f7f2;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}.k-lmask{fill:#2f6b4f;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}.k-lcu{fill:#d4802a;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}.k-lfr4{fill:#d8c58c;fill:light-dark(#d8c58c,#7a6a3e);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}.k-lpp{fill:#e8dcb5;fill:light-dark(#e8dcb5,#5c5236);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}</style>
+<rect class="k-pcb" x="40" y="20" width="580" height="200" rx="6"/>
+<circle class="k-hole" cx="62" cy="42" r="9"/>
+<circle class="k-hole" cx="598" cy="42" r="9"/>
+<circle class="k-hole" cx="62" cy="198" r="9"/>
+<circle class="k-hole" cx="598" cy="198" r="9"/>
+<text class="k-silkt" x="80" y="46" text-anchor="start">M3</text>
+<text class="k-silkt" x="580" y="46" text-anchor="end">M3</text>
+<rect class="k-silk" x="50" y="90" width="34" height="70" rx="2"/>
+<rect class="k-pad" x="59" y="100" width="16" height="16" rx="2"/>
+<circle class="k-pad" cx="67" cy="141" r="8"/>
+<text class="k-silkt" x="67" y="84" text-anchor="middle">J1</text>
+<text class="k-silkt" x="92" y="113" text-anchor="start">+</text>
+<text class="k-silkt" x="92" y="146" text-anchor="start">−</text>
+<circle class="k-silk" cx="160" cy="90" r="20"/>
+<text class="k-silkt" x="160" y="95" text-anchor="middle">C1</text>
+<text class="k-silkt" x="186" y="74" text-anchor="start">+</text>
+<rect class="k-silk" x="242" y="60" width="16" height="42" rx="2"/>
+<text class="k-silkt" x="250" y="54" text-anchor="middle">R1</text>
+<rect class="k-silk" x="292" y="60" width="16" height="42" rx="2"/>
+<text class="k-silkt" x="300" y="54" text-anchor="middle">R2</text>
+<rect class="k-silk" x="200" y="125" width="120" height="64" rx="2"/>
+<path class="k-silk" d="M200,148 a9,9 0 0 1 0,18"/>
+<text class="k-silkt" x="260" y="162" text-anchor="middle">NE555</text>
+<rect class="k-silk" x="341" y="135" width="18" height="34" rx="2"/>
+<text class="k-silkt" x="350" y="128" text-anchor="middle">C3</text>
+<rect class="k-silk" x="381" y="135" width="18" height="34" rx="2"/>
+<text class="k-silkt" x="390" y="128" text-anchor="middle">C2</text>
+<rect class="k-silk" x="450" y="120" width="16" height="42" rx="2"/>
+<text class="k-silkt" x="458" y="114" text-anchor="middle">R3</text>
+<circle class="k-silk" cx="570" cy="140" r="18"/>
+<polyline class="k-silk" points="570,122 570,158"/>
+<text class="k-silkt" x="570" y="113" text-anchor="middle">LED1</text>
+<text class="k-t" x="67" y="244" text-anchor="middle">разъём у края</text>
+<text class="k-t" x="290" y="244" text-anchor="middle">микросхема в центре,</text>
+<text class="k-t" x="290" y="262" text-anchor="middle">C3 — у выводов 8 и 1</text>
+<text class="k-t" x="560" y="244" text-anchor="middle">индикатор у края</text>
+</svg>

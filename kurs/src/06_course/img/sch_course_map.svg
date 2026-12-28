@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 370" width="820" height="370" role="img" aria-label="Карта курса: шесть частей и семь проектов">
+<title>Карта курса: шесть частей и семь проектов</title>
+<style>.k-l{fill:none;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.k-th{fill:none;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.1;stroke-linecap:round}.k-d{fill:none;stroke:#4d5e56;stroke:var(--mut,#4d5e56);stroke-width:1.3;stroke-dasharray:5 4}.k-f{fill:#14211b;fill:var(--ink,#14211b)}.k-b{fill:#f2f6f3;fill:var(--panel,#f2f6f3);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.4}.k-bw{fill:#fff;fill:var(--bg,#fff);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.4}.k-bd{fill:none;stroke:#4d5e56;stroke:var(--mut,#4d5e56);stroke-width:1.3;stroke-dasharray:5 4}.k-t{fill:#14211b;fill:var(--ink,#14211b);font:13px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-tb{fill:#14211b;fill:var(--ink,#14211b);font:600 13px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-ts{fill:#4d5e56;fill:var(--mut,#4d5e56);font:11.5px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-tp{fill:#4d5e56;fill:var(--mut,#4d5e56);font:10.5px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-cu{fill:none;stroke:#c8741f;stroke:var(--cu,#d4802a);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}.k-cut{fill:none;stroke:#c8741f;stroke:var(--cu,#d4802a);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.k-fcu{fill:#c8741f;fill:var(--cu,#d4802a)}.k-gp{fill:#cfe3d6;fill:light-dark(#cfe3d6,#1c3b2d);stroke:#7fa891;stroke:light-dark(#7fa891,#3d6b55);stroke-width:1}.k-slot{fill:#fff;fill:var(--bg,#fff);stroke:#7fa891;stroke:light-dark(#7fa891,#3d6b55);stroke-width:1}.k-ok{fill:none;stroke:#1d7a3e;stroke:light-dark(#1d7a3e,#5fd08a);stroke-width:2;stroke-dasharray:6 4;stroke-linecap:round}.k-bad{fill:none;stroke:#b3261e;stroke:light-dark(#b3261e,#ff8a80);stroke-width:2;stroke-dasharray:6 4;stroke-linecap:round}.k-okf{fill:#1d7a3e;fill:light-dark(#1d7a3e,#5fd08a)}.k-badf{fill:#b3261e;fill:light-dark(#b3261e,#ff8a80)}.k-okt{fill:#1d7a3e;fill:light-dark(#1d7a3e,#5fd08a);font:600 13px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-badt{fill:#b3261e;fill:light-dark(#b3261e,#ff8a80);font:600 13px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-lbad{fill:#b3261e;fill:light-dark(#b3261e,#ff8a80);fill-opacity:.16;stroke:none}.k-lok{fill:#1d7a3e;fill:light-dark(#1d7a3e,#5fd08a);fill-opacity:.16;stroke:none}.k-za{fill:#dce9f7;fill:light-dark(#dce9f7,#172a3d);stroke:#6f93b8;stroke:light-dark(#6f93b8,#41617f);stroke-width:1}.k-zd{fill:#f6edd5;fill:light-dark(#f6edd5,#36301b);stroke:#b59a55;stroke:light-dark(#b59a55,#7a6a3a);stroke-width:1}.k-pcb{fill:#2f6b4f;fill:light-dark(#2f6b4f,#1f4a37);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.4}.k-silk{fill:none;stroke:#f4f7f2;stroke-width:1.5;stroke-linejoin:round}.k-silkt{fill:#f4f7f2;font:12px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-pad{fill:#d9a05b;stroke:none}.k-hole{fill:#fff;fill:var(--bg,#fff);stroke:#d9a05b;stroke-width:2}.k-lsilk{fill:#f4f7f2;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}.k-lmask{fill:#2f6b4f;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}.k-lcu{fill:#d4802a;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}.k-lfr4{fill:#d8c58c;fill:light-dark(#d8c58c,#7a6a3e);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}.k-lpp{fill:#e8dcb5;fill:light-dark(#e8dcb5,#5c5236);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}</style>
+<rect class="k-b" x="20" y="20" width="240" height="140" rx="6"/>
+<text class="k-tb" x="32" y="44" text-anchor="start">Часть 0. С АЗОВ</text>
+<text class="k-ts" x="32" y="62" text-anchor="start">уроки 0.1–0.4</text>
+<text class="k-t" x="32" y="86" text-anchor="start"><tspan x="32" dy="0">плата, детали, техописание,</tspan><tspan x="32" dy="16">ТЗ, первая плата</tspan></text>
+<rect class="k-b" x="290" y="20" width="240" height="140" rx="6"/>
+<text class="k-tb" x="302" y="44" text-anchor="start">Часть 1. ИНСТРУМЕНТ</text>
+<text class="k-ts" x="302" y="62" text-anchor="start">уроки 1–8</text>
+<text class="k-t" x="302" y="86" text-anchor="start"><tspan x="302" dy="0">проект, схема, посадочные места,</tspan><tspan x="302" dy="16">плата, дорожки, DRC, Gerber</tspan></text>
+<text class="k-okt" x="518" y="148" text-anchor="end">проект 1</text>
+<rect class="k-b" x="560" y="20" width="240" height="140" rx="6"/>
+<text class="k-tb" x="572" y="44" text-anchor="start">Часть 2. ИНЖЕНЕРИЯ</text>
+<text class="k-ts" x="572" y="62" text-anchor="start">уроки 9–14</text>
+<text class="k-t" x="572" y="86" text-anchor="start"><tspan x="572" dy="0">земля, развязка, SMD, МК,</tspan><tspan x="572" dy="16">импульсный источник, правила</tspan></text>
+<text class="k-okt" x="788" y="148" text-anchor="end">проекты 2–4</text>
+<rect class="k-b" x="560" y="210" width="240" height="140" rx="6"/>
+<text class="k-tb" x="572" y="234" text-anchor="start">Часть 3. СЛОЖНЫЕ ПЛАТЫ</text>
+<text class="k-ts" x="572" y="252" text-anchor="start">уроки 15–20</text>
+<text class="k-t" x="572" y="276" text-anchor="start"><tspan x="572" dy="0">4 слоя, импеданс, аудио, силовая</tspan><tspan x="572" dy="16">и высоковольтная часть, ЭМС,</tspan><tspan x="572" dy="16">автоматизация</tspan></text>
+<text class="k-okt" x="788" y="338" text-anchor="end">проекты 5–7</text>
+<rect class="k-b" x="290" y="210" width="240" height="140" rx="6"/>
+<text class="k-tb" x="302" y="234" text-anchor="start">Часть 4. KiCad В ГЛУБИНУ</text>
+<text class="k-ts" x="302" y="252" text-anchor="start">уроки 21–32</text>
+<text class="k-t" x="302" y="276" text-anchor="start"><tspan x="302" dy="0">шаблоны, иерархия, свои символы</tspan><tspan x="302" dy="16">и посадочные места, SPICE,</tspan><tspan x="302" dy="16">варианты, механика, выпуск файлов</tspan></text>
+<rect class="k-b" x="20" y="210" width="240" height="140" rx="6"/>
+<text class="k-tb" x="32" y="234" text-anchor="start">Часть 5. ЖИВАЯ ПЛАТА</text>
+<text class="k-ts" x="32" y="252" text-anchor="start">уроки 33–40</text>
+<text class="k-t" x="32" y="276" text-anchor="start"><tspan x="32" dy="0">завод, монтаж, запуск, ЭМС,</tspan><tspan x="32" dy="16">тепло, СВЧ, ревизии,</tspan><tspan x="32" dy="16">итоговый проект</tspan></text>
+<polyline class="k-l" points="260,90 281.7,90"/>
+<polygon class="k-f" points="288,90 279.0,86.0 279.0,94.0"/>
+<polyline class="k-l" points="530,90 551.7,90"/>
+<polygon class="k-f" points="558,90 549.0,86.0 549.0,94.0"/>
+<polyline class="k-l" points="680,160 680,201.7"/>
+<polygon class="k-f" points="680,208 684.0,199.0 676.0,199.0"/>
+<polyline class="k-l" points="560,280 538.3,280"/>
+<polygon class="k-f" points="532,280 541.0,284.1 541.0,275.9"/>
+<polyline class="k-l" points="290,280 268.3,280"/>
+<polygon class="k-f" points="262,280 271.0,284.1 271.0,275.9"/>
+</svg>

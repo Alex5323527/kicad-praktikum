@@ -82,14 +82,16 @@ def loosen_lists(text):
 
 
 IMG_DIR = os.path.join(HERE, "img")
-IMG_RE = re.compile(r'<p><img alt="([^"]*)" src="img/([\w.-]+)"\s*/?></p>')
+# img/файл — из уроков; ../06_course/img/файл — из материалов в соседних папках
+IMG_RE = re.compile(r'<p><img alt="([^"]*)" src="(?:\.\./06_course/)?img/([\w.-]+)"\s*/?></p>')
 FOLD_RE = re.compile(r"<p>\[\[свернуть:\s*(.+?)\]\]</p>(.*?)<p>\[\[/свернуть\]\]</p>", re.S)
 
 
 def embed_images(h):
     """Абзац ![подпись](img/файл.jpg) -> рисунок с подписью. Картинка встраивается в страницу
     (data URI), чтобы курс оставался одним файлом; щелчок по ней открывает её крупно (скрипт
-    в site_template.html). Откуда взяты снимки — img/README.md.
+    в site_template.html). Откуда взяты снимки — img/README.md. Рисунки img/sch_*.svg
+    (схемы вместо псевдографики) рисует schemes/gen.py; они вставляются в страницу как <svg>.
 
     Один и тот же снимок можно поставить в несколько уроков: данные встраиваются только при
     первом появлении (data-shot), а повторные рисунки получают ссылку data-shot-ref, и скрипт
@@ -102,6 +104,11 @@ def embed_images(h):
         if not os.path.isfile(path):
             raise SystemExit(f"нет картинки {path}")
         tail = f'alt="{alt}" title="Щёлкните, чтобы увеличить"><figcaption>{alt}</figcaption></figure>'
+        if name.endswith(".svg"):
+            # рисунок-схема (schemes/gen.py) встраивается как есть: цвета следуют теме страницы
+            svg = open(path, encoding="utf-8").read().strip()
+            return (f'<figure class="scheme" title="Щёлкните, чтобы увеличить">{svg}'
+                    f'<figcaption>{alt}</figcaption></figure>')
         if name in EMBEDDED:
             return f'<figure class="shot"><img data-shot-ref="{name}" {tail}'
         EMBEDDED.add(name)
@@ -188,7 +195,7 @@ def term_pattern(entries):
     return re.compile(r"(?<![0-9A-Za-zА-Яа-яЁё_])(" + alt + r")(?![0-9A-Za-zА-Яа-яЁё_])"), keys
 
 
-SKIP_TAGS = {"code", "pre", "a", "abbr", "h1", "h2", "h3", "h4", "summary", "script", "style"}
+SKIP_TAGS = {"code", "pre", "a", "abbr", "h1", "h2", "h3", "h4", "summary", "script", "style", "svg"}
 
 
 def annotate(h, pat, keys, found=None):

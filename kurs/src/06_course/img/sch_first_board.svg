@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 210" width="620" height="210" role="img" aria-label="Схема первой платы: батарейка, резистор и светодиод">
+<title>Схема первой платы: батарейка, резистор и светодиод</title>
+<style>.k-l{fill:none;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.k-th{fill:none;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.1;stroke-linecap:round}.k-d{fill:none;stroke:#4d5e56;stroke:var(--mut,#4d5e56);stroke-width:1.3;stroke-dasharray:5 4}.k-f{fill:#14211b;fill:var(--ink,#14211b)}.k-b{fill:#f2f6f3;fill:var(--panel,#f2f6f3);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.4}.k-bw{fill:#fff;fill:var(--bg,#fff);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.4}.k-bd{fill:none;stroke:#4d5e56;stroke:var(--mut,#4d5e56);stroke-width:1.3;stroke-dasharray:5 4}.k-t{fill:#14211b;fill:var(--ink,#14211b);font:13px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-tb{fill:#14211b;fill:var(--ink,#14211b);font:600 13px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-ts{fill:#4d5e56;fill:var(--mut,#4d5e56);font:11.5px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-tp{fill:#4d5e56;fill:var(--mut,#4d5e56);font:10.5px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-cu{fill:none;stroke:#c8741f;stroke:var(--cu,#d4802a);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}.k-cut{fill:none;stroke:#c8741f;stroke:var(--cu,#d4802a);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.k-fcu{fill:#c8741f;fill:var(--cu,#d4802a)}.k-gp{fill:#cfe3d6;fill:light-dark(#cfe3d6,#1c3b2d);stroke:#7fa891;stroke:light-dark(#7fa891,#3d6b55);stroke-width:1}.k-slot{fill:#fff;fill:var(--bg,#fff);stroke:#7fa891;stroke:light-dark(#7fa891,#3d6b55);stroke-width:1}.k-ok{fill:none;stroke:#1d7a3e;stroke:light-dark(#1d7a3e,#5fd08a);stroke-width:2;stroke-dasharray:6 4;stroke-linecap:round}.k-bad{fill:none;stroke:#b3261e;stroke:light-dark(#b3261e,#ff8a80);stroke-width:2;stroke-dasharray:6 4;stroke-linecap:round}.k-okf{fill:#1d7a3e;fill:light-dark(#1d7a3e,#5fd08a)}.k-badf{fill:#b3261e;fill:light-dark(#b3261e,#ff8a80)}.k-okt{fill:#1d7a3e;fill:light-dark(#1d7a3e,#5fd08a);font:600 13px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-badt{fill:#b3261e;fill:light-dark(#b3261e,#ff8a80);font:600 13px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-lbad{fill:#b3261e;fill:light-dark(#b3261e,#ff8a80);fill-opacity:.16;stroke:none}.k-lok{fill:#1d7a3e;fill:light-dark(#1d7a3e,#5fd08a);fill-opacity:.16;stroke:none}.k-za{fill:#dce9f7;fill:light-dark(#dce9f7,#172a3d);stroke:#6f93b8;stroke:light-dark(#6f93b8,#41617f);stroke-width:1}.k-zd{fill:#f6edd5;fill:light-dark(#f6edd5,#36301b);stroke:#b59a55;stroke:light-dark(#b59a55,#7a6a3a);stroke-width:1}.k-pcb{fill:#2f6b4f;fill:light-dark(#2f6b4f,#1f4a37);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.4}.k-silk{fill:none;stroke:#f4f7f2;stroke-width:1.5;stroke-linejoin:round}.k-silkt{fill:#f4f7f2;font:12px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-pad{fill:#d9a05b;stroke:none}.k-hole{fill:#fff;fill:var(--bg,#fff);stroke:#d9a05b;stroke-width:2}.k-lsilk{fill:#f4f7f2;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}.k-lmask{fill:#2f6b4f;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}.k-lcu{fill:#d4802a;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}.k-lfr4{fill:#d8c58c;fill:light-dark(#d8c58c,#7a6a3e);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}.k-lpp{fill:#e8dcb5;fill:light-dark(#e8dcb5,#5c5236);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}</style>
+<polyline class="k-l" points="100,50 100,80"/>
+<polyline class="k-l" points="90,50 110,50"/>
+<text class="k-tb" x="100" y="42" text-anchor="middle">VCC</text>
+<circle class="k-f" cx="100" cy="80" r="3.2"/>
+<polyline class="k-l" points="100,80 100,100"/>
+<polyline class="k-l" points="100,100 100,116"/>
+<polyline class="k-l" points="100,124 100,140"/>
+<polyline class="k-l" points="87,116 113,116"/>
+<line x1="94" y1="124" x2="106" y2="124" style="stroke:var(--ink,#14211b);stroke-width:4"/>
+<text class="k-tb" x="82" y="113" text-anchor="middle">+</text>
+<polyline class="k-l" points="100,140 100,160"/>
+<polyline class="k-l" points="100,160 100,168"/>
+<polyline class="k-l" points="89,168 111,168"/>
+<polyline class="k-l" points="93,172 107,172"/>
+<polyline class="k-l" points="97,176 103,176"/>
+<text class="k-tb" x="72" y="116" text-anchor="end">BT1</text>
+<text class="k-t" x="72" y="132" text-anchor="end">3V</text>
+<text class="k-tp" x="110" y="104" text-anchor="start">1</text>
+<text class="k-tp" x="110" y="146" text-anchor="start">2</text>
+<text class="k-ts" x="100" y="196" text-anchor="middle">GND</text>
+<polyline class="k-l" points="100,80 150,80"/>
+<polyline class="k-l" points="150,80 157,80"/>
+<polyline class="k-l" points="183,80 190,80"/>
+<rect class="k-bw" x="157" y="75" width="26" height="10" rx="0"/>
+<text class="k-tb" x="170" y="64" text-anchor="middle">R1  1k</text>
+<polyline class="k-l" points="190,80 300,80 300,100"/>
+<polyline class="k-th" points="222,80 226,74 262,74 262,80"/>
+<text class="k-t" x="244" y="70" text-anchor="middle">led</text>
+<polyline class="k-l" points="300,100 300,112"/>
+<polyline class="k-l" points="300,127 300,140"/>
+<polygon class="k-bw" style="stroke:var(--ink,#14211b);stroke-width:1.5" points="291,112 309,112 300,127"/>
+<polyline class="k-l" points="291,127 309,127"/>
+<polyline class="k-th" points="309,114 314.685,109.579"/>
+<polygon class="k-f" points="318,107 311.6,108.6 314.9,112.8"/>
+<polyline class="k-th" points="309,121 314.685,116.579"/>
+<polygon class="k-f" points="318,114 311.6,115.6 314.9,119.8"/>
+<polyline class="k-l" points="300,140 300,160"/>
+<polyline class="k-l" points="300,160 300,168"/>
+<polyline class="k-l" points="289,168 311,168"/>
+<polyline class="k-l" points="293,172 307,172"/>
+<polyline class="k-l" points="297,176 303,176"/>
+<text class="k-tb" x="318" y="116" text-anchor="start">D1</text>
+<text class="k-t" x="318" y="132" text-anchor="start">red</text>
+<text class="k-tp" x="290" y="104" text-anchor="end">2 (A)</text>
+<text class="k-tp" x="290" y="146" text-anchor="end">1 (K)</text>
+<text class="k-ts" x="300" y="196" text-anchor="middle">GND</text>
+<text class="k-tb" x="390" y="70" text-anchor="start">Номера выводов:</text>
+<text class="k-t" x="390" y="92" text-anchor="start">BT1: 1 — «+», 2 — «−»</text>
+<text class="k-t" x="390" y="112" text-anchor="start">D1 (светодиод, LED):</text>
+<text class="k-t" x="400" y="130" text-anchor="start">1 — K, катод</text>
+<text class="k-t" x="400" y="148" text-anchor="start">2 — A, анод</text>
+<text class="k-ts" x="390" y="172" text-anchor="start">led — метка цепи на проводе</text>
+</svg>

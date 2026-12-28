@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 250" width="860" height="250" role="img" aria-label="Блок-схема измерительной платы с АЦП ADS1115 (проект 5)">
+<title>Блок-схема измерительной платы с АЦП ADS1115 (проект 5)</title>
+<style>.k-l{fill:none;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.k-th{fill:none;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.1;stroke-linecap:round}.k-d{fill:none;stroke:#4d5e56;stroke:var(--mut,#4d5e56);stroke-width:1.3;stroke-dasharray:5 4}.k-f{fill:#14211b;fill:var(--ink,#14211b)}.k-b{fill:#f2f6f3;fill:var(--panel,#f2f6f3);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.4}.k-bw{fill:#fff;fill:var(--bg,#fff);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.4}.k-bd{fill:none;stroke:#4d5e56;stroke:var(--mut,#4d5e56);stroke-width:1.3;stroke-dasharray:5 4}.k-t{fill:#14211b;fill:var(--ink,#14211b);font:13px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-tb{fill:#14211b;fill:var(--ink,#14211b);font:600 13px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-ts{fill:#4d5e56;fill:var(--mut,#4d5e56);font:11.5px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-tp{fill:#4d5e56;fill:var(--mut,#4d5e56);font:10.5px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-cu{fill:none;stroke:#c8741f;stroke:var(--cu,#d4802a);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}.k-cut{fill:none;stroke:#c8741f;stroke:var(--cu,#d4802a);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.k-fcu{fill:#c8741f;fill:var(--cu,#d4802a)}.k-gp{fill:#cfe3d6;fill:light-dark(#cfe3d6,#1c3b2d);stroke:#7fa891;stroke:light-dark(#7fa891,#3d6b55);stroke-width:1}.k-slot{fill:#fff;fill:var(--bg,#fff);stroke:#7fa891;stroke:light-dark(#7fa891,#3d6b55);stroke-width:1}.k-ok{fill:none;stroke:#1d7a3e;stroke:light-dark(#1d7a3e,#5fd08a);stroke-width:2;stroke-dasharray:6 4;stroke-linecap:round}.k-bad{fill:none;stroke:#b3261e;stroke:light-dark(#b3261e,#ff8a80);stroke-width:2;stroke-dasharray:6 4;stroke-linecap:round}.k-okf{fill:#1d7a3e;fill:light-dark(#1d7a3e,#5fd08a)}.k-badf{fill:#b3261e;fill:light-dark(#b3261e,#ff8a80)}.k-okt{fill:#1d7a3e;fill:light-dark(#1d7a3e,#5fd08a);font:600 13px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-badt{fill:#b3261e;fill:light-dark(#b3261e,#ff8a80);font:600 13px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-lbad{fill:#b3261e;fill:light-dark(#b3261e,#ff8a80);fill-opacity:.16;stroke:none}.k-lok{fill:#1d7a3e;fill:light-dark(#1d7a3e,#5fd08a);fill-opacity:.16;stroke:none}.k-za{fill:#dce9f7;fill:light-dark(#dce9f7,#172a3d);stroke:#6f93b8;stroke:light-dark(#6f93b8,#41617f);stroke-width:1}.k-zd{fill:#f6edd5;fill:light-dark(#f6edd5,#36301b);stroke:#b59a55;stroke:light-dark(#b59a55,#7a6a3a);stroke-width:1}.k-pcb{fill:#2f6b4f;fill:light-dark(#2f6b4f,#1f4a37);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.4}.k-silk{fill:none;stroke:#f4f7f2;stroke-width:1.5;stroke-linejoin:round}.k-silkt{fill:#f4f7f2;font:12px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-pad{fill:#d9a05b;stroke:none}.k-hole{fill:#fff;fill:var(--bg,#fff);stroke:#d9a05b;stroke-width:2}.k-lsilk{fill:#f4f7f2;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}.k-lmask{fill:#2f6b4f;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}.k-lcu{fill:#d4802a;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}.k-lfr4{fill:#d8c58c;fill:light-dark(#d8c58c,#7a6a3e);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}.k-lpp{fill:#e8dcb5;fill:light-dark(#e8dcb5,#5c5236);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}</style>
+<rect class="k-za" x="10" y="20" width="600" height="190" rx="6"/>
+<rect class="k-zd" x="610" y="20" width="240" height="190" rx="6"/>
+<text class="k-ts" x="20" y="38" text-anchor="start">аналоговая зона</text>
+<text class="k-ts" x="840" y="38" text-anchor="end">цифровая зона</text>
+<text class="k-tb" x="20" y="82" text-anchor="start">вход</text>
+<text class="k-t" x="20" y="98" text-anchor="start">±100 мВ</text>
+<polyline class="k-l" points="80,86 101.7,86"/>
+<polygon class="k-f" points="108,86 99.0,82.0 99.0,90.0"/>
+<rect class="k-bw" x="110" y="66" width="70" height="40" rx="5"/>
+<text class="k-t" x="145" y="90.5" text-anchor="middle">защита</text>
+<polyline class="k-l" points="180,86 201.7,86"/>
+<polygon class="k-f" points="208,86 199.0,82.0 199.0,90.0"/>
+<rect class="k-bw" x="210" y="62" width="150" height="48" rx="5"/>
+<text class="k-tb" x="285" y="82.5" text-anchor="middle">TLV9062 A</text>
+<text class="k-ts" x="285" y="98.5" text-anchor="middle">усиление × 20</text>
+<polyline class="k-l" points="360,86 381.7,86"/>
+<polygon class="k-f" points="388,86 379.0,82.0 379.0,90.0"/>
+<rect class="k-bw" x="390" y="66" width="50" height="40" rx="5"/>
+<text class="k-t" x="415" y="90.5" text-anchor="middle">RC</text>
+<polyline class="k-l" points="440,86 561.7,86"/>
+<polygon class="k-f" points="568,86 559.0,82.0 559.0,90.0"/>
+<text class="k-ts" x="504" y="78" text-anchor="middle">AIN0</text>
+<text class="k-tb" x="20" y="166" text-anchor="start">5 В</text>
+<polyline class="k-l" points="50,162 71.7,162"/>
+<polygon class="k-f" points="78,162 69.0,157.9 69.0,166.1"/>
+<rect class="k-bw" x="80" y="142" width="100" height="40" rx="5"/>
+<text class="k-t" x="130" y="166.5" text-anchor="middle">LM4040 2,5 В</text>
+<polyline class="k-l" points="180,162 201.7,162"/>
+<polygon class="k-f" points="208,162 199.0,157.9 199.0,166.1"/>
+<rect class="k-bw" x="210" y="138" width="150" height="48" rx="5"/>
+<text class="k-tb" x="285" y="158.5" text-anchor="middle">TLV9062 B</text>
+<text class="k-ts" x="285" y="174.5" text-anchor="middle">буфер</text>
+<polyline class="k-l" points="360,162 561.7,162"/>
+<polygon class="k-f" points="568,162 559.0,157.9 559.0,166.1"/>
+<text class="k-ts" x="470" y="154" text-anchor="middle">VREF 2,5 В → AIN1</text>
+<polyline class="k-l" points="285,138 285,118.3"/>
+<polygon class="k-f" points="285,112 280.9,121.0 289.1,121.0"/>
+<text class="k-ts" x="292" y="128" text-anchor="start">VREF</text>
+<rect class="k-bw" x="570" y="60" width="80" height="128" rx="5"/>
+<text class="k-tb" x="610" y="120.5" text-anchor="middle">ADS1115</text>
+<text class="k-ts" x="610" y="136.5" text-anchor="middle">АЦП</text>
+<polyline class="k-l" points="650,124 721.7,124"/>
+<polygon class="k-f" points="728,124 719.0,120.0 719.0,128.1"/>
+<text class="k-tb" x="689" y="116" text-anchor="middle">I²C</text>
+<rect class="k-bw" x="730" y="100" width="110" height="48" rx="5"/>
+<text class="k-tb" x="785" y="120.5" text-anchor="middle">МК</text>
+<text class="k-ts" x="785" y="136.5" text-anchor="middle">проект 3</text>
+<text class="k-t" x="430" y="236" text-anchor="middle">АЦП измеряет разность AIN0 − AIN1 и стоит на границе зон</text>
+</svg>

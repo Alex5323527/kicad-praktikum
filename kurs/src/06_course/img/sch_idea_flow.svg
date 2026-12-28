@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" role="img" aria-label="Путь от идеи до работающего устройства">
+<title>Путь от идеи до работающего устройства</title>
+<style>.k-l{fill:none;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.k-th{fill:none;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.1;stroke-linecap:round}.k-d{fill:none;stroke:#4d5e56;stroke:var(--mut,#4d5e56);stroke-width:1.3;stroke-dasharray:5 4}.k-f{fill:#14211b;fill:var(--ink,#14211b)}.k-b{fill:#f2f6f3;fill:var(--panel,#f2f6f3);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.4}.k-bw{fill:#fff;fill:var(--bg,#fff);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.4}.k-bd{fill:none;stroke:#4d5e56;stroke:var(--mut,#4d5e56);stroke-width:1.3;stroke-dasharray:5 4}.k-t{fill:#14211b;fill:var(--ink,#14211b);font:13px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-tb{fill:#14211b;fill:var(--ink,#14211b);font:600 13px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-ts{fill:#4d5e56;fill:var(--mut,#4d5e56);font:11.5px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-tp{fill:#4d5e56;fill:var(--mut,#4d5e56);font:10.5px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-cu{fill:none;stroke:#c8741f;stroke:var(--cu,#d4802a);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}.k-cut{fill:none;stroke:#c8741f;stroke:var(--cu,#d4802a);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.k-fcu{fill:#c8741f;fill:var(--cu,#d4802a)}.k-gp{fill:#cfe3d6;fill:light-dark(#cfe3d6,#1c3b2d);stroke:#7fa891;stroke:light-dark(#7fa891,#3d6b55);stroke-width:1}.k-slot{fill:#fff;fill:var(--bg,#fff);stroke:#7fa891;stroke:light-dark(#7fa891,#3d6b55);stroke-width:1}.k-ok{fill:none;stroke:#1d7a3e;stroke:light-dark(#1d7a3e,#5fd08a);stroke-width:2;stroke-dasharray:6 4;stroke-linecap:round}.k-bad{fill:none;stroke:#b3261e;stroke:light-dark(#b3261e,#ff8a80);stroke-width:2;stroke-dasharray:6 4;stroke-linecap:round}.k-okf{fill:#1d7a3e;fill:light-dark(#1d7a3e,#5fd08a)}.k-badf{fill:#b3261e;fill:light-dark(#b3261e,#ff8a80)}.k-okt{fill:#1d7a3e;fill:light-dark(#1d7a3e,#5fd08a);font:600 13px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-badt{fill:#b3261e;fill:light-dark(#b3261e,#ff8a80);font:600 13px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-lbad{fill:#b3261e;fill:light-dark(#b3261e,#ff8a80);fill-opacity:.16;stroke:none}.k-lok{fill:#1d7a3e;fill:light-dark(#1d7a3e,#5fd08a);fill-opacity:.16;stroke:none}.k-za{fill:#dce9f7;fill:light-dark(#dce9f7,#172a3d);stroke:#6f93b8;stroke:light-dark(#6f93b8,#41617f);stroke-width:1}.k-zd{fill:#f6edd5;fill:light-dark(#f6edd5,#36301b);stroke:#b59a55;stroke:light-dark(#b59a55,#7a6a3a);stroke-width:1}.k-pcb{fill:#2f6b4f;fill:light-dark(#2f6b4f,#1f4a37);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.4}.k-silk{fill:none;stroke:#f4f7f2;stroke-width:1.5;stroke-linejoin:round}.k-silkt{fill:#f4f7f2;font:12px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-pad{fill:#d9a05b;stroke:none}.k-hole{fill:#fff;fill:var(--bg,#fff);stroke:#d9a05b;stroke-width:2}.k-lsilk{fill:#f4f7f2;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}.k-lmask{fill:#2f6b4f;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}.k-lcu{fill:#d4802a;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}.k-lfr4{fill:#d8c58c;fill:light-dark(#d8c58c,#7a6a3e);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}.k-lpp{fill:#e8dcb5;fill:light-dark(#e8dcb5,#5c5236);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}</style>
+<rect class="k-b" x="20" y="40" width="110" height="46" rx="5"/>
+<text class="k-t" x="75" y="67.5" text-anchor="middle">идея</text>
+<rect class="k-b" x="164" y="40" width="110" height="46" rx="5"/>
+<text class="k-t" x="219" y="59.5" text-anchor="middle">требования</text>
+<text class="k-t" x="219" y="75.5" text-anchor="middle">(в числах)</text>
+<polyline class="k-l" points="132,63 155.7,63"/>
+<polygon class="k-f" points="162,63 153.0,59.0 153.0,67.0"/>
+<rect class="k-b" x="308" y="40" width="110" height="46" rx="5"/>
+<text class="k-t" x="363" y="67.5" text-anchor="middle">блок-схема</text>
+<polyline class="k-l" points="276,63 299.7,63"/>
+<polygon class="k-f" points="306,63 297.0,59.0 297.0,67.0"/>
+<rect class="k-b" x="452" y="40" width="110" height="46" rx="5"/>
+<text class="k-t" x="507" y="67.5" text-anchor="middle">детали</text>
+<polyline class="k-l" points="420,63 443.7,63"/>
+<polygon class="k-f" points="450,63 441.0,59.0 441.0,67.0"/>
+<rect class="k-b" x="596" y="40" width="110" height="46" rx="5"/>
+<text class="k-t" x="651" y="67.5" text-anchor="middle">схема</text>
+<polyline class="k-l" points="564,63 587.7,63"/>
+<polygon class="k-f" points="594,63 585.0,59.0 585.0,67.0"/>
+<rect class="k-b" x="20" y="130" width="110" height="46" rx="5"/>
+<text class="k-t" x="75" y="157.5" text-anchor="middle">плата</text>
+<rect class="k-b" x="164" y="130" width="110" height="46" rx="5"/>
+<text class="k-t" x="219" y="149.5" text-anchor="middle">файлы</text>
+<text class="k-t" x="219" y="165.5" text-anchor="middle">для завода</text>
+<polyline class="k-l" points="132,153 155.7,153"/>
+<polygon class="k-f" points="162,153 153.0,148.9 153.0,157.1"/>
+<rect class="k-b" x="308" y="130" width="110" height="46" rx="5"/>
+<text class="k-t" x="363" y="157.5" text-anchor="middle">сборка</text>
+<polyline class="k-l" points="276,153 299.7,153"/>
+<polygon class="k-f" points="306,153 297.0,148.9 297.0,157.1"/>
+<rect class="k-b" x="452" y="130" width="110" height="46" rx="5"/>
+<text class="k-t" x="507" y="157.5" text-anchor="middle">проверка</text>
+<polyline class="k-l" points="420,153 443.7,153"/>
+<polygon class="k-f" points="450,153 441.0,148.9 441.0,157.1"/>
+<polyline class="k-l" points="651,86 651,108 75,108 75,121.7"/>
+<polygon class="k-f" points="75,128 79.0,119.0 71.0,119.0"/>
+<polyline class="k-bad" points="562,153 720,153 720,18 363,18 363,31.7"/>
+<polygon class="k-badf" points="363,38 367.1,29.0 358.9,29.0"/>
+<text class="k-badt" x="540" y="13" text-anchor="middle">ошибки исправлять дешевле всего здесь, на бумаге</text>
+</svg>

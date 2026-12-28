@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 910 340" width="910" height="340" role="img" aria-label="Блок-схема минимальной платы STM32G431 (проект 3)">
+<title>Блок-схема минимальной платы STM32G431 (проект 3)</title>
+<style>.k-l{fill:none;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.k-th{fill:none;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.1;stroke-linecap:round}.k-d{fill:none;stroke:#4d5e56;stroke:var(--mut,#4d5e56);stroke-width:1.3;stroke-dasharray:5 4}.k-f{fill:#14211b;fill:var(--ink,#14211b)}.k-b{fill:#f2f6f3;fill:var(--panel,#f2f6f3);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.4}.k-bw{fill:#fff;fill:var(--bg,#fff);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.4}.k-bd{fill:none;stroke:#4d5e56;stroke:var(--mut,#4d5e56);stroke-width:1.3;stroke-dasharray:5 4}.k-t{fill:#14211b;fill:var(--ink,#14211b);font:13px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-tb{fill:#14211b;fill:var(--ink,#14211b);font:600 13px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-ts{fill:#4d5e56;fill:var(--mut,#4d5e56);font:11.5px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-tp{fill:#4d5e56;fill:var(--mut,#4d5e56);font:10.5px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-cu{fill:none;stroke:#c8741f;stroke:var(--cu,#d4802a);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}.k-cut{fill:none;stroke:#c8741f;stroke:var(--cu,#d4802a);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.k-fcu{fill:#c8741f;fill:var(--cu,#d4802a)}.k-gp{fill:#cfe3d6;fill:light-dark(#cfe3d6,#1c3b2d);stroke:#7fa891;stroke:light-dark(#7fa891,#3d6b55);stroke-width:1}.k-slot{fill:#fff;fill:var(--bg,#fff);stroke:#7fa891;stroke:light-dark(#7fa891,#3d6b55);stroke-width:1}.k-ok{fill:none;stroke:#1d7a3e;stroke:light-dark(#1d7a3e,#5fd08a);stroke-width:2;stroke-dasharray:6 4;stroke-linecap:round}.k-bad{fill:none;stroke:#b3261e;stroke:light-dark(#b3261e,#ff8a80);stroke-width:2;stroke-dasharray:6 4;stroke-linecap:round}.k-okf{fill:#1d7a3e;fill:light-dark(#1d7a3e,#5fd08a)}.k-badf{fill:#b3261e;fill:light-dark(#b3261e,#ff8a80)}.k-okt{fill:#1d7a3e;fill:light-dark(#1d7a3e,#5fd08a);font:600 13px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-badt{fill:#b3261e;fill:light-dark(#b3261e,#ff8a80);font:600 13px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-lbad{fill:#b3261e;fill:light-dark(#b3261e,#ff8a80);fill-opacity:.16;stroke:none}.k-lok{fill:#1d7a3e;fill:light-dark(#1d7a3e,#5fd08a);fill-opacity:.16;stroke:none}.k-za{fill:#dce9f7;fill:light-dark(#dce9f7,#172a3d);stroke:#6f93b8;stroke:light-dark(#6f93b8,#41617f);stroke-width:1}.k-zd{fill:#f6edd5;fill:light-dark(#f6edd5,#36301b);stroke:#b59a55;stroke:light-dark(#b59a55,#7a6a3a);stroke-width:1}.k-pcb{fill:#2f6b4f;fill:light-dark(#2f6b4f,#1f4a37);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.4}.k-silk{fill:none;stroke:#f4f7f2;stroke-width:1.5;stroke-linejoin:round}.k-silkt{fill:#f4f7f2;font:12px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-pad{fill:#d9a05b;stroke:none}.k-hole{fill:#fff;fill:var(--bg,#fff);stroke:#d9a05b;stroke-width:2}.k-lsilk{fill:#f4f7f2;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}.k-lmask{fill:#2f6b4f;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}.k-lcu{fill:#d4802a;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}.k-lfr4{fill:#d8c58c;fill:light-dark(#d8c58c,#7a6a3e);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}.k-lpp{fill:#e8dcb5;fill:light-dark(#e8dcb5,#5c5236);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}</style>
+<rect class="k-b" x="20" y="60" width="110" height="140" rx="5"/>
+<text class="k-tb" x="75" y="94.5" text-anchor="middle">USB-C</text>
+<text class="k-t" x="75" y="110.5" text-anchor="middle">VBUS</text>
+<text class="k-t" x="75" y="126.5" text-anchor="middle"></text>
+<text class="k-t" x="75" y="142.5" text-anchor="middle">D+ / D−</text>
+<text class="k-t" x="75" y="158.5" text-anchor="middle"></text>
+<text class="k-t" x="75" y="174.5" text-anchor="middle">CC1 / CC2</text>
+<rect class="k-b" x="190" y="57" width="130" height="46" rx="5"/>
+<text class="k-tb" x="255" y="76.5" text-anchor="middle">AP2112K-3.3</text>
+<text class="k-t" x="255" y="92.5" text-anchor="middle">3,3 В</text>
+<polyline class="k-l" points="130,80 181.7,80"/>
+<polygon class="k-f" points="188,80 179.0,76.0 179.0,84.0"/>
+<rect class="k-bw" x="420" y="30" width="240" height="290" rx="4"/>
+<text class="k-tb" x="540" y="54" text-anchor="middle">STM32G431KB</text>
+<text class="k-ts" x="540" y="70" text-anchor="middle">микроконтроллер</text>
+<polyline class="k-l" points="320,80 411.7,80"/>
+<polygon class="k-f" points="418,80 409.0,76.0 409.0,84.0"/>
+<text class="k-tb" x="370" y="72" text-anchor="middle">+3V3</text>
+<text class="k-ts" x="428" y="84" text-anchor="start">VDD (1, 17), VDDA (15)</text>
+<polyline class="k-l" points="130,130 411.7,130"/>
+<polygon class="k-f" points="418,130 409.0,126.0 409.0,134.1"/>
+<text class="k-ts" x="275" y="122" text-anchor="middle">линии данных USB</text>
+<text class="k-ts" x="428" y="134" text-anchor="start">PA12 / PA11 (22 / 21)</text>
+<polyline class="k-l" points="75,200 75,250"/>
+<rect class="k-bw" x="30" y="250" width="90" height="44" rx="5"/>
+<text class="k-t" x="75" y="268.5" text-anchor="middle">5,1 кОм × 2</text>
+<text class="k-t" x="75" y="284.5" text-anchor="middle">на GND</text>
+<text class="k-ts" x="652" y="169" text-anchor="end">PA13 / PA14 (23 / 24)</text>
+<polyline class="k-l" points="660,165 721.7,165"/>
+<polygon class="k-f" points="728,165 719.0,160.9 719.0,169.1"/>
+<rect class="k-bw" x="730" y="135" width="170" height="60" rx="5"/>
+<text class="k-tb" x="815" y="153.5" text-anchor="middle">разъём SWD</text>
+<text class="k-ts" x="815" y="169.5" text-anchor="middle">SWDIO, SWCLK, NRST,</text>
+<text class="k-ts" x="815" y="185.5" text-anchor="middle">3V3, GND</text>
+<text class="k-ts" x="652" y="224" text-anchor="end">PB8-BOOT0 (31)</text>
+<polyline class="k-l" points="660,220 721.7,220"/>
+<polygon class="k-f" points="728,220 719.0,215.9 719.0,224.1"/>
+<rect class="k-bw" x="730" y="206" width="170" height="28" rx="5"/>
+<text class="k-t" x="815" y="224.5" text-anchor="middle">10 кОм на GND</text>
+<text class="k-ts" x="652" y="264" text-anchor="end">свободный порт</text>
+<polyline class="k-l" points="660,260 721.7,260"/>
+<polygon class="k-f" points="728,260 719.0,255.9 719.0,264.1"/>
+<rect class="k-bw" x="730" y="242" width="170" height="36" rx="5"/>
+<text class="k-tb" x="815" y="257.5" text-anchor="middle">светодиод</text>
+<text class="k-ts" x="815" y="271.5" text-anchor="middle">через резистор</text>
+<text class="k-ts" x="652" y="304" text-anchor="end">PF0 / PF1 (2 / 3)</text>
+<polyline class="k-d" points="660,300 721.7,300"/>
+<polygon class="k-f" points="728,300 719.0,295.9 719.0,304.1"/>
+<rect class="k-bd" x="730" y="282" width="170" height="36" rx="5"/>
+<text class="k-tb" x="815" y="297.5" text-anchor="middle">кварц</text>
+<text class="k-ts" x="815" y="311.5" text-anchor="middle">по желанию</text>
+</svg>

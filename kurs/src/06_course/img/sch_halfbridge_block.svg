@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 270" width="860" height="270" role="img" aria-label="Блок-схема учебного полумоста 24 В (проект 6)">
+<title>Блок-схема учебного полумоста 24 В (проект 6)</title>
+<style>.k-l{fill:none;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.k-th{fill:none;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.1;stroke-linecap:round}.k-d{fill:none;stroke:#4d5e56;stroke:var(--mut,#4d5e56);stroke-width:1.3;stroke-dasharray:5 4}.k-f{fill:#14211b;fill:var(--ink,#14211b)}.k-b{fill:#f2f6f3;fill:var(--panel,#f2f6f3);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.4}.k-bw{fill:#fff;fill:var(--bg,#fff);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.4}.k-bd{fill:none;stroke:#4d5e56;stroke:var(--mut,#4d5e56);stroke-width:1.3;stroke-dasharray:5 4}.k-t{fill:#14211b;fill:var(--ink,#14211b);font:13px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-tb{fill:#14211b;fill:var(--ink,#14211b);font:600 13px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-ts{fill:#4d5e56;fill:var(--mut,#4d5e56);font:11.5px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-tp{fill:#4d5e56;fill:var(--mut,#4d5e56);font:10.5px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-cu{fill:none;stroke:#c8741f;stroke:var(--cu,#d4802a);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}.k-cut{fill:none;stroke:#c8741f;stroke:var(--cu,#d4802a);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.k-fcu{fill:#c8741f;fill:var(--cu,#d4802a)}.k-gp{fill:#cfe3d6;fill:light-dark(#cfe3d6,#1c3b2d);stroke:#7fa891;stroke:light-dark(#7fa891,#3d6b55);stroke-width:1}.k-slot{fill:#fff;fill:var(--bg,#fff);stroke:#7fa891;stroke:light-dark(#7fa891,#3d6b55);stroke-width:1}.k-ok{fill:none;stroke:#1d7a3e;stroke:light-dark(#1d7a3e,#5fd08a);stroke-width:2;stroke-dasharray:6 4;stroke-linecap:round}.k-bad{fill:none;stroke:#b3261e;stroke:light-dark(#b3261e,#ff8a80);stroke-width:2;stroke-dasharray:6 4;stroke-linecap:round}.k-okf{fill:#1d7a3e;fill:light-dark(#1d7a3e,#5fd08a)}.k-badf{fill:#b3261e;fill:light-dark(#b3261e,#ff8a80)}.k-okt{fill:#1d7a3e;fill:light-dark(#1d7a3e,#5fd08a);font:600 13px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-badt{fill:#b3261e;fill:light-dark(#b3261e,#ff8a80);font:600 13px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-lbad{fill:#b3261e;fill:light-dark(#b3261e,#ff8a80);fill-opacity:.16;stroke:none}.k-lok{fill:#1d7a3e;fill:light-dark(#1d7a3e,#5fd08a);fill-opacity:.16;stroke:none}.k-za{fill:#dce9f7;fill:light-dark(#dce9f7,#172a3d);stroke:#6f93b8;stroke:light-dark(#6f93b8,#41617f);stroke-width:1}.k-zd{fill:#f6edd5;fill:light-dark(#f6edd5,#36301b);stroke:#b59a55;stroke:light-dark(#b59a55,#7a6a3a);stroke-width:1}.k-pcb{fill:#2f6b4f;fill:light-dark(#2f6b4f,#1f4a37);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1.4}.k-silk{fill:none;stroke:#f4f7f2;stroke-width:1.5;stroke-linejoin:round}.k-silkt{fill:#f4f7f2;font:12px 'Fira Sans','Segoe UI',system-ui,sans-serif}.k-pad{fill:#d9a05b;stroke:none}.k-hole{fill:#fff;fill:var(--bg,#fff);stroke:#d9a05b;stroke-width:2}.k-lsilk{fill:#f4f7f2;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}.k-lmask{fill:#2f6b4f;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}.k-lcu{fill:#d4802a;stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}.k-lfr4{fill:#d8c58c;fill:light-dark(#d8c58c,#7a6a3e);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}.k-lpp{fill:#e8dcb5;fill:light-dark(#e8dcb5,#5c5236);stroke:#14211b;stroke:var(--ink,#14211b);stroke-width:1}</style>
+<text class="k-tb" x="20" y="54" text-anchor="start">+24 В</text>
+<polyline class="k-l" points="66,50 91.7,50"/>
+<polygon class="k-f" points="98,50 89.0,46.0 89.0,54.0"/>
+<rect class="k-bw" x="100" y="26" width="200" height="48" rx="5"/>
+<text class="k-tb" x="200" y="46.5" text-anchor="middle">C_bulk</text>
+<text class="k-ts" x="200" y="62.5" text-anchor="middle">470 мкФ + C_HF 1 мкФ × 2</text>
+<polyline class="k-l" points="300,50 371.7,50"/>
+<polygon class="k-f" points="378,50 369.0,46.0 369.0,54.0"/>
+<rect class="k-bw" x="380" y="26" width="170" height="98" rx="5"/>
+<text class="k-tb" x="465" y="71.5" text-anchor="middle">Qh / Ql</text>
+<text class="k-ts" x="465" y="87.5" text-anchor="middle">2 × IRF540N, TO-220</text>
+<text class="k-tb" x="20" y="104" text-anchor="start">+12 В</text>
+<polyline class="k-l" points="66,100 91.7,100"/>
+<polygon class="k-f" points="98,100 89.0,96.0 89.0,104.0"/>
+<rect class="k-bw" x="100" y="80" width="200" height="48" rx="5"/>
+<text class="k-tb" x="200" y="100.5" text-anchor="middle">IR2184</text>
+<text class="k-ts" x="200" y="116.5" text-anchor="middle">драйвер, бутстреп Dbs + Cbs</text>
+<polyline class="k-l" points="300,104 371.7,104"/>
+<polygon class="k-f" points="378,104 369.0,100.0 369.0,108.0"/>
+<text class="k-ts" x="340" y="96" text-anchor="middle">затворы</text>
+<polyline class="k-l" points="550,60 621.7,60"/>
+<polygon class="k-f" points="628,60 619.0,56.0 619.0,64.0"/>
+<text class="k-tb" x="589" y="52" text-anchor="middle">SW</text>
+<rect class="k-bw" x="630" y="36" width="210" height="48" rx="5"/>
+<text class="k-tb" x="735" y="56.5" text-anchor="middle">клеммник нагрузки</text>
+<text class="k-ts" x="735" y="72.5" text-anchor="middle">резистор или лампа, не мотор</text>
+<polyline class="k-l" points="465,124 465,151.7"/>
+<polygon class="k-f" points="465,158 469.1,149.0 460.9,149.0"/>
+<text class="k-ts" x="475" y="145" text-anchor="start">исток Ql</text>
+<rect class="k-bw" x="400" y="160" width="130" height="44" rx="5"/>
+<text class="k-tb" x="465" y="178.5" text-anchor="middle">шунт Rsh</text>
+<text class="k-ts" x="465" y="194.5" text-anchor="middle">0,05 Ом</text>
+<polyline class="k-l" points="465,204 465,229.7"/>
+<polygon class="k-f" points="465,236 469.1,227.0 460.9,227.0"/>
+<text class="k-tb" x="465" y="252" text-anchor="middle">PGND</text>
+<polyline class="k-l" points="530,182 591.7,182"/>
+<polygon class="k-f" points="598,182 589.0,177.9 589.0,186.1"/>
+<text class="k-ts" x="564" y="174" text-anchor="middle">Кельвин</text>
+<rect class="k-bw" x="600" y="160" width="120" height="44" rx="5"/>
+<text class="k-tb" x="660" y="178.5" text-anchor="middle">INA181A1</text>
+<text class="k-ts" x="660" y="194.5" text-anchor="middle">усиление × 20</text>
+<polyline class="k-l" points="720,182 751.7,182"/>
+<polygon class="k-f" points="758,182 749.0,177.9 749.0,186.1"/>
+<rect class="k-bw" x="760" y="160" width="80" height="44" rx="5"/>
+<text class="k-tb" x="800" y="178.5" text-anchor="middle">АЦП МК</text>
+<text class="k-ts" x="800" y="194.5" text-anchor="middle">проект 3</text>
+</svg>

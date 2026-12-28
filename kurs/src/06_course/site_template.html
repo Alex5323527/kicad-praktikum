@@ -94,6 +94,7 @@ abbr[title]{text-decoration:underline dotted;text-underline-offset:3px;cursor:he
 .gl-tools button{padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
 figure.shot{margin:14px 0;max-width:100%}
 figure.shot img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;cursor:zoom-in}
+figure.scheme{margin:14px 0;max-width:100%;cursor:zoom-in}figure.scheme svg{display:block;max-width:100%;height:auto}figure.scheme figcaption{font-size:14px;color:var(--mut);margin-top:6px;max-width:72ch}#zoom svg{width:100%;height:100%;background:var(--bg)}
 figure.shot figcaption{font-size:14px;color:var(--mut);margin-top:6px;max-width:72ch}
 details.fold{border:1px solid var(--line);border-radius:8px;background:var(--panel);margin:12px 0;padding:0 14px}
 details.fold>summary{cursor:pointer;padding:10px 0;font-weight:600}
@@ -184,7 +185,7 @@ window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
   document.getElementById('gl-close').addEventListener('click',()=>{for(const t of terms)t.open=false});}}
 
 for(const r of document.querySelectorAll('img[data-shot-ref]')){const o=document.querySelector('img[data-shot="'+r.dataset.shotRef+'"]');if(o)r.src=o.src}
-document.addEventListener('click',e=>{const z=document.getElementById('zoom');if(z){z.remove();return}const img=e.target.closest&&e.target.closest('figure.shot img');if(!img)return;const d=document.createElement('div');d.id='zoom';d.title='Щёлкните или нажмите Esc, чтобы закрыть';const i=document.createElement('img');i.src=img.src;i.alt=img.alt;d.appendChild(i);document.body.appendChild(d)});
+document.addEventListener('click',e=>{const z=document.getElementById('zoom');if(z){z.remove();return}const img=e.target.closest&&e.target.closest('figure.shot img');const sch=!img&&e.target.closest&&e.target.closest('figure.scheme');if(sch){const d=document.createElement('div');d.id='zoom';d.title='Щёлкните или нажмите Esc, чтобы закрыть';d.appendChild(sch.querySelector('svg').cloneNode(true));document.body.appendChild(d);return}if(!img)return;const d=document.createElement('div');d.id='zoom';d.title='Щёлкните или нажмите Esc, чтобы закрыть';const i=document.createElement('img');i.src=img.src;i.alt=img.alt;d.appendChild(i);document.body.appendChild(d)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const z=document.getElementById('zoom');if(z)z.remove()}});
 
 const svg=document.getElementById('mapsvg');
