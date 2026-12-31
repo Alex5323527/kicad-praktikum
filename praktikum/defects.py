@@ -532,7 +532,7 @@ class CourtyardOverlap(Defect):
            "а паяльником к выводам не подобраться.")
     hints = ("DRC: «Перекрытие областей установки посад. мест» (Courtyards overlap).",
              "Деталь {refs} сдвинута на {other} около {pos} мм; её дорожки удалены.",
-             "Верните {refs} на свободное место (M) — например, туда, где она стояла ({orig} мм), "
+             "Верните {refs} на свободное место (M) — например, туда, где она стояла ({pos_orig} мм), "
              "и разведите её выводы заново.")
 
     def inject(self, board, rng, ctx):
@@ -576,7 +576,7 @@ class CourtyardOverlap(Defect):
                 continue
             for t in doomed:  # дорожки к старым выводам остались бы висеть: снимаем
                 board.Remove(t)
-            return {"refs": [ref], "other": other, "pos": _xy(new), "orig": _xy(old)}
+            return {"refs": [ref], "other": other, "pos": _xy(new), "pos_orig": _xy(old)}
         return None
 
     def verify(self, board, check, rec):
