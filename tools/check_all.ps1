@@ -29,6 +29,8 @@ try {
   Step "покрытие курса (все разделы документации KiCad)" { & $Python kurs\src\06_course\coverage.py }
   Step "страница курса: ссылки, рисунки, без псевдографики" { & $Python tests\test_course.py }
   Step "русские тексты практикума" { & $Python tests\test_rutext.py }
+  Step "граница с pcbnew (только через praktikum\kicad.py)" { & $Python tests\test_layering.py }
+  Step "программа заданий: старые номера на месте" { & $Python tests\test_curriculum.py }
   Step "кнопки плагина при занятом KiCad" { & $Python tests\test_plugin_busy.py }
   Step "«начать заново»" { & $Python tests\test_reset.py }
   if (-not $Quick) {

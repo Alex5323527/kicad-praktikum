@@ -36,3 +36,9 @@ jobs:
 
       - name: Русские тексты практикума
         run: python tests/test_rutext.py
+
+      - name: Граница с pcbnew (переход на KiCad 11 — замена одного модуля)
+        run: python tests/test_layering.py
+
+      - name: Программа заданий не сдвигает старые номера (прогресс учеников)
+        run: python tests/test_curriculum.py

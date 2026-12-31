@@ -7,8 +7,7 @@ import subprocess
 import tempfile
 from collections import Counter
 
-import pcbnew
-
+from . import kicad
 from .paths import kicad_cli
 
 NM = 1_000_000  # нм в мм
@@ -23,31 +22,12 @@ def to_mm(v: int) -> float:
     return v / NM
 
 
-def _healthy(board):
-    return hasattr(board, "GetFootprints") and hasattr(board, "BuildConnectivity")
-
-
-_KEEP = []  # платы не освобождаются до конца процесса: SWIG KiCad падает на «висячих» объектах
-
-
 def load(path):
-    """LoadBoard с обходом «обезвоживания» SWIG (иногда возвращается голый SwigPyObject)."""
-    global pcbnew
-    board = pcbnew.LoadBoard(str(path))
-    if _healthy(board):
-        _KEEP.append(board)
-        return board
-    import importlib
-    pcbnew = importlib.reload(pcbnew)
-    board = pcbnew.LoadBoard(str(path))
-    if not _healthy(board):
-        raise RuntimeError("pcbnew вернул повреждённый объект платы; перезапустите проверку")
-    _KEEP.append(board)
-    return board
+    return kicad.load_board(path)
 
 
 def save(board, path):
-    pcbnew.SaveBoard(str(path), board)
+    kicad.save_board(board, path)
 
 
 def drc(path) -> dict:
@@ -94,8 +74,7 @@ def unconnected(board) -> int:
     """Неразведённые соединения по связности pcbnew (DRC kicad-cli обрезает список на 499)."""
     filler = None
     try:
-        filler = pcbnew.ZONE_FILLER(board)
-        filler.Fill(board.Zones())
+        filler = kicad.fill_zones(board)
     except Exception:
         pass
     board.BuildConnectivity()
@@ -133,7 +112,7 @@ def board_bbox(board):
 def fp_bbox(fp):
     """Габарит посадочного места по courtyard (или по всему посадочному месту)."""
     try:
-        bb = fp.GetCourtyard(pcbnew.F_CrtYd if not fp.IsFlipped() else pcbnew.B_CrtYd).BBox()
+        bb = fp.GetCourtyard(kicad.F_CrtYd if not fp.IsFlipped() else kicad.B_CrtYd).BBox()
         if bb.GetWidth() > 0:
             return bb.GetLeft(), bb.GetTop(), bb.GetRight(), bb.GetBottom()
     except Exception:

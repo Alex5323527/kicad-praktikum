@@ -15,8 +15,8 @@ def run():
         out["checks"].append({"check": name, "ok": bool(ok), "detail": str(detail)})
 
     try:
-        import pcbnew
-        add("pcbnew (Python KiCad)", True, pcbnew.Version())
+        from . import kicad
+        add("pcbnew (Python KiCad)", True, kicad.version())
     except Exception as exc:
         add("pcbnew (Python KiCad)", False, f"{exc} — запускайте Python из папки bin KiCad 10")
     try:

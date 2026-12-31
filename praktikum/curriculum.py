@@ -39,7 +39,17 @@ MODULES = [
      "defects": ["zone_missing", "ground_cut"]},
     {"key": "m4", "title": "Модуль 4. Питание и развязка", "lessons": "уроки 10, 14",
      "defects": ["decoupling_far", "thin_power"]},
+    {"key": "m5", "title": "Модуль 5. Что найдут завод и монтажник", "lessons": "уроки 4, 5, 7, 8",
+     "defects": ["annular_ring", "courtyard_overlap", "pad_no_zone", "ref_on_copper"]},
 ]
+
+# Прогресс ученика и «начать заново» привязаны к номеру задания. Поэтому задания 001–134
+# (версии до 2026-12-31: модули 1–4 и итоговые) должны остаться прежними: их состав строится
+# по этим десяти типам в этом порядке, а модуль 5 получает номера со 135-го и встаёт в программу
+# перед итоговыми заданиями. Новые типы ошибок — только в новые номера.
+FIRST_TYPES = ["unrouted", "dangling_track", "dangling_via", "clearance", "silk_on_pad",
+               "zone_missing", "thin_power", "wrong_footprint", "decoupling_far", "ground_cut"]
+FIRST_MODULES = 4
 
 LEVELS = {
     1: "одна ошибка; тип и место подсказаны",
@@ -58,7 +68,8 @@ def _boards(tier_max):
 
 
 def build():
-    """Список заданий по порядку. Каждое: id, module, level, defects, boards (кандидаты), seed."""
+    """Список заданий по порядку. Каждое: id, module, level, defects, boards (кандидаты), seed.
+    Порядок: модули 1–5, затем итоговые; номера 001–134 — как до появления модуля 5."""
     out = []
     n = 0
 
@@ -68,7 +79,7 @@ def build():
         out.append({"id": f"{n:03d}", "module": module, "level": level, "defects": defects,
                     "boards": _boards(tier), "seed": seed})
 
-    for m in MODULES:
+    def module_tasks(m):
         for d in m["defects"]:
             for i in range(3):
                 add(m["key"], 1, [d], 1, 100 + i)
@@ -82,8 +93,12 @@ def build():
             add(m["key"], 4, pairs[i % len(pairs)], 2, 400 + i)
         for i in range(4):
             add(m["key"], 5, pairs[(i + 1) % len(pairs)], 3, 500 + i)
+
+    for m in MODULES[:FIRST_MODULES]:
+        module_tasks(m)
     basic = [d for m in MODULES[:3] for d in m["defects"]]
-    allt = list(REGISTRY)
+    allt = FIRST_TYPES
+    mix_from = len(out)
     for i in range(8):
         add("mix", 6, [basic[(i * 3 + k) % len(basic)] for k in range(3)], 3, 600 + i)
     for i in range(8):
@@ -92,7 +107,26 @@ def build():
     for i in range(6):
         k = 3 + i % 4
         add("mix", 8, [allt[(i * 7 + j * 3) % len(allt)] for j in range(k)], 3, 800 + i)
-    return out
+    mix = out[mix_from:]
+    del out[mix_from:]
+    for m in MODULES[FIRST_MODULES:]:  # новые модули — новые номера, но перед итоговыми
+        module_tasks(m)
+    new = [d for m in MODULES[FIRST_MODULES:] for d in m["defects"]]
+    late = []
+    if new:  # итоговые со всеми типами, в том числе новыми
+        every = list(REGISTRY)
+        start = len(out)
+        for i in range(6):
+            types, j = [new[i % len(new)]], 0
+            while len(types) < 4 + i % 2:  # 4–5 разных типов, первый — из новых
+                t = every[(i * 5 + j * 3) % len(every)]
+                j += 1
+                if t not in types:
+                    types.append(t)
+            add("mix", 7, types, 3, 900 + i)
+        late = out[start:]
+        del out[start:]
+    return out + mix + late
 
 
 def module_title(key):

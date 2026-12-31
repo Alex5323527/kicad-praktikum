@@ -9,8 +9,7 @@
 import math
 import re
 
-import pcbnew
-
+from . import kicad
 from .boardio import (dist, fp_bbox, free_point, ground_net_names, mm, pt, seg_point_dist,
                       to_mm, tracks_of, width)
 
@@ -98,7 +97,7 @@ class DanglingTrack(Defect):
 
     def inject(self, board, rng, ctx):
         pads = [p for f in board.GetFootprints() for p in f.Pads()
-                if p.GetNetname() and p.IsOnLayer(pcbnew.F_Cu)]
+                if p.GetNetname() and p.IsOnLayer(kicad.F_Cu)]
         rng.shuffle(pads)
         for p in pads[:60]:
             c = pt(p.GetPosition())
@@ -107,13 +106,7 @@ class DanglingTrack(Defect):
                 e = (int(c[0] + L * math.cos(math.radians(ang))), int(c[1] + L * math.sin(math.radians(ang))))
                 if not _free_segment(board, c, e, p):
                     continue
-                t = pcbnew.PCB_TRACK(board)
-                t.SetStart(pcbnew.VECTOR2I(*c))
-                t.SetEnd(pcbnew.VECTOR2I(*e))
-                t.SetWidth(mm(0.3))
-                t.SetLayer(pcbnew.F_Cu)
-                t.SetNet(p.GetNet())
-                board.Add(t)
+                kicad.new_track(board, c, e, mm(0.3), kicad.F_Cu, p.GetNet())
                 return {"net": p.GetNetname(), "pos": _xy(e), "refs": [p.GetParentFootprint().GetReference()]}
         return None
 
@@ -138,12 +131,7 @@ class DanglingVia(Defect):
         if not p or not nets:
             return None
         n = rng.choice(nets)
-        v = pcbnew.PCB_VIA(board)
-        v.SetPosition(pcbnew.VECTOR2I(*p))
-        v.SetDrill(mm(0.4))
-        v.SetFrontWidth(mm(0.8))  # SetWidth без слоя в KiCad 10 вызывает отладочное окно
-        v.SetNet(n)
-        board.Add(v)
+        kicad.new_via(board, p, mm(0.4), mm(0.8), n)
         return {"net": n.GetNetname(), "pos": _xy(p)}
 
     def verify(self, board, check, rec):
@@ -198,7 +186,7 @@ class SilkOnPad(Defect):
 
     def inject(self, board, rng, ctx):
         fps = [f for f in board.GetFootprints() if len(f.Pads()) >= 2 and f.Reference().IsVisible()
-               and f.Reference().GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS)]
+               and f.Reference().GetLayer() in (kicad.F_SilkS, kicad.B_SilkS)]
         if not fps:
             return None
         f = rng.choice(fps)
@@ -311,7 +299,7 @@ class WrongFootprint(Defect):
         orig = f.GetFPIDAsString()
         pitch = "P10.16mm" if "P7.62" in orig else "P7.62mm"
         name = f"R_Axial_DIN0207_L6.3mm_D2.5mm_{pitch}_Horizontal"
-        new = pcbnew.FootprintLoad(lib, name)
+        new = kicad.load_footprint(lib, name)
         if new is None:
             return None
         new.SetPosition(f.GetPosition())
@@ -392,7 +380,7 @@ class DecouplingFar(Defect):
                       if any(dist(pt(t.GetStart()), q) < mm(0.6) or dist(pt(t.GetEnd()), q) < mm(0.6) for q in pads)]
             for t in doomed:
                 board.Remove(t)
-            board.FindFootprintByReference(ref).SetPosition(pcbnew.VECTOR2I(*p))
+            kicad.move(board.FindFootprintByReference(ref), p)
             return {"refs": [ref], "ic": ic, "net": net, "pos": _xy(p),
                     "dist_mm": round(to_mm(d), 1), "limit_mm": max(5.0, round(to_mm(d0) + 2.0, 1))}
         return None
@@ -450,13 +438,7 @@ class GroundCut(Defect):
                 s, e = pt(a.GetPosition()), pt(b.GetPosition())
                 if not _free_segment(board, s, e, a, b, layer=layer):
                     continue
-                t = pcbnew.PCB_TRACK(board)
-                t.SetStart(pcbnew.VECTOR2I(*s))
-                t.SetEnd(pcbnew.VECTOR2I(*e))
-                t.SetWidth(mm(0.3))
-                t.SetLayer(layer)
-                t.SetNet(a.GetNet())
-                board.Add(t)
+                kicad.new_track(board, s, e, mm(0.3), layer, a.GetNet())
                 return {"net": n, "layer": board.GetLayerName(layer), "pos": _xy(s), "pos2": _xy(e),
                         "refs": [a.GetParentFootprint().GetReference(), b.GetParentFootprint().GetReference()]}
         return None
@@ -475,7 +457,228 @@ class GroundCut(Defect):
         return True, "Полигон больше не разрезан лишней дорожкой."
 
 
-def _free_segment(board, s, e, *own_pads, layer=pcbnew.F_Cu, gap_mm=0.6):
+# --- модуль 5 (с версии 2026-12-31): ошибки, которые чаще всего находят завод и монтажник ---
+
+@register
+class AnnularRing(Defect):
+    id = "annular_ring"
+    title = "узкое медное кольцо у перехода"
+    lesson = 4
+    why = ("Медное кольцо вокруг отверстия перехода (annular ring) уже, чем гарантирует завод: сверло "
+           "уходит в сторону на десятые доли миллиметра, кольцо рвётся, и переход теряет связь с дорожкой.")
+    hints = ("DRC сообщает о слишком узком медном кольце (Annular width) у одного перехода.",
+             "Переход цепи {net} около {pos} мм: диаметр {diam_mm} мм при отверстии {drill_mm} мм.",
+             "Верните переходу диаметр {orig_mm} мм, как у соседних: выделите переход, E → диаметр (Diameter).")
+
+    def inject(self, board, rng, ctx):
+        amin = max(board.GetDesignSettings().m_ViasMinAnnularWidth, mm(0.05))
+        vias = [v for v in tracks_of(board, cls=("PCB_VIA",))
+                if v.GetNetname() and (v.GetFrontWidth() - v.GetDrillValue()) / 2 >= amin]
+        if not vias:
+            return None
+        v = rng.choice(vias)
+        orig, drill = v.GetFrontWidth(), v.GetDrillValue()
+        new = drill + int(amin * 0.6)  # кольцо 0,3 от наименьшего допустимого
+        rec = {"net": v.GetNetname(), "pos": _xy(pt(v.GetPosition())), "orig_mm": round(to_mm(orig), 3),
+               "diam_mm": round(to_mm(new), 3), "drill_mm": round(to_mm(drill), 3)}
+        v.SetFrontWidth(new)
+        return rec
+
+    def verify(self, board, check, rec):
+        n = _drc_more(check, "errors", ("annular_width",)) + _drc_more(check, "warnings", ("annular_width",))
+        if n:
+            return False, f"Переходов с узким медным кольцом сверх эталона: {n}."
+        if check["unconnected"] > check["ref"]["unconnected"]:
+            return False, "Узких колец нет, но появились неразведённые соединения (переход удалён?)."
+        return True, "Медные кольца переходов достаточной ширины."
+
+
+def _courtyard(f):
+    """Прямоугольник двора детали или None, если двора нет."""
+    try:
+        bb = f.GetCourtyard(kicad.B_CrtYd if f.IsFlipped() else kicad.F_CrtYd).BBox()
+    except Exception:
+        return None
+    if bb.GetWidth() <= 0 or bb.GetHeight() <= 0:
+        return None
+    return bb.GetLeft(), bb.GetTop(), bb.GetRight(), bb.GetBottom()
+
+
+def _overlap(a, b):
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+def _overlapping(board, f):
+    """Обозначения деталей той же стороны, чьи дворы пересекают двор детали f."""
+    cf = _courtyard(f)
+    if cf is None:
+        return set()
+    out = set()
+    for g in board.GetFootprints():
+        if g.GetReference() == f.GetReference() or g.IsFlipped() != f.IsFlipped():
+            continue
+        cg = _courtyard(g)
+        if cg and _overlap(cf, cg):
+            out.add(g.GetReference())
+    return out
+
+
+@register
+class CourtyardOverlap(Defect):
+    id = "courtyard_overlap"
+    title = "деталь налезла на соседнюю"
+    lesson = 5
+    why = ("Дворы деталей перекрываются: детали не встанут рядом, автомат установки столкнёт их, "
+           "а паяльником к выводам не подобраться.")
+    hints = ("DRC: «Перекрытие областей установки посад. мест» (Courtyards overlap).",
+             "Деталь {refs} сдвинута на {other} около {pos} мм; её дорожки удалены.",
+             "Верните {refs} на свободное место (M) — например, туда, где она стояла ({orig} мм), "
+             "и разведите её выводы заново.")
+
+    def inject(self, board, rng, ctx):
+        fps = list(board.GetFootprints())
+        small = [f for f in fps if re.match(r"(R|C|L|D|FB)\d", f.GetReference()) and 2 <= len(f.Pads()) <= 3
+                 and _courtyard(f) and not _overlapping(board, f)]
+        rng.shuffle(small)
+        for f in small[:40]:
+            cf = _courtyard(f)
+            fc = ((cf[0] + cf[2]) / 2, (cf[1] + cf[3]) / 2)
+            near = [(g, _courtyard(g)) for g in fps if g.GetReference() != f.GetReference()
+                    and g.IsFlipped() == f.IsFlipped()]
+            near = [(g, c) for g, c in near if c and dist(fc, ((c[0] + c[2]) / 2, (c[1] + c[3]) / 2)) < mm(15)]
+            if not near:
+                continue
+            g, cg = rng.choice(near)
+            gc = ((cg[0] + cg[2]) / 2, (cg[1] + cg[3]) / 2)
+            dx, dy = gc[0] - fc[0], gc[1] - fc[1]
+            depth = mm(0.4)  # дворы перекрыты на 0,4 мм: площадки ещё не касаются
+            if abs(dx) >= abs(dy):
+                half = (cf[2] - cf[0]) / 2 + (cg[2] - cg[0]) / 2
+                tx, ty = gc[0] - math.copysign(half - depth, dx or 1), fc[1]
+            else:
+                half = (cf[3] - cf[1]) / 2 + (cg[3] - cg[1]) / 2
+                tx, ty = fc[0], gc[1] - math.copysign(half - depth, dy or 1)
+            mx, my = tx - fc[0], ty - fc[1]
+            if math.hypot(mx, my) < mm(1.0):
+                continue
+            # всё нужное — ДО изменений платы (после Remove() обёртки SWIG могут «обезвоживаться»)
+            ref, other = f.GetReference(), g.GetReference()
+            old = pt(f.GetPosition())
+            new = (int(old[0] + mx), int(old[1] + my))
+            pads = [pt(x.GetPosition()) for x in f.Pads()]
+            doomed = [t for t in board.GetTracks()
+                      if any(dist(pt(t.GetStart()), q) < mm(0.6) or dist(pt(t.GetEnd()), q) < mm(0.6) for q in pads)]
+            kicad.move(f, new)
+            if _overlapping(board, f) != {other}:
+                # не вышло (двор непрямоугольный) или деталь легла на несколько соседей сразу —
+                # такое задание путает; возвращаем деталь и берём следующую
+                kicad.move(f, old)
+                continue
+            for t in doomed:  # дорожки к старым выводам остались бы висеть: снимаем
+                board.Remove(t)
+            return {"refs": [ref], "other": other, "pos": _xy(new), "orig": _xy(old)}
+        return None
+
+    def verify(self, board, check, rec):
+        f = board.FindFootprintByReference(rec["refs"][0])
+        if f is None:
+            return False, f"Детали {rec['refs'][0]} нет на плате."
+        hit = sorted(_overlapping(board, f))
+        if hit:
+            return False, f"Двор {rec['refs'][0]} перекрывает двор {', '.join(hit)}."
+        if _drc_more(check, "errors", ("courtyards_overlap",)) + _drc_more(check, "warnings", ("courtyards_overlap",)):
+            return False, "DRC всё ещё сообщает о перекрытии дворов."
+        if check["unconnected"] > check["ref"]["unconnected"]:
+            return False, f"{rec['refs'][0]} стоит свободно, но её выводы не разведены."
+        return True, f"{rec['refs'][0]} стоит свободно, всё разведено."
+
+
+@register
+class PadNoZone(Defect):
+    id = "pad_no_zone"
+    title = "вывод отключён от полигона"
+    lesson = 7
+    why = ("У площадки выключено соединение с зоной: полигон обходит её зазором, и вывод остаётся "
+           "без земли, хотя на экране он окружён медью.")
+    hints = ("Неразведённое соединение в цепи полигона, хотя полигон на месте и залит (B).",
+             "Площадка {pad} детали {refs} (цепь {net}) около {pos} мм не соединена с зоной.",
+             "Выделите площадку {pad} детали {refs}, E → Свойства контактной площадки → «Соединение с зоной»: "
+             "верните то же значение, что у соседних выводов (From parent footprint), и залейте зоны (B).")
+
+    def inject(self, board, rng, ctx):
+        znets = [(z.GetNetname(), z.GetLayer()) for z in board.Zones() if not z.GetIsRuleArea() and z.GetNetname()]
+        ends = [pt(t.GetStart()) for t in board.GetTracks()] + [pt(t.GetEnd()) for t in board.GetTracks()]
+        cands = []
+        for f in board.GetFootprints():
+            for p in f.Pads():
+                if not p.GetNetname() or p.GetLocalZoneConnection() != kicad.ZONE_INHERITED:
+                    continue
+                if not any(n == p.GetNetname() and p.IsOnLayer(ly) for n, ly in znets):
+                    continue
+                c, r = pt(p.GetPosition()), max(p.GetSize().x, p.GetSize().y) / 2 + mm(0.3)
+                if any(dist(c, e) < r for e in ends):
+                    continue  # к площадке подходит дорожка: отключение от зоны её не оторвёт
+                cands.append(p)
+        if not cands:
+            return None
+        p = rng.choice(cands)
+        rec = {"net": p.GetNetname(), "pad": p.GetNumber(), "refs": [p.GetParentFootprint().GetReference()],
+               "pos": _xy(pt(p.GetPosition()))}
+        p.SetLocalZoneConnection(kicad.ZONE_NONE)
+        return rec
+
+    def verify(self, board, check, rec):
+        if check["unconnected"] > check["ref"]["unconnected"]:
+            return False, (f"Неразведённых соединений больше, чем в эталоне: {check['unconnected']}. "
+                           f"Площадка {rec['pad']} детали {rec['refs'][0]} не соединена с полигоном.")
+        return True, f"Площадка {rec['pad']} детали {rec['refs'][0]} соединена с полигоном."
+
+
+def _layer(board, layer):
+    """Имя слоя, как на панели слоёв этой платы, и стандартное имя KiCad, если они разные:
+    в демо-платах медь часто переименована (top_cu, Top_layer)."""
+    name, std = board.GetLayerName(layer), board.GetStandardLayerName(layer)
+    return name if name == std else f"{name} ({std})"
+
+
+@register
+class RefOnCopper(Defect):
+    id = "ref_on_copper"
+    title = "обозначение на слое меди"
+    lesson = 8
+    engineering = True
+    why = ("Надпись на слое меди станет медью: завод вытравит её как дорожку, она может замкнуть соседние "
+           "проводники, а на шелкографии обозначения детали не будет. DRC видит это, только если надпись "
+           "задела чужую медь.")
+    hints = ("Включите только медные слои (F.Cu, B.Cu) и поищите на них текст.",
+             "Обозначение {refs} лежит на слое {layer} вместо шелкографии.",
+             "Выделите надпись {refs}, E → слой {silk} (шелкография).")
+
+    def inject(self, board, rng, ctx):
+        fps = [f for f in board.GetFootprints() if f.Reference().IsVisible()
+               and f.Reference().GetLayer() == (kicad.B_SilkS if f.IsFlipped() else kicad.F_SilkS)]
+        if not fps:
+            return None
+        f = rng.choice(fps)
+        silk, cu = (kicad.B_SilkS, kicad.B_Cu) if f.IsFlipped() else (kicad.F_SilkS, kicad.F_Cu)
+        rec = {"refs": [f.GetReference()], "layer": _layer(board, cu), "silk": _layer(board, silk),
+               "pos": _xy(pt(f.Reference().GetPosition()))}
+        f.Reference().SetLayer(cu)
+        return rec
+
+    def verify(self, board, check, rec):
+        f = board.FindFootprintByReference(rec["refs"][0])
+        if f is None:
+            return False, f"Детали {rec['refs'][0]} нет на плате."
+        lay = f.Reference().GetLayer()
+        if lay in (kicad.F_Cu, kicad.B_Cu):
+            return False, f"Обозначение {rec['refs'][0]} всё ещё на слое {_layer(board, lay)}."
+        if _drc_more(check, "errors", ("clearance", "shorting_items")):
+            return False, "Надпись убрана с меди, но остались нарушения зазора."
+        return True, f"Обозначение {rec['refs'][0]} на слое {_layer(board, lay)}."
+
+
+def _free_segment(board, s, e, *own_pads, layer=kicad.F_Cu, gap_mm=0.6):
     """Не задевает ли отрезок чужую медь (грубо: площадки и дорожки на том же слое)."""
     gap = mm(gap_mm)
     own = {id(p) for p in own_pads}
