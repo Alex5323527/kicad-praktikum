@@ -100,7 +100,25 @@ details.fold{border:1px solid var(--line);border-radius:8px;background:var(--pan
 details.fold>summary{cursor:pointer;padding:10px 0;font-weight:600}
 #zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:50;cursor:zoom-out;padding:12px}
 #zoom img{max-width:100%;max-height:100%;object-fit:contain;background:#fff}
-@media print{details.answers,details.abbr-box,details.term,details.fold{border:none;padding:0}figure.shot img{cursor:auto}}
+.bar[hidden]{display:none}
+.search{position:relative;margin-bottom:18px}
+.search input{width:100%;font:16px "Fira Sans",sans-serif;min-height:46px;padding:0 44px 0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.search input:focus-visible{outline:3px solid var(--cu);outline-offset:2px}
+.search kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);font:12px ui-monospace,monospace;color:var(--mut);border:1px solid var(--line);border-radius:4px;padding:1px 6px;pointer-events:none}
+.no-js .search{display:none}
+.found-n{color:var(--mut);margin:0 0 6px}
+#found ol{list-style:none;padding:0;margin:0}
+#found li{border-bottom:1px solid var(--line);padding:12px 0}
+#found a{display:block;text-decoration:none;color:var(--ink)}
+#found a.ft{font:700 19px/1.25 "Fira Sans Condensed",sans-serif;color:light-dark(#0a6b4a,#7fd3ad)}
+#found .fp{font:600 14px "Fira Sans Condensed",sans-serif;color:var(--cu);margin:0}
+#found a.fs{font-size:15px;line-height:1.45;color:var(--mut);padding:3px 0 3px 10px;border-left:2px solid var(--line);margin-top:6px;max-width:80ch}
+#found a.fs:hover,#found a.fs:focus-visible{border-left-color:var(--cu);color:var(--ink)}
+#found mark{background:light-dark(#ffe08a,#7a5a12);color:inherit;border-radius:2px}
+::highlight(find){background-color:#ffd24d;color:#14211b}
+.hitblk{animation:hit 2.4s ease-out}
+@keyframes hit{0%,45%{background:light-dark(#fff3c4,#3a3010)}100%{background:transparent}}
+@media print{.search,#found{display:none}details.answers,details.abbr-box,details.term,details.fold{border:none;padding:0}figure.shot img{cursor:auto}}
 </style>
 </head>
 <body class="no-js">
@@ -121,14 +139,16 @@ details.fold>summary{cursor:pointer;padding:10px 0;font-weight:600}
   <main class="wrap">
     <nav id="nav" aria-label="Уроки курса"></nav>
     <div>
+      <div class="search" role="search"><input type="search" id="find" placeholder="Поиск по курсу: слово или несколько слов" aria-label="Поиск по курсу" autocomplete="off" spellcheck="false"><kbd title="Нажмите / , чтобы перейти к поиску">/</kbd></div>
       <div class="picker"><label for="pick" class="crumb">Раздел курса</label><select id="pick"></select></div>
+      <div id="found" hidden aria-live="polite"></div>
       <div id="content">
 <article id="about" class="sec" data-kind="ref"><p class="crumb">Начало</p><h2>О курсе</h2><blockquote>
 <p><strong>Для кого.</strong> Курс рассчитан на широкий круг учащихся разного возраста: школьников,
 студентов, радиолюбителей и всех, кто хочет научиться проектировать печатные платы.
 Достаточно уметь паять и читать простые схемы; опыт проектирования плат не нужен. Термины
 объясняются там, где встречаются впервые, а все сокращения собраны в разделе <a href="glossary.md">«Словарь
-терминов и сокращений»</a>. Версия курса 2.3 (28.12.2026), для <strong>KiCad 10.0.x</strong>
+терминов и сокращений»</a>. Версия курса 2.4 (31.12.2026), для <strong>KiCad 10.0.x</strong>
 (KiCad 10 вышел 20 марта 2026 года; проверено на выпусках 10.0.4…10.0.8).</p>
 </blockquote>
 <h2>Зачем этот курс</h2>
@@ -227,7 +247,7 @@ details.fold>summary{cursor:pointer;padding:10px 0;font-weight:600}
 </tr>
 <tr>
 <td style="text-align: left;"><code>Курс KiCad 10.html</code> (в папке <code>kurs</code>)</td>
-<td style="text-align: left;"><strong>Веб-версия курса</strong> (карта курса, навигация, отметки «пройдено»): все части, словарь, шпаргалка, источники и материалы на одной странице</td>
+<td style="text-align: left;"><strong>Веб-версия курса</strong> (карта курса, навигация, поиск, отметки «пройдено»): все части, словарь, шпаргалка, источники и материалы на одной странице</td>
 </tr>
 </tbody>
 </table>
@@ -438,6 +458,15 @@ KiCad, урок 20), он может сам измерить расстояни�
 (текст задания) для проверяющего находятся в разделе «Материалы». Правило: сначала сделайте
 работу сами, а потом просите проверить её. Если <abbr title="Искусственный интеллект.">ИИ</abbr> разведёт плату за вас, вы ничему не
 научитесь.</p>
+<h2>Что нового в версии 2.4</h2>
+<ul>
+<li><strong>Поиск по всему курсу</strong>: поле над уроком (клавиша <code>/</code> переводит в него). Можно искать
+  несколько слов в любой форме: «заливка земли» найдёт и «заливку», и «землю». Ищется везде, в том
+  числе в свёрнутых ответах и словаре; щелчок по найденной строке открывает урок на этом месте,
+  разворачивает ответы и подсвечивает слово. Работает без интернета.</li>
+<li>Код в уроках набран системным моноширинным шрифтом: страница выглядит одинаково с интернетом
+  и без него.</li>
+</ul>
 <h2>Что нового в версии 2.3</h2>
 <ul>
 <li>Схемы, блок-схемы и эскизы плат (26 рисунков в уроках и материалах) нарисованы заново в формате <abbr title="Scalable Vector Graphics — формат векторной графики.">SVG</abbr>
@@ -17099,6 +17128,72 @@ window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
    for(const t of terms){const hit=!q||t.textContent.toLowerCase().includes(q);t.hidden=!hit;if(q&&hit)t.open=true}});
   document.getElementById('gl-open').addEventListener('click',()=>{for(const t of terms)t.open=true});
   document.getElementById('gl-close').addEventListener('click',()=>{for(const t of terms)t.open=false});}}
+
+/* Поиск по курсу. Все разделы уже в странице: при первом запросе текст каждого раздела
+   собирается один раз (без рисунков, заголовка и блока «Сокращения в этом уроке» — он
+   повторяет словарь). Раздел найден, если в нём есть все слова запроса; выше — где слова
+   в названии и где их больше. Переход к месту: раздел открывается, свёрнутые блоки вокруг
+   разворачиваются, слово подсвечивается через CSS Custom Highlight API — разметка не
+   меняется, поэтому позиции из указателя остаются верными. */
+{const box=document.getElementById('find'),out=document.getElementById('found'),content=document.getElementById('content'),bar=document.getElementById('bar');
+ const norm=s=>s.toLowerCase().replace(/ё/g,'е');
+ // русское слово ищется по основе: «земли» найдёт и «земля», и «землю», «заливка» — и «заливки»
+ const ENDS=/(ами|ями|ого|его|ому|ему|ыми|ими|иях|ией|ых|их|ым|им|ой|ей|ий|ый|ая|яя|ое|ее|ом|ем|ах|ях|ов|ев|ам|ям|ую|юю|ие|ия|ы|и|а|я|о|е|у|ю|ь|й)$/;
+ const stem=w=>{if(!/^[а-я-]+$/.test(w)||w.length<5)return w;const s=w.replace(ENDS,'');return s.length>=4?s:w};
+ const LETTER=/[0-9a-zа-яё]/i;
+ const wordEnd=(t,i)=>{while(i<t.length&&LETTER.test(t[i]))i++;return i};
+ const BLOCK='p,li,td,th,h3,h4,pre,dt,dd,summary,figcaption,blockquote';
+ let IDX=null,words=[],timer=0;
+ const build=()=>{IDX=[];for(const a of document.querySelectorAll('article.sec')){
+   const nodes=[],starts=[];let text='',prev=null;
+   const w=document.createTreeWalker(a,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('svg,.abbr-box,.crumb,h2')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+   for(let n;(n=w.nextNode());){const b=n.parentElement.closest(BLOCK);if(prev&&b!==prev)text+='\n';prev=b;starts.push(text.length);nodes.push(n);text+=n.data}
+   const m=META.find(x=>x.id===a.id);
+   IDX.push({id:a.id,part:m.part,title:(m.kind==='lesson'?'Урок '+m.num+'. ':m.kind==='project'?'Проект '+m.num+'. ':'')+m.title,ttl:norm(m.title),text,low:norm(text),nodes,starts})}};
+ const mark=t=>{const l=norm(t),r=[];for(const w of words){let i=l.indexOf(w);while(i>=0){r.push([i,wordEnd(t,i+w.length)]);i=l.indexOf(w,i+w.length)}}
+   r.sort((x,y)=>x[0]-y[0]);let o='',p=0;for(const [x,y] of r){if(x<p)continue;o+=esc(t.slice(p,x))+'<mark>'+esc(t.slice(x,y))+'</mark>';p=y}return o+esc(t.slice(p))};
+ const snip=(s,pos)=>{let a=Math.max(0,pos-70),b=Math.min(s.text.length,pos+120);
+   while(a>0&&a>pos-90&&!/\s/.test(s.text[a-1]))a--;while(b<s.text.length&&b<pos+140&&!/\s/.test(s.text[b]))b++;
+   return (a>0?'… ':'')+mark(s.text.slice(a,b).replace(/\s+/g,' ').trim())+(b<s.text.length?' …':'')};
+ const open=()=>{out.hidden=false;content.hidden=true;bar.hidden=true};
+ const close=()=>{out.hidden=true;content.hidden=false;bar.hidden=false};
+ const run=()=>{words=[...new Set(norm(box.value).split(/[\s,;:.!?«»"()]+/).filter(w=>w.length>=2).map(stem))];
+   if(!words.length){close();return}
+   if(!IDX)build();
+   const res=[];
+   for(const s of IDX){let score=0,all=true;const hits=[];
+     for(const w of words){const t=s.ttl.includes(w);let i=s.low.indexOf(w),c=0;if(i<0&&!t){all=false;break}
+       while(i>=0&&c<99){if(w===words[0]&&hits.length<3&&(!hits.length||i-hits[hits.length-1]>200))hits.push(i);c++;i=s.low.indexOf(w,i+w.length)}
+       score+=Math.min(c,30)+(t?40:0)}
+     if(all)res.push({s,score,hits})}
+   res.sort((x,y)=>y.score-x.score);
+   const top=res.slice(0,40);
+   out.innerHTML='<p class="found-n">'+(res.length?'Найдено разделов: '+res.length+(res.length>40?' (показаны первые 40)':'')+'. Щёлкните строку, чтобы перейти к этому месту; Esc — закрыть поиск.':'Ничего не найдено. Проверьте написание, уберите лишнее слово или попробуйте начало слова: «развяз» найдёт и «развязка», и «развязывающий».')+'</p>'+
+     '<ol>'+top.map(r=>`<li><p class="fp">${esc(r.s.part)}</p><a class="ft" href="#${r.s.id}" data-id="${r.s.id}" data-pos="${r.hits.length?r.hits[0]:-1}">${esc(r.s.title)}</a>`+
+       r.hits.map(p=>`<a class="fs" href="#${r.s.id}" data-id="${r.s.id}" data-pos="${p}">${snip(r.s,p)}</a>`).join('')+'</li>').join('')+'</ol>';
+   open()};
+ const jump=(id,pos)=>{
+   if(window.CSS&&CSS.highlights)CSS.highlights.delete('find');
+   const s=IDX&&IDX.find(x=>x.id===id);
+   if(!s||pos<0){document.getElementById('content').scrollIntoView({block:'start'});return}
+   let k=0;while(k+1<s.starts.length&&s.starts[k+1]<=pos)k++;
+   const n=s.nodes[k],off=pos-s.starts[k];
+   for(let d=n.parentElement.closest('details');d;d=d.parentElement&&d.parentElement.closest('details'))d.open=true;
+   const blk=n.parentElement.closest(BLOCK)||n.parentElement;
+   blk.classList.remove('hitblk');void blk.offsetWidth;blk.classList.add('hitblk');
+   if(window.CSS&&CSS.highlights&&window.Highlight){const r=new Range();r.setStart(n,off);r.setEnd(n,Math.min(n.data.length,wordEnd(n.data,off+words[0].length)));CSS.highlights.set('find',new Highlight(r))}
+   blk.scrollIntoView({block:'center'})};
+ box.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(run,120)});
+ box.addEventListener('focus',()=>{if(box.value.trim()&&out.innerHTML)open()});
+ box.addEventListener('keydown',e=>{
+   if(e.key==='Escape'){box.value='';close();box.blur()}
+   if(e.key==='Enter'){e.preventDefault();clearTimeout(timer);run();const a=out.querySelector('a.fs,a.ft');if(a)a.click()}});
+ out.addEventListener('click',e=>{const a=e.target.closest('a[data-id]');if(!a)return;e.preventDefault();close();
+   if(location.hash.slice(1)!==a.dataset.id)history.pushState(null,'','#'+a.dataset.id);
+   show(a.dataset.id);jump(a.dataset.id,+a.dataset.pos)});
+ nav.addEventListener('click',close);pick.addEventListener('change',close);window.addEventListener('hashchange',close);
+ document.addEventListener('keydown',e=>{if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)){e.preventDefault();box.focus();box.select()}});
+}
 
 for(const r of document.querySelectorAll('img[data-shot-ref]')){const o=document.querySelector('img[data-shot="'+r.dataset.shotRef+'"]');if(o)r.src=o.src}
 document.addEventListener('click',e=>{const z=document.getElementById('zoom');if(z){z.remove();return}const img=e.target.closest&&e.target.closest('figure.shot img');const sch=!img&&e.target.closest&&e.target.closest('figure.scheme');if(sch){const d=document.createElement('div');d.id='zoom';d.title='Щёлкните или нажмите Esc, чтобы закрыть';d.appendChild(sch.querySelector('svg').cloneNode(true));document.body.appendChild(d);return}if(!img)return;const d=document.createElement('div');d.id='zoom';d.title='Щёлкните или нажмите Esc, чтобы закрыть';const i=document.createElement('img');i.src=img.src;i.alt=img.alt;d.appendChild(i);document.body.appendChild(d)});
