@@ -1,0 +1,38 @@
+# Проверка курса при каждой отправке (git push) и в запросах на слияние.
+# KiCad здесь не ставится: проверяется всё, что без него работает. Тяжёлые проверки
+# с KiCad (генератор заданий, автопроверка уроков) — локально: tools\check_all.ps1.
+name: Проверка курса
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  course:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"  # как в KiCad 10
+
+      - name: Рисунки-схемы совпадают с генератором (schemes/gen.py)
+        run: |
+          python kurs/src/06_course/schemes/gen.py
+          git diff --exit-code -- kurs/src/06_course/img || {
+            echo "::error::Рисунки sch_*.svg не совпадают с gen.py: запустите генератор и закоммитьте рисунки"; exit 1; }
+
+      - name: Страница курса собрана из текущих исходников
+        run: |
+          python kurs/src/06_course/build_html.py
+          git diff --exit-code --stat -- "kurs/Курс KiCad 10.html" || {
+            echo "::error::Страница курса устарела: соберите её (tools/build_kurs.ps1) и закоммитьте"; exit 1; }
+
+      - name: Полнота курса (все разделы документации KiCad 10 приписаны к урокам)
+        run: python kurs/src/06_course/coverage.py
+
+      - name: Страница курса — ссылки, рисунки, без псевдографики
+        run: python tests/test_course.py
+
+      - name: Русские тексты практикума
+        run: python tests/test_rutext.py

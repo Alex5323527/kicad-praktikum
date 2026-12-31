@@ -21,7 +21,7 @@ def _out(obj):
 
 
 def main(argv):
-    if not argv:
+    if not argv or argv[0] in ("-h", "--help", "help"):
         print(__doc__)
         return 0
     cmd, args = argv[0], argv[1:]

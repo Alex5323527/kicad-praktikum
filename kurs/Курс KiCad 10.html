@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Курс KiCad 10</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@600;700&family=Fira+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@600;700&family=Fira+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday learning: calm, exact, a workbench reference
    IDEA the course is a printed circuit board: green mask, copper traces, white silkscreen
    PICTURE course map as one copper trace through 20 lesson pads; projects are IC footprints
    COLOUR mask green #0d4a35 field, copper #d4802a accent, silkscreen white; reading page white / night #0b1310
-   TYPE Fira Sans Condensed 700 (silkscreen lettering) + Fira Sans; JetBrains Mono for diagrams
+   TYPE Fira Sans Condensed 700 (silkscreen lettering) + Fira Sans; system monospace for code (same offline and online)
    LAYOUT green band: title + map full width; below: sticky lesson list left, lesson right; phone: title, map, lesson picker, lesson */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1310);--ink:light-dark(#14211b,#e3ebe6);--mut:light-dark(#4d5e56,#9fb2a8);--line:light-dark(#d9e2dd,#24352d);--panel:light-dark(#f2f6f3,#111d18);--mask:light-dark(#0d4a35,#0a3326);--mask2:light-dark(#0f5a40,#0d3d2e);--cu:#d4802a;--cuL:#f0a85a;--silk:#f4f7f2;--code:light-dark(#f4f6f2,#0f1a15)}
 :root[data-theme=light]{color-scheme:light}
@@ -56,7 +56,7 @@ nav a.done .t::after{content:" ✓";color:var(--cu);font-weight:600}
 .sec h3{font:700 22px/1.2 "Fira Sans Condensed",sans-serif;margin:28px 0 8px}
 .sec a{color:light-dark(#0a6b4a,#7fd3ad)}
 .path{border-bottom:1px dotted var(--mut);cursor:help}
-code{font:14px "JetBrains Mono",ui-monospace,monospace;background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+code{font:14px ui-monospace,"Cascadia Mono",Consolas,"DejaVu Sans Mono",monospace;background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
 pre{overflow-x:auto;background:var(--code);border:1px solid var(--line);border-left:3px solid var(--cu);border-radius:6px;padding:14px 16px;line-height:1.35}
 pre code{background:none;padding:0;overflow-wrap:normal;font-size:13.5px}
 .tbl{overflow-x:auto;margin:14px 0}
